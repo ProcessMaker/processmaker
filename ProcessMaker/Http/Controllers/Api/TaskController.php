@@ -443,7 +443,7 @@ class TaskController extends Controller
 
     private function handleQueryException($e)
     {
-        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'where clause\'~';
+        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'(?:where clause|field list|order clause)\'~';
 
         preg_match($regex, $e->getMessage(), $m);
 
