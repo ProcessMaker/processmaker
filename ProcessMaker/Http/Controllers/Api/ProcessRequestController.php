@@ -228,8 +228,23 @@ class ProcessRequestController extends Controller
 
             return ['response' => $response, 'total' => $total];
         } catch (QueryException $e) {
+            if (!empty($request->input('pmql', '')) && $this->isUnknownColumnInWhereClause($e)) {
+                // Do not expose SQL details; only report the offending field name.
+                $response = ['message' => __('Your PMQL contains an invalid field.')];
+                if (preg_match("/Unknown column '([^']+)'/", $e->getMessage(), $matches)) {
+                    $response['field'] = $matches[1];
+                }
+
+                return response($response, 400);
+            }
+
             throw $e;
         }
+    }
+
+    private function isUnknownColumnInWhereClause(QueryException $e): bool
+    {
+        return (string) $e->getCode() === '42S22' && str_contains($e->getMessage(), 'where clause');
     }
 
     public function getCount(Request $request, $process)
