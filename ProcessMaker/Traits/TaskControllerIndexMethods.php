@@ -207,8 +207,9 @@ trait TaskControllerIndexMethods
     {
         $fields = $request->input('fields', '');
         if ($fields) {
-            $selectedFields = $this->sanitizeIndexFields(
-                array_filter(array_map('trim', explode(',', $fields)))
+            $selectedFields = $this->withIncludeForeignKeys(
+                $this->sanitizeIndexFields(array_filter(array_map('trim', explode(',', $fields)))),
+                $request
             );
         } else {
             $columns = $request->input('columns', '');
@@ -223,6 +224,27 @@ trait TaskControllerIndexMethods
         }
 
         return array_values(array_unique($selectedFields));
+    }
+
+    /**
+     * Eager-loaded relations are matched through foreign keys, so the keys of every
+     * requested relation must stay in the projection even if their columns were sanitized away.
+     *
+     * @param array<int, string> $fields
+     * @return list<string>
+     */
+    private function withIncludeForeignKeys(array $fields, $request): array
+    {
+        foreach ($this->parseIndexIncludeList($request) as $include) {
+            $relation = explode('.', $include)[0];
+            foreach (self::INDEX_RELATION_PREFIX_FIELD_MAP as $prefix => $foreignKeys) {
+                if ($relation . '.' === $prefix) {
+                    $fields = array_merge($fields, $foreignKeys);
+                }
+            }
+        }
+
+        return array_values(array_unique($fields));
     }
 
     private function mapColumnsToFields(array $columns): array

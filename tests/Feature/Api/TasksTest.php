@@ -1184,6 +1184,36 @@ class TasksTest extends TestCase
         $response->assertStatus(200);
     }
 
+    /**
+     * @return array<string, array{bool, string}>
+     */
+    public static function sanitizedFieldsWithProcessRequestIncludeProvider(): array
+    {
+        return [
+            'optimized process.name' => [true, 'process.name'],
+            'optimized user.fullname' => [true, 'user.fullname'],
+            'legacy process.name' => [false, 'process.name'],
+            'legacy user.fullname' => [false, 'user.fullname'],
+        ];
+    }
+
+    #[DataProvider('sanitizedFieldsWithProcessRequestIncludeProvider')]
+    public function testSanitizedFieldsKeepProcessRequestInclude(bool $optimized, string $field)
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => $optimized]);
+        $task = $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'processRequest',
+            'fields' => $field,
+        ]));
+
+        $response->assertStatus(200);
+        $row = collect($response->json('data'))->firstWhere('id', $task->id);
+        $this->assertNotNull($row);
+        $this->assertEquals('Process column request', $row['process_request']['name'] ?? null);
+    }
+
     public function testLegacyIndexWithRelationColumnsStillWorks()
     {
         config(['app.processmaker_optimized_tasks_enabled' => false]);
