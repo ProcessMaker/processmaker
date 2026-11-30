@@ -207,7 +207,9 @@ trait TaskControllerIndexMethods
     {
         $fields = $request->input('fields', '');
         if ($fields) {
-            $selectedFields = array_filter(array_map('trim', explode(',', $fields)));
+            $selectedFields = $this->sanitizeIndexFields(
+                array_filter(array_map('trim', explode(',', $fields)))
+            );
         } else {
             $columns = $request->input('columns', '');
             if (!$columns) {
