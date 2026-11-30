@@ -37,6 +37,20 @@ trait TaskControllerIndexMethods
         'request' => ['process_request_id', 'process_id'],
     ];
 
+    /**
+     * Relation columns (e.g. "process_request.name") are not columns of process_request_tokens.
+     * They are rendered from eager-loaded relations, so only their foreign key must be selected.
+     */
+    private const INDEX_RELATION_PREFIX_FIELD_MAP = [
+        'process_request.' => ['process_request_id'],
+        'processRequest.' => ['process_request_id'],
+        'process.' => ['process_id'],
+        'user.' => ['user_id'],
+    ];
+
+    /** @var list<string>|null */
+    private static ?array $indexTokenColumns = null;
+
     private function indexBaseQuery($request)
     {
         $includes = $this->parseIndexIncludeList($request);
@@ -227,13 +241,49 @@ trait TaskControllerIndexMethods
                 continue;
             }
 
-            $fields[] = $column;
+            $fields = array_merge($fields, $this->sanitizeIndexFields([$column]));
         }
 
         return array_values(array_unique(array_merge(
             $fields,
             ['id', 'process_id', 'process_request_id']
         )));
+    }
+
+    /**
+     * Keep only fields that can be safely selected from process_request_tokens.
+     * Relation columns are replaced by their foreign key; unknown columns are dropped.
+     *
+     * @param array<int, string> $fields
+     * @return list<string>
+     */
+    private function sanitizeIndexFields(array $fields): array
+    {
+        $sanitized = [];
+
+        foreach ($fields as $field) {
+            foreach (self::INDEX_RELATION_PREFIX_FIELD_MAP as $prefix => $foreignKeys) {
+                if (str_starts_with($field, $prefix)) {
+                    $sanitized = array_merge($sanitized, $foreignKeys);
+                    continue 2;
+                }
+            }
+
+            if ($this->isIndexTokenColumn($field)) {
+                $sanitized[] = $field;
+            }
+        }
+
+        return array_values(array_unique($sanitized));
+    }
+
+    private function isIndexTokenColumn(string $field): bool
+    {
+        if (self::$indexTokenColumns === null) {
+            self::$indexTokenColumns = (new ProcessRequestToken())->getTableColumns();
+        }
+
+        return in_array($field, self::$indexTokenColumns, true);
     }
 
     private function applyIndexFieldSelection($query, $request): void
