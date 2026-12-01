@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use ProcessMaker\Cache\Settings\SettingCacheFactory;
 use ProcessMaker\Events\SettingsUpdated;
 use ProcessMaker\Http\Controllers\Controller;
@@ -276,7 +277,14 @@ class SettingController extends Controller
 
         try {
             $this->validateWhiteListURL($request);
-            $setting->fill($request->json()->all());
+            $payload = $request->json()->all();
+            $format = $payload['format'] ?? null;
+            $isPublic = (bool) data_get($payload, 'ui.is_public', false);
+            if ($format === 'file' || $isPublic) {
+                $this->assertSafeStorageName((string) ($payload['key'] ?? ''), 'key');
+            }
+
+            $setting->fill($payload);
             $setting->saveOrFail();
 
             return response([], 201);
@@ -361,6 +369,7 @@ class SettingController extends Controller
         }
 
         $setting = $setting->refresh();
+        $this->assertSafeStorageName($settingKey, 'setting_key');
         $validationError = $this->validateSettingFile($setting, $file);
         if ($validationError !== null) {
             return response()->json(['message' => $validationError], 422);
@@ -376,6 +385,16 @@ class SettingController extends Controller
         $ui = (array) ($setting->ui ?? []);
         $allowedExtensions = $ui['allowed_extensions'] ?? null;
         $allowedMimeTypes = $ui['mime_types_allowed'] ?? null;
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = strtolower((string) $file->getMimeType());
+
+        if (in_array($extension, config('files.dangerous_settings_extensions', []), true)) {
+            return 'The file extension is not allowed for settings.';
+        }
+
+        if (in_array($mimeType, config('files.dangerous_settings_mime_types', []), true)) {
+            return 'The file MIME type is not allowed for settings.';
+        }
 
         if (!is_array($allowedExtensions) || $allowedExtensions === []) {
             return 'The file setting is missing allowed_extensions.';
@@ -385,17 +404,33 @@ class SettingController extends Controller
             return 'The file setting is missing mime_types_allowed.';
         }
 
-        $extension = strtolower($file->getClientOriginalExtension());
         $allowedExtensions = array_map('strtolower', $allowedExtensions);
         if (!in_array($extension, $allowedExtensions, true)) {
             return 'The file extension is not allowed for this setting.';
         }
 
-        if (!in_array($file->getMimeType(), $allowedMimeTypes, true)) {
+        $allowedMimeTypes = array_map('strtolower', $allowedMimeTypes);
+        if (!in_array($mimeType, $allowedMimeTypes, true)) {
             return 'The file MIME type is not allowed for this setting.';
         }
 
         return null;
+    }
+
+    private function assertSafeStorageName(string $name, string $field): void
+    {
+        if ($name === '' || preg_match('/\A[A-Za-z0-9._-]+\z/D', $name) !== 1) {
+            throw ValidationException::withMessages([
+                $field => ['The setting storage name is invalid.'],
+            ]);
+        }
+
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (in_array($extension, config('files.dangerous_settings_extensions', []), true)) {
+            throw ValidationException::withMessages([
+                $field => ['The setting storage name uses a blocked extension.'],
+            ]);
+        }
     }
 
     private function uploadFile(Setting $setting, Request $request, $filename, $collectionName, $diskName)

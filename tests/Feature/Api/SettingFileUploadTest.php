@@ -58,6 +58,58 @@ class SettingFileUploadTest extends TestCase
             ->assertJson(['message' => 'The file MIME type is not allowed for this setting.']);
     }
 
+    public function testItRejectsAGloballyDangerousExtension(): void
+    {
+        $this->createFileSetting([
+            'allowed_extensions' => ['php'],
+            'mime_types_allowed' => ['text/plain'],
+        ]);
+
+        $response = $this->uploadFile(
+            UploadedFile::fake()->create('document.php', 1, 'text/plain')
+        );
+
+        $response->assertStatus(422)
+            ->assertJson(['message' => 'The file extension is not allowed for settings.']);
+    }
+
+    public function testItRejectsAGloballyDangerousMimeType(): void
+    {
+        $this->createFileSetting([
+            'allowed_extensions' => ['txt'],
+            'mime_types_allowed' => ['application/x-php'],
+        ]);
+
+        $response = $this->uploadFile(
+            UploadedFile::fake()->create('document.txt', 1, 'application/x-php')
+        );
+
+        $response->assertStatus(422)
+            ->assertJson(['message' => 'The file MIME type is not allowed for settings.']);
+    }
+
+    public function testItRejectsASettingWithADangerousStorageName(): void
+    {
+        $response = $this->actingAs($this->user, 'api')->postJson(
+            route('api.settings.store'),
+            [
+                'key' => 'tests.file.php',
+                'name' => 'Test file',
+                'group' => 'Tests',
+                'format' => 'file',
+                'config' => null,
+                'hidden' => false,
+                'ui' => [
+                    'allowed_extensions' => ['txt'],
+                    'mime_types_allowed' => ['text/plain'],
+                ],
+            ],
+        );
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['key']);
+    }
+
     public function testItRejectsAFileSettingWithoutValidationRules(): void
     {
         $this->createFileSetting(['is_public' => false]);
@@ -70,10 +122,10 @@ class SettingFileUploadTest extends TestCase
             ->assertJson(['message' => 'The file setting is missing allowed_extensions.']);
     }
 
-    private function createFileSetting(array $ui): Setting
+    private function createFileSetting(array $ui, ?string $key = null): Setting
     {
         return Setting::create([
-            'key' => 'tests.file.' . uniqid(),
+            'key' => $key ?? 'tests.file.' . uniqid(),
             'name' => 'Test file',
             'group' => 'Tests',
             'format' => 'file',
