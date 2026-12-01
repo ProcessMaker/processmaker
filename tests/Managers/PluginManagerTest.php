@@ -247,6 +247,11 @@ class PluginManagerTest extends TestCase
         Event::assertDispatched(PluginLog::class, function ($event) {
             return str_contains($event->message, 'installed successfully');
         });
+        // Dev packages in a plugin's vendor would shadow core's own (e.g. symfony/console) once autoloaded.
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand(
+            $process,
+            ['composer', 'install', '--no-interaction', '--no-dev']
+        ));
         $this->assertRuntimeReloadPublished();
     }
 

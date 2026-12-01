@@ -1114,6 +1114,10 @@ class PluginManager
     /**
      * Run composer install in the plugin directory.
      *
+     * Dev dependencies are skipped on purpose: a plugin's vendor/autoload.php is registered inside core's process,
+     * so a dev package such as symfony/console (pulled in by php-cs-fixer or phpcs) would shadow core's own version
+     * and break artisan (for example "Undefined constant InputOption::HIDDEN").
+     *
      * @param string $pluginPath
      * @return void
      * @throws RuntimeException
@@ -1126,7 +1130,7 @@ class PluginManager
             ->env([
                 'PATH' => '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:' . (getenv('PATH') ?: ''),
             ])
-            ->run(['composer', 'install', '--no-interaction']);
+            ->run(['composer', 'install', '--no-interaction', '--no-dev']);
 
         if (!$process->successful()) {
             $this->logError('Failed to run composer install: ' . $process->errorOutput(), $repoName, $userId);
