@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers\Api;
 use DB;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use ProcessMaker\Cache\Settings\SettingCacheFactory;
@@ -346,16 +347,63 @@ class SettingController extends Controller
 
         $settingKey = $request->input('setting_key');
         $setting = Setting::byKey($settingKey);
-        $this->uploadFile($setting->refresh(), $request, 'file', $settingKey, 'settings');
+        if (!$setting || $setting->format !== 'file') {
+            return response()->json([
+                'message' => 'The selected setting is not a file setting.',
+            ], 422);
+        }
+
+        $file = $request->file('file');
+        if (!$file instanceof UploadedFile) {
+            return response()->json([
+                'message' => 'No file was provided.',
+            ], 422);
+        }
+
+        $setting = $setting->refresh();
+        $validationError = $this->validateSettingFile($setting, $file);
+        if ($validationError !== null) {
+            return response()->json(['message' => $validationError], 422);
+        }
+
+        $this->uploadFile($setting, $request, 'file', $settingKey, 'settings');
+
+        return response()->json(['message' => 'File uploaded.']);
+    }
+
+    private function validateSettingFile(Setting $setting, UploadedFile $file): ?string
+    {
+        $ui = (array) ($setting->ui ?? []);
+        $allowedExtensions = $ui['allowed_extensions'] ?? null;
+        $allowedMimeTypes = $ui['mime_types_allowed'] ?? null;
+
+        if (!is_array($allowedExtensions) || $allowedExtensions === []) {
+            return 'The file setting is missing allowed_extensions.';
+        }
+
+        if (!is_array($allowedMimeTypes) || $allowedMimeTypes === []) {
+            return 'The file setting is missing mime_types_allowed.';
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+        $allowedExtensions = array_map('strtolower', $allowedExtensions);
+        if (!in_array($extension, $allowedExtensions, true)) {
+            return 'The file extension is not allowed for this setting.';
+        }
+
+        if (!in_array($file->getMimeType(), $allowedMimeTypes, true)) {
+            return 'The file MIME type is not allowed for this setting.';
+        }
+
+        return null;
     }
 
     private function uploadFile(Setting $setting, Request $request, $filename, $collectionName, $diskName)
     {
-        $data = $request->all();
-
-        if (isset($data[$filename]) && !empty($data[$filename]) && $data[$filename] != 'null') {
-            $disk = $setting->ui->is_public ? 'settings' : 'private_settings';
-            Storage::disk($disk)->put($collectionName, file_get_contents($request->file($filename)));
+        if ($request->hasFile($filename)) {
+            $isPublic = $setting->ui->is_public ?? false;
+            $disk = $isPublic ? 'settings' : 'private_settings';
+            Storage::disk($disk)->put($collectionName, $request->file($filename)->getContent());
             if (property_exists($setting->ui, 'copy_to') && $setting->ui->copy_to) {
                 //to use mustache replacement in destination file
                 $mustache = app(\Mustache_Engine::class);
