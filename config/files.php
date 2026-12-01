@@ -81,6 +81,9 @@ return [
         'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation'],
         'txt'  => ['text/plain'],
         'csv'  => ['text/csv', 'application/csv', 'text/plain'],
+        'xml'  => ['application/xml', 'text/xml'],
+        'json' => ['application/json'],
+        'pmx'  => ['application/xml', 'text/xml'],
 
         // Images
         'jpg'  => ['image/jpeg'],
