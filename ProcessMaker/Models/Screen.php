@@ -115,7 +115,7 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
         parent::boot();
 
         $clearCacheCallback = function () {
-            self::clearAndRebuildUserProjectAssetsCache();
+            self::touchUserProjectAssetsCacheOnModelSave();
         };
 
         static::updating($clearCacheCallback);
