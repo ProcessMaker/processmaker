@@ -39,7 +39,7 @@ Use list-data-connectors / list-data-connector-categories before creating one.
 create-data-connector requires name, type, authtype, and data_source_category_id.
 endpoints is a map keyed by purpose; each endpoint needs purpose, method, and url.
 Credentials are write-only (not returned by get/list).
-Follow the `pm4-data-connector` skill from the ProcessMaker Skills repository (`npx skills add processmaker/skills`),
+Follow the `pm4-data-connector` skill from the ProcessMaker skills catalog (install it with `get-skill-install-plan` on the `mcp-studio` MCP server, when it is connected),
 including BPMN Service Task wiring (implementation `package-data-sources/data-source-task-service`, pm:config dataSource + endpoint).
 
 ## Collections
