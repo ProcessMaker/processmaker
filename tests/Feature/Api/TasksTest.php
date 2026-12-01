@@ -1089,6 +1089,144 @@ class TasksTest extends TestCase
         $response->assertStatus(200);
     }
 
+    private const PROCESS_COLUMNS_QUERY = 'case_number,case_title,is_priority,element_name,status,due_at,'
+        . 'data.process_request.name,process_request.name';
+
+    private function createOwnTask(): ProcessRequestToken
+    {
+        $processRequest = ProcessRequest::factory()->create(['name' => 'Process column request']);
+
+        return ProcessRequestToken::factory()->create([
+            'user_id' => $this->user->id,
+            'process_id' => $processRequest->process_id,
+            'process_request_id' => $processRequest->id,
+            'status' => 'ACTIVE',
+            'element_type' => 'task',
+        ]);
+    }
+
+    public function testOptimizedIndexWithProcessColumnReturnsProcessRequestName()
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => true]);
+        $task = $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'process,processRequest,processRequest.user,user,data',
+            'columns' => self::PROCESS_COLUMNS_QUERY,
+        ]));
+
+        $response->assertStatus(200);
+        $row = collect($response->json('data'))->firstWhere('id', $task->id);
+        $this->assertNotNull($row);
+        $this->assertEquals('Process column request', $row['process_request']['name'] ?? null);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function relationAndUnknownColumnsProvider(): array
+    {
+        return [
+            'process_request.id' => ['process_request.id'],
+            'processRequest.name' => ['processRequest.name'],
+            'process_request.case_title' => ['process_request.case_title'],
+            'process.name' => ['process.name'],
+            'user.fullname' => ['user.fullname'],
+            'unknown column' => ['not_a_column'],
+        ];
+    }
+
+    #[DataProvider('relationAndUnknownColumnsProvider')]
+    public function testOptimizedIndexIgnoresRelationAndUnknownColumns(string $column)
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => true]);
+        $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'process,processRequest,user',
+            'columns' => 'case_number,element_name,' . $column,
+        ]));
+
+        $response->assertStatus(200);
+    }
+
+    public function testOptimizedIndexSelectOnlyContainsTokenColumns()
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => true]);
+        $this->createOwnTask();
+
+        $queries = [];
+        DB::listen(function ($query) use (&$queries) {
+            $queries[] = $query->sql;
+        });
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'process,processRequest,user',
+            'columns' => self::PROCESS_COLUMNS_QUERY,
+        ]));
+
+        $response->assertStatus(200);
+        foreach ($queries as $sql) {
+            $this->assertStringNotContainsString('`process_request`.`name`', $sql);
+        }
+    }
+
+    public function testOptimizedIndexFieldsParamIgnoresRelationColumns()
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => true]);
+        $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'processRequest',
+            'fields' => 'id,element_name,process_request.name',
+        ]));
+
+        $response->assertStatus(200);
+    }
+
+    /**
+     * @return array<string, array{bool, string}>
+     */
+    public static function sanitizedFieldsWithProcessRequestIncludeProvider(): array
+    {
+        return [
+            'optimized process.name' => [true, 'process.name'],
+            'optimized user.fullname' => [true, 'user.fullname'],
+            'legacy process.name' => [false, 'process.name'],
+            'legacy user.fullname' => [false, 'user.fullname'],
+        ];
+    }
+
+    #[DataProvider('sanitizedFieldsWithProcessRequestIncludeProvider')]
+    public function testSanitizedFieldsKeepProcessRequestInclude(bool $optimized, string $field)
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => $optimized]);
+        $task = $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'processRequest',
+            'fields' => $field,
+        ]));
+
+        $response->assertStatus(200);
+        $row = collect($response->json('data'))->firstWhere('id', $task->id);
+        $this->assertNotNull($row);
+        $this->assertEquals('Process column request', $row['process_request']['name'] ?? null);
+    }
+
+    public function testLegacyIndexWithRelationColumnsStillWorks()
+    {
+        config(['app.processmaker_optimized_tasks_enabled' => false]);
+        $this->createOwnTask();
+
+        $response = $this->apiCall('GET', route('api.' . $this->resource . '.index', [
+            'include' => 'process,processRequest,user',
+            'columns' => self::PROCESS_COLUMNS_QUERY,
+        ]));
+
+        $response->assertStatus(200);
+    }
+
     /**
      * Test pagination of tokens list
      */
