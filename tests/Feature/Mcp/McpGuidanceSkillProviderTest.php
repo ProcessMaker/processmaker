@@ -3,16 +3,8 @@
 namespace Tests\Feature\Mcp;
 
 use Illuminate\Support\Facades\Log;
-use Illuminate\Testing\Fluent\AssertableJson;
-use Laravel\Mcp\Server\Transport\FakeTransporter;
 use ProcessMaker\Mcp\Contracts\SkillProvider;
 use ProcessMaker\Mcp\McpGuidance;
-use ProcessMaker\Mcp\Servers\DataConnectorsServer;
-use ProcessMaker\Mcp\Servers\FlowGenieServer;
-use ProcessMaker\Mcp\Servers\ProcessServer;
-use ProcessMaker\Mcp\Servers\ScreenServer;
-use ProcessMaker\Mcp\Tools\GetMcpGuidanceTool;
-use ProcessMaker\Mcp\Tools\GetMcpSkillTool;
 use ProcessMaker\Models\Setting;
 use RuntimeException;
 use Tests\Feature\Shared\RequestHelper;
@@ -115,22 +107,6 @@ class McpGuidanceSkillProviderTest extends TestCase
         $this->assertStringNotContainsString('pm4-process', $appendix);
     }
 
-    public function testGetMcpGuidanceToolReturnsProviderSkills(): void
-    {
-        $this->register($this->provider([$this->entry('pm4-process', 'mcp-studio', 'Building BPMN')]));
-
-        ScreenServer::actingAs($this->user)
-            ->tool(GetMcpGuidanceTool::class)
-            ->assertOk()
-            ->assertHasNoErrors()
-            ->assertStructuredContent(fn (AssertableJson $json) => $json
-                ->where('skills.0.slug', 'pm4-process')
-                ->where('skills.0.when', 'Building BPMN')
-                ->where('skills.0.source', 'mcp-studio')
-                ->where('skills.0.uri', 'pm://mcp-studio/skills/pm4-process')
-                ->etc());
-    }
-
     public function testFirstProviderKeepsADuplicateSlugAndTheClashIsLogged(): void
     {
         Log::spy();
@@ -162,17 +138,6 @@ class McpGuidanceSkillProviderTest extends TestCase
         Log::shouldHaveReceived('warning')->withArgs(
             fn ($message) => str_contains($message, 'shadowed by a platform skill')
         )->once();
-    }
-
-    public function testTenantSkillsWithOtherSlugsAreUnaffected(): void
-    {
-        $this->seedTenantSkill();
-        $this->register($this->provider([$this->entry('pm4-process')]));
-
-        ScreenServer::actingAs($this->user)
-            ->tool(GetMcpSkillTool::class, ['slug' => 'screen-styles'])
-            ->assertOk()
-            ->assertSee('Prefer primary buttons');
     }
 
     public function testInvalidEntriesAndBrokenProvidersAreSkippedWithoutBreakingGuidance(): void
@@ -214,16 +179,5 @@ class McpGuidanceSkillProviderTest extends TestCase
         $this->app->tag(['test.not-a-provider'], McpGuidance::PROVIDER_TAG);
 
         $this->assertSame([], app(McpGuidance::class)->providerSkills());
-    }
-
-    public function testServerInstructionsDoNotSendAgentsToTheSkillsCli(): void
-    {
-        foreach ([ScreenServer::class, ProcessServer::class, DataConnectorsServer::class, FlowGenieServer::class] as $class) {
-            $instructions = app($class, ['transport' => new FakeTransporter()])->createContext()->instructions;
-
-            $this->assertStringNotContainsString('npx skills', $instructions, $class);
-        }
-        $screen = app(ScreenServer::class, ['transport' => new FakeTransporter()])->createContext()->instructions;
-        $this->assertStringContainsString('get-skill-install-plan', $screen);
     }
 }

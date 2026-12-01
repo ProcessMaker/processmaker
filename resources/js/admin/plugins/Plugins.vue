@@ -461,10 +461,20 @@
               </div>
             </fieldset>
 
+            <p
+              v-if="mcpStudioAvailable === false"
+              class="tw-mt-4 tw-mb-0 tw-rounded-lg tw-border tw-border-amber-300 tw-bg-amber-50 tw-p-3 tw-text-sm tw-text-amber-800"
+              role="alert"
+              data-cy="mcp-studio-required"
+            >
+              {{ $t("MCP servers come from the MCP Studio plugin. Install and enable it to use this prompt.") }}
+            </p>
+
             <div class="tw-flex tw-flex-col sm:tw-flex-row tw-gap-2 tw-mt-4">
               <button
                 type="button"
                 class="create-plugin-copy-prompt-btn tw-flex-1"
+                :disabled="mcpStudioAvailable === false"
                 @click="copyMcpPrompt"
               >
                 <span class="create-plugin-copy-prompt-btn__shine" aria-hidden="true" />
@@ -716,6 +726,10 @@ const MCP_PROFILES = [
   { value: "migration", label: "PM3 → PM4 migration" },
 ];
 const mcpProfile = ref("pm4");
+// The MCP servers ship with the MCP Studio plugin. null until the plugin list has loaded, so the notice
+// does not flash while the page is still fetching.
+const MCP_STUDIO_PLUGIN_NAME = "mcp-studio";
+const mcpStudioAvailable = ref(null);
 const promptCopied = ref(false);
 const mcpFlowAnimating = ref(false);
 const mcpStage = ref("idle");
@@ -981,6 +995,10 @@ const fetch = () => {
     .get("/plugins", { baseURL: "/api/1.0/" })
     .then((response) => {
       const plugins = response.data.data || [];
+      mcpStudioAvailable.value = plugins.some(
+        (item) => item.name === MCP_STUDIO_PLUGIN_NAME
+          && (item.enabled === true || String(item.enabled).toLowerCase() === "enabled"),
+      );
       data.value = transform(buildPagedPayload(plugins));
       loading.value = false;
     })
