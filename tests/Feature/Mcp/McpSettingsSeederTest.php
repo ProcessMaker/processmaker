@@ -66,4 +66,15 @@ class McpSettingsSeederTest extends TestCase
         $this->assertSame('custom-1', $skills[0]['id']);
         $this->assertSame('Always be brief', Setting::configByKey(McpGuidance::SYSTEM_PROMPT_KEY));
     }
+
+    public function testSkillsHelperPointsToMcpStudioInsteadOfTheSkillsCli(): void
+    {
+        $this->createIntegrationsMenu();
+
+        $this->seed(McpSettingsSeeder::class);
+
+        $helper = Setting::where('key', McpGuidance::SKILLS_KEY)->first()->helper;
+        $this->assertStringNotContainsString('npx skills', $helper);
+        $this->assertStringContainsString('get-skill-install-plan', $helper);
+    }
 }

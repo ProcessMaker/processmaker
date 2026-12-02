@@ -8,7 +8,12 @@
  * credentials embedded in the repository URL are stripped before it is used.
  */
 
+/** MCP Studio serves the project instructions and the skills, so it is connected before anything else. */
+export const MCP_STUDIO_PATH = "/mcp/mcp-studio";
+export const MCP_STUDIO_SERVER_NAME = "processmaker-mcp-studio";
+
 export const MCP_ENDPOINT_PATHS = [
+  MCP_STUDIO_PATH,
   "/mcp/processes",
   "/mcp/screens",
   "/mcp/data-connectors",
@@ -83,28 +88,50 @@ export function buildMcpSetupPrompt({
   ];
   const width = Math.max(...values.map(([name]) => name.length));
 
+  const studioUrl = `${base}${MCP_STUDIO_PATH}`;
+
   return [
     "Set up a ProcessMaker plugin workspace for this instance.",
     "",
     "Values (PLUGIN_NAME must equal the repository name):",
     ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`),
     "",
-    "Before anything else, check `git --version` and `node -v` (Node >= 22; 24 is recommended).",
+    "This prompt is safe to run again: skip every step that is already done.",
+    "",
+    "Step 1. Before anything else, check `git --version` and `node -v` (Node >= 22; 24 is recommended).",
     "If one is missing, show me the install command for my OS and wait for my confirmation before running it.",
     "",
-    "Then install the setup skill and follow it with the values above:",
-    "  npx skills add processmaker/skills -y --skill pm4-plugin-setup",
+    "Step 2. Skills and project instructions come from the MCP Studio server, so connect it first:",
+    `  ${studioUrl}`,
+    "If your tools do not include `get-skill-install-plan`, it is not connected yet. Then:",
+    `  a. Add it as a remote HTTP MCP server named ${MCP_STUDIO_SERVER_NAME}.`,
+    `     Claude Code: \`claude mcp add --transport http ${MCP_STUDIO_SERVER_NAME} ${studioUrl}\``,
+    "     Cursor, VS Code, OpenCode: write the matching project config file (.cursor/mcp.json, .vscode/mcp.json,",
+    "     opencode.json).",
+    `     Codex: \`codex mcp add ${MCP_STUDIO_SERVER_NAME} --url ${studioUrl}\`, then`,
+    `     \`codex mcp login ${MCP_STUDIO_SERVER_NAME}\`.`,
+    "  b. Tell me to authorize it with OAuth (no token is needed) and to restart or reload this agent in this same",
+    "     folder. Then ask me to paste this prompt again, and stop.",
+    "",
+    "Step 3. Install the setup skill through MCP. Call `get-skill-install-plan` with skills [\"pm4-plugin-setup\"] and my",
+    "platform (for example darwin-arm64 or linux-amd64). For every file in the plan, write its `content`, or download its",
+    "`download_url` with a plain HTTP GET and no Authorization header, to `<target>/<path>` (target is",
+    ".agents/skills/pm4-plugin-setup). Check each sha256, set the executable bit when `executable` is true, and record",
+    "the `lock_entry` in pm-skills-lock.json ({\"version\": 1, \"skills\": [lock entries]}). Then follow",
+    ".agents/skills/pm4-plugin-setup/SKILL.md with the values above.",
     "",
     "The skill checks PHP and Composer, scaffolds the plugin from package-skeleton, builds it,",
     "commits it (including the public/ folder) and pushes it to PLUGIN_REPO with my local git credentials.",
     "",
-    "MCP endpoints (authorize them with OAuth in my IDE; no token is needed):",
-    ...MCP_ENDPOINT_PATHS.map((path) => `  - ${base}${path}`),
+    "Other MCP endpoints (authorize them with OAuth in my IDE; no token is needed):",
+    ...MCP_ENDPOINT_PATHS.filter((path) => path !== MCP_STUDIO_PATH).map((path) => `  - ${base}${path}`),
     "",
     "Rules:",
     "- Never ask me to paste a git token or an API token in this chat.",
     "  Tell me to add my ProcessMaker API token to .env as PM_SYNC_TOKEN myself.",
-    "- Call get-mcp-guidance before other ProcessMaker MCP tools, then load only the matching skills.",
+    "- Call get-project-context (mcp-studio) and get-mcp-guidance before other ProcessMaker MCP tools,",
+    "  then install only the skills that match the task.",
+    "- Never delete skills that are not listed in pm-skills-lock.json.",
     "- Do not invent MCP tool names; discover them from the connected servers.",
     "- When you are done, summarize what passed and tell me to open Admin > Plugins, click Plugin,",
     "  enter PLUGIN_REPO and PLUGIN_BRANCH, and click Save.",

@@ -11,7 +11,7 @@ use ProcessMaker\Models\SettingsMenus;
 
 class McpSettingsSeeder extends Seeder
 {
-    public const SKILLS_HELPER = 'Custom skills for MCP clients. Only name/when is sent at connect; full markdown loads on demand via get-mcp-skill. ProcessMaker platform skills are installed from the Skills repository (npx skills add processmaker/skills).';
+    public const SKILLS_HELPER = 'Custom skills for MCP clients. Only name/when is sent at connect; full markdown loads on demand via get-mcp-skill. ProcessMaker platform skills are served by the MCP Studio plugin: use list-skills and get-skill-install-plan on its mcp-studio MCP server.';
 
     /**
      * Ensure the MCP settings exist. Tenant custom skills are never modified.
