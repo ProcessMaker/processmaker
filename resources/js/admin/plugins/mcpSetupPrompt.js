@@ -26,6 +26,9 @@ export const MCP_PROFILE_VALUES = ["pm4", "migration"];
 // (URLs, branches and usernames never contain any) to keep each value on one line.
 const clean = (value) => String(value ?? "").replace(/\s+/g, "");
 
+// Project titles do contain spaces: keep them, but still hold the value on one line.
+const cleanLine = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+
 /**
  * Drops HTTP userinfo (https://user:secret@host/..., https://token@host/...) from a URL.
  * Same two passes as PluginManager::redactHttpUserInfoFromString() in core: a pasted clone URL
@@ -65,6 +68,9 @@ export function isUsableRepoUrl(repoUrl) {
  * @param {string} [options.branch]
  * @param {string} [options.username]
  * @param {string} [options.profile] "pm4" or "migration"
+ * @param {string} [options.pluginName] Used for PLUGIN_NAME while repoUrl is empty or unusable
+ * @param {number|string} [options.designerProjectId] Designer Project id (skill pm4-project)
+ * @param {string} [options.designerProjectTitle] Designer Project title (skill pm4-project)
  * @returns {string}
  */
 export function buildMcpSetupPrompt({
@@ -73,18 +79,36 @@ export function buildMcpSetupPrompt({
   branch = "",
   username = "",
   profile = "pm4",
+  pluginName = "",
+  designerProjectId = "",
+  designerProjectTitle = "",
 }) {
   const base = clean(origin).replace(/\/+$/, "");
   const url = stripUrlUserInfo(repoUrl);
   const repoName = isUsableRepoUrl(url) ? extractRepoName(url) : "";
 
+  const projectId = String(designerProjectId ?? "").replace(/\D/g, "");
+  const projectTitle = cleanLine(designerProjectTitle);
+  const projectValues = [
+    ["PM_DESIGNER_PROJECT_ID", projectId],
+    ["PM_DESIGNER_PROJECT_TITLE", projectTitle],
+  ].filter(([, value]) => value);
+  const projectRule = projectValues.length
+    ? [
+      "All design-time assets created in this session belong to this Designer Project.",
+      "Load pm4-project and link every new asset using the project id (resolve from title via API when id is omitted).",
+      "",
+    ]
+    : [];
+
   const values = [
     ["PM_BASE_URL", base],
     ["PLUGIN_REPO", url || "<ask me for the repository URL>"],
-    ["PLUGIN_NAME", repoName || "<repository name>"],
+    ["PLUGIN_NAME", repoName || clean(pluginName) || "<repository name>"],
     ["PLUGIN_BRANCH", clean(branch) || "main"],
     ["GIT_USERNAME", clean(username) || "<my local git config>"],
     ["PROFILE", MCP_PROFILE_VALUES.includes(profile) ? profile : "pm4"],
+    ...projectValues,
   ];
   const width = Math.max(...values.map(([name]) => name.length));
 
@@ -96,6 +120,7 @@ export function buildMcpSetupPrompt({
     "Values (PLUGIN_NAME must equal the repository name):",
     ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`),
     "",
+    ...projectRule,
     "This prompt is safe to run again: skip every step that is already done.",
     "",
     "Step 1. Before anything else, check `git --version` and `node -v` (Node >= 22; 24 is recommended).",

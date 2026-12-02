@@ -28,6 +28,7 @@ import Required from "./Required";
 import SelectTemplateModal from "../templates/SelectTemplateModal.vue";
 import SelectUserGroup from "./SelectUserGroup";
 import SidebarButton from "./SidebarButton";
+import { buildMcpSetupPrompt, extractRepoName, stripUrlUserInfo } from "../../admin/plugins/mcpSetupPrompt";
 import SidebarNav from "./SidebarNav";
 import SliderWithInput from "./SliderWithInput";
 import DownloadSvgButton from "./DownloadSvgButton.vue";
@@ -133,4 +134,7 @@ export {
   Recommendations,
   ProgressLoader,
   AddToBundle,
+  buildMcpSetupPrompt,
+  extractRepoName,
+  stripUrlUserInfo,
 };
