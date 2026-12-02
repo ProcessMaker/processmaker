@@ -134,7 +134,7 @@ trait ProjectAssetTrait
 
     private static function touchUserProjectAssetsCacheOnModelSave(): void
     {
-        if (config('package-projects.lazy_project_assets_cache_on_model_save', false)) {
+        if (config('projects.lazy_project_assets_cache_on_model_save', false)) {
             self::invalidateUserProjectAssetsCache();
 
             return;

@@ -35,7 +35,7 @@ class ProjectAssetsCacheInvalidationTest extends TestCase
 
     private function withLazyProjectAssetsCache(bool $lazy = true): void
     {
-        Config::set('package-projects.lazy_project_assets_cache_on_model_save', $lazy);
+        Config::set('projects.lazy_project_assets_cache_on_model_save', $lazy);
     }
 
     /**
