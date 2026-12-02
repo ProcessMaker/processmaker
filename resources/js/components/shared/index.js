@@ -1,6 +1,7 @@
 import AddToProjectModal from "./AddToProjectModal";
 import BasicSearch from "./BasicSearch";
 import CategorySelect from "./CategorySelect";
+import CategoriesListing from "../../processes/categories/components/CategoriesListing.vue";
 import ChangeLog from "./ChangeLog";
 import ColorSchemeSelector from "./ColorSchemeSelector";
 import Column from "./Column";
@@ -137,4 +138,5 @@ export {
   buildMcpSetupPrompt,
   extractRepoName,
   stripUrlUserInfo,
+  CategoriesListing,
 };
