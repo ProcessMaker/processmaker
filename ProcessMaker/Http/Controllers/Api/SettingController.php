@@ -355,27 +355,25 @@ class SettingController extends Controller
 
         $settingKey = $request->input('setting_key');
         $setting = Setting::byKey($settingKey);
-        if (!$setting || $setting->format !== 'file') {
-            return response()->json([
-                'message' => 'The selected setting is not a file setting.',
-            ], 422);
-        }
-
         $file = $request->file('file');
-        if (!$file instanceof UploadedFile) {
-            return response()->json([
-                'message' => 'No file was provided.',
-            ], 422);
+        $validationError = null;
+
+        if (!$setting || $setting->format !== 'file') {
+            $validationError = 'The selected setting is not a file setting.';
+        } elseif (!$file instanceof UploadedFile) {
+            $validationError = 'No file was provided.';
+        } else {
+            $setting = $setting->refresh();
+            $this->assertSafeStorageName($settingKey, 'setting_key');
+            $validationError = $this->validateSettingFile($setting, $file);
+            if ($validationError === null) {
+                $this->uploadFile($setting, $request, 'file', $settingKey, 'settings');
+            }
         }
 
-        $setting = $setting->refresh();
-        $this->assertSafeStorageName($settingKey, 'setting_key');
-        $validationError = $this->validateSettingFile($setting, $file);
         if ($validationError !== null) {
             return response()->json(['message' => $validationError], 422);
         }
-
-        $this->uploadFile($setting, $request, 'file', $settingKey, 'settings');
 
         return response()->json(['message' => 'File uploaded.']);
     }
@@ -387,31 +385,25 @@ class SettingController extends Controller
         $allowedMimeTypes = $ui['mime_types_allowed'] ?? null;
         $extension = strtolower($file->getClientOriginalExtension());
         $mimeType = strtolower((string) $file->getMimeType());
+        $validationError = null;
 
         if (in_array($extension, config('files.dangerous_settings_extensions', []), true)) {
-            return 'The file extension is not allowed for settings.';
-        }
+            $validationError = 'The file extension is not allowed for settings.';
+        } elseif (in_array($mimeType, config('files.dangerous_settings_mime_types', []), true)) {
+            $validationError = 'The file MIME type is not allowed for settings.';
+        } elseif (!is_array($allowedExtensions) || $allowedExtensions === []) {
+            $validationError = 'The file setting is missing allowed_extensions.';
+        } elseif (!is_array($allowedMimeTypes) || $allowedMimeTypes === []) {
+            $validationError = 'The file setting is missing mime_types_allowed.';
+        } else {
+            $allowedExtensions = array_map('strtolower', $allowedExtensions);
+            $allowedMimeTypes = array_map('strtolower', $allowedMimeTypes);
 
-        if (in_array($mimeType, config('files.dangerous_settings_mime_types', []), true)) {
-            return 'The file MIME type is not allowed for settings.';
-        }
-
-        if (!is_array($allowedExtensions) || $allowedExtensions === []) {
-            return 'The file setting is missing allowed_extensions.';
-        }
-
-        if (!is_array($allowedMimeTypes) || $allowedMimeTypes === []) {
-            return 'The file setting is missing mime_types_allowed.';
-        }
-
-        $allowedExtensions = array_map('strtolower', $allowedExtensions);
-        if (!in_array($extension, $allowedExtensions, true)) {
-            return 'The file extension is not allowed for this setting.';
-        }
-
-        $allowedMimeTypes = array_map('strtolower', $allowedMimeTypes);
-        if (!in_array($mimeType, $allowedMimeTypes, true)) {
-            return 'The file MIME type is not allowed for this setting.';
+            if (!in_array($extension, $allowedExtensions, true)) {
+                $validationError = 'The file extension is not allowed for this setting.';
+            } elseif (!in_array($mimeType, $allowedMimeTypes, true)) {
+                $validationError = 'The file MIME type is not allowed for this setting.';
+            }
         }
 
         return null;
@@ -436,9 +428,17 @@ class SettingController extends Controller
     private function uploadFile(Setting $setting, Request $request, $filename, $collectionName, $diskName)
     {
         if ($request->hasFile($filename)) {
+            $storageName = basename((string) $collectionName);
+            if ($storageName !== $collectionName) {
+                throw ValidationException::withMessages([
+                    'setting_key' => ['The setting storage name is invalid.'],
+                ]);
+            }
+            $this->assertSafeStorageName($storageName, 'setting_key');
+
             $isPublic = $setting->ui->is_public ?? false;
             $disk = $isPublic ? 'settings' : 'private_settings';
-            Storage::disk($disk)->put($collectionName, $request->file($filename)->getContent());
+            Storage::disk($disk)->put($storageName, $request->file($filename)->getContent());
             if (property_exists($setting->ui, 'copy_to') && $setting->ui->copy_to) {
                 //to use mustache replacement in destination file
                 $mustache = app(\Mustache_Engine::class);
@@ -451,7 +451,7 @@ class SettingController extends Controller
                 if ($copyTo) {
                     $this->createStoragePathIfNotExists(storage_path($copyTo));
                     copy(
-                        storage_path('app/private/settings/') . $collectionName,
+                        storage_path('app/private/settings/') . $storageName,
                         // Saving upload file into storage folder
                         // Note: $copyTo MUST always be a relative path
                         storage_path($copyTo)
