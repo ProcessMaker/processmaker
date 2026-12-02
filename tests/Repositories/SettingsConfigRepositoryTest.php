@@ -2,11 +2,9 @@
 
 namespace Tests\Repositories;
 
-use Illuminate\Cache\CacheManager;
-use Illuminate\Cache\Repository;
-use Illuminate\Support\Facades\Cache;
 use ProcessMaker\Cache\Settings\SettingCacheFactory;
 use ProcessMaker\Models\Setting;
+use ProcessMaker\Repositories\SettingsConfigRepository;
 use Tests\TestCase;
 
 class SettingsConfigRepositoryTest extends TestCase
@@ -40,5 +38,26 @@ class SettingsConfigRepositoryTest extends TestCase
 
         // Should still return Class cached value, not updated one
         $this->assertEquals('foo', config('collections.6.obfuscate'));
+    }
+
+    public function testClearCachedSettingsReloadsUpdatedValue()
+    {
+        Setting::create([
+            'key' => 'abe_imap_username',
+            'config' => 'abe-imap-1@example.test',
+            'format' => 'text',
+        ]);
+
+        $this->assertEquals('abe-imap-1@example.test', config('abe_imap_username'));
+
+        Setting::where('key', 'abe_imap_username')->update(['config' => 'abe-imap-2@example.test']);
+        SettingCacheFactory::getSettingsCache()->clear();
+
+        // In-memory memo still has tenant 1's value (Octane worker reuse).
+        $this->assertEquals('abe-imap-1@example.test', config('abe_imap_username'));
+
+        SettingsConfigRepository::clearCachedSettingsIfSupported();
+
+        $this->assertEquals('abe-imap-2@example.test', config('abe_imap_username'));
     }
 }

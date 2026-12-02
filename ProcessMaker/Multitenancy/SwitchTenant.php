@@ -11,6 +11,7 @@ use Laravel\Passport\ClientRepository;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\ResourceServer;
 use ProcessMaker\Application;
+use ProcessMaker\Repositories\SettingsConfigRepository;
 use Spatie\Multitenancy\Concerns\UsesMultitenancyConfig;
 use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Tasks\SwitchTenantTask;
@@ -33,6 +34,11 @@ class SwitchTenant implements SwitchTenantTask
 
         \Log::debug('SwitchTenant: ' . $tenant->id, ['domain' => request()->getHost()]);
 
+        // Drop settings memoized into config $items by a previous tenant. Octane
+        // reuses the worker; without this, config('abe_imap_username') and similar
+        // keep returning the first tenant's values.
+        SettingsConfigRepository::clearCachedSettingsIfSupported();
+
         // Save the landlord values for later use
         if (!self::$landlordValues) {
             self::$landlordValues = $app->make('config')->all();
@@ -51,6 +57,8 @@ class SwitchTenant implements SwitchTenantTask
      */
     public function forgetCurrent(): void
     {
+        SettingsConfigRepository::clearCachedSettingsIfSupported();
+
         $app = app();
         $app->useStoragePath(base_path('storage'));
 

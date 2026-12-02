@@ -9,6 +9,42 @@ use ProcessMaker\Models\Setting;
 class SettingsConfigRepository extends Repository
 {
     /**
+     * Setting keys that were copied into $items from the settings DB.
+     *
+     * Under Octane the same worker serves many tenants. Without clearing these on
+     * tenant switch, config('abe_imap_username') (and similar) keeps returning the
+     * first tenant's value for the life of the worker.
+     *
+     * @var array<int, string>
+     */
+    private array $cachedSettingKeys = [];
+
+    /**
+     * Drop in-memory setting values so the next config() read reloads for the
+     * current tenant. Redis/DB settings cache is unchanged and remains the hot path.
+     */
+    public function clearCachedSettings(): void
+    {
+        foreach ($this->cachedSettingKeys as $key) {
+            Arr::forget($this->items, $key);
+        }
+
+        $this->cachedSettingKeys = [];
+    }
+
+    /**
+     * Clear setting memos when the config repository supports it.
+     */
+    public static function clearCachedSettingsIfSupported(): void
+    {
+        $config = app('config');
+
+        if ($config instanceof self) {
+            $config->clearCachedSettings();
+        }
+    }
+
+    /**
      * Determine if the given configuration value exists.
      *
      * @param  string  $key
@@ -84,7 +120,7 @@ class SettingsConfigRepository extends Repository
         $setting = Setting::byKey($key);
 
         if ($setting !== null) {
-            Arr::set($this->items, $key, $setting->config);
+            $this->rememberSettingValue($key, $setting->config);
 
             return $setting->config;
         }
@@ -96,6 +132,7 @@ class SettingsConfigRepository extends Repository
             $firstKey = array_shift($parts);
             $setting = Setting::byKey($firstKey);
             if ($setting && $setting->format === 'array') {
+                $this->rememberSettingValue($firstKey, $setting->config);
                 $subPath = implode('.', $parts);
 
                 return Arr::get($setting->config, $subPath);
@@ -103,5 +140,14 @@ class SettingsConfigRepository extends Repository
         }
 
         return null;
+    }
+
+    private function rememberSettingValue(string $key, mixed $value): void
+    {
+        Arr::set($this->items, $key, $value);
+
+        if (!in_array($key, $this->cachedSettingKeys, true)) {
+            $this->cachedSettingKeys[] = $key;
+        }
     }
 }

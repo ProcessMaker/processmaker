@@ -2,6 +2,7 @@
 
 namespace ProcessMaker\Multitenancy;
 
+use ProcessMaker\Repositories\SettingsConfigRepository;
 use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Tasks\PrefixCacheTask as SpatiePrefixCacheTask;
 
@@ -11,6 +12,9 @@ class PrefixCacheTask extends SpatiePrefixCacheTask
 
     public function makeCurrent(IsTenant $tenant): void
     {
+        // In-memory config setting memos must not survive a tenant/prefix change.
+        SettingsConfigRepository::clearCachedSettingsIfSupported();
+
         $cachePrefix = 'tenant_' . $tenant->getKey() . ':';
         $this->setCachePrefix($cachePrefix);
 
@@ -23,6 +27,8 @@ class PrefixCacheTask extends SpatiePrefixCacheTask
 
     public function forgetCurrent(): void
     {
+        SettingsConfigRepository::clearCachedSettingsIfSupported();
+
         $this->setCachePrefix($this->originalPrefix);
 
         config()->set('cache.stores.cache_settings.prefix', $this->originalSettingsPrefix);
