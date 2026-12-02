@@ -148,7 +148,7 @@
               <i class="fp-add-outlined"></i> {{ $t('Add to Bundle') }}
           </b-button>
           
-          <b-button variant="outline-secondary" class="ml-auto" :disabled="isLoading" @click="onClose">
+          <b-button variant="outline-secondary" class="ml-auto" @click="onClose">
               {{ $t('Cancel') }}
           </b-button>
           
@@ -425,7 +425,7 @@ export default {
       });
     },
     onClose() {
-      window.location.href = `/admin/customize-ui?compiled=${Date.now()}`;
+      window.location.href = '/admin/customize-ui';
     },
     onSubmit() {
       this.resetErrors();
@@ -487,7 +487,7 @@ export default {
             _.get(error, 'response.data.message', this.$t('The given data was invalid.')),
             'danger'
           );
-          if (_.get(error, 'response.status') === 422) {
+          if (error.response.status && error.response.status === 422) {
             this.errors = error.response.data.errors;
           }
         })
@@ -496,26 +496,14 @@ export default {
         });
     },
     onUpdate(data) {
-      this.isLoading = true;
-      this.$refs.modalLoading.show();
-      ProcessMaker.apiClient.put('customize-ui', data, { timeout: 0 })
-        .then(() => {
-          this.$refs.modalLoading.hide();
-          ProcessMaker.alert(this.$t('The styles were recompiled.'), 'success');
-          this.onClose();
+      ProcessMaker.apiClient.put('customize-ui', data)
+        .then(response => {
+          this.$refs.modalLoading.show();
         })
         .catch(error => {
-          this.$refs.modalLoading.hide();
-          ProcessMaker.alert(
-            _.get(error, 'response.data.message', this.$t('The given data was invalid.')),
-            'danger'
-          );
-          if (_.get(error, 'response.status') === 422) {
+          if (error.response.status && error.response.status === 422) {
             this.errors = error.response.data.errors;
           }
-        })
-        .finally(() => {
-          this.isLoading = false;
         });
     },
     onAddToBundle(data) {

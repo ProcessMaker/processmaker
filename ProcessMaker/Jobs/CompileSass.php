@@ -57,9 +57,11 @@ class CompileSass implements ShouldQueue
 
         if (Str::contains($this->properties['tag'], 'app')) {
             $this->fixPathsInGeneratedAppCss();
-            $this->updateCacheBuster();
 
-            $resourcePath = app()->resourcePath();
+            if (!app('currentTenant')) {
+                // Non-tenant: ?id= on global mix keys. Tenant: hashed file in CompileUI::updateTenantMixManifest.
+                $this->updateCacheBuster();
+            }
         }
 
         $user = User::find($this->properties['user']);
@@ -91,14 +93,9 @@ class CompileSass implements ShouldQueue
     {
         chdir(app()->basePath());
 
-        $tenant = app('currentTenant');
-        $tenantId = $tenant ? $tenant->id : null;
+        $target = $this->properties['target'];
 
-        if ($tenantId) {
-            $file = file_get_contents('public/css/app_tenant_' . $tenantId . '.css');
-        } else {
-            $file = file_get_contents('public/css/app.css');
-        }
+        $file = file_get_contents($target);
 
         $file = preg_replace('/\.\/fonts(\/[A-Za-z]+\/)OpenSans\-/m', '/fonts/OpenSans-', $file);
         $file = str_replace('public/css/precompiled/vue-multiselect.min.css', 'css/precompiled/vue-multiselect.min.css', $file);
@@ -112,11 +109,7 @@ class CompileSass implements ShouldQueue
         $re = '/(content:\s)\\\\\"(\\\\[0-9abcdef]+)\\\\\"/m';
         $file = preg_replace($re, '$1"$2"', $file);
 
-        if ($tenantId) {
-            file_put_contents('public/css/app_tenant_' . $tenantId . '.css', $file);
-        } else {
-            file_put_contents('public/css/app.css', $file);
-        }
+        file_put_contents($target, $file);
     }
 
     private function updateCacheBuster()

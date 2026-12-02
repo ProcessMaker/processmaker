@@ -256,10 +256,24 @@ class CompileUI implements ShouldQueue
             return;
         }
 
-        // Add tenant-specific app.css entry
+        // Hashed manifest value (CDN-safe); compile writes the stable key path first.
         $guid = bin2hex(random_bytes(16));
         $tenantAppKey = "/css/{$tag}_tenant_{$tenantId}.css";
-        $tenantAppValue = "/css/{$tag}_tenant_{$tenantId}.css?id={$guid}";
+        $tenantAppValue = "/css/{$tag}_tenant_{$tenantId}.{$guid}.css";
+
+        $priorPath = is_string($manifest[$tenantAppKey] ?? null)
+            ? strtok($manifest[$tenantAppKey], '?')
+            : '';
+        if (
+            $priorPath !== ''
+            && !in_array($priorPath, [$tenantAppKey, $tenantAppValue], true)
+            && File::exists($priorFile = public_path($priorPath))
+        ) {
+            File::delete($priorFile);
+        }
+        if (File::exists($stable = public_path($tenantAppKey))) {
+            File::move($stable, public_path($tenantAppValue));
+        }
 
         $manifest[$tenantAppKey] = $tenantAppValue;
 
