@@ -173,7 +173,7 @@ abstract class TestCase extends BaseTestCase
             }
         }
 
-        parent::tearDown();
+        parent::tearDown(); // ci-trigger
     }
 
     protected function withPersonalAccessClient()
