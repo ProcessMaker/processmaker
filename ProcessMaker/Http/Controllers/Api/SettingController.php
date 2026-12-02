@@ -406,7 +406,7 @@ class SettingController extends Controller
             }
         }
 
-        return null;
+        return $validationError;
     }
 
     private function assertSafeStorageName(string $name, string $field): void
@@ -427,43 +427,65 @@ class SettingController extends Controller
 
     private function uploadFile(Setting $setting, Request $request, $filename, $collectionName, $diskName)
     {
-        if ($request->hasFile($filename)) {
-            $storageName = basename((string) $collectionName);
-            if ($storageName !== $collectionName) {
-                throw ValidationException::withMessages([
-                    'setting_key' => ['The setting storage name is invalid.'],
-                ]);
-            }
-            $this->assertSafeStorageName($storageName, 'setting_key');
-
-            $isPublic = $setting->ui->is_public ?? false;
-            $disk = $isPublic ? 'settings' : 'private_settings';
-            Storage::disk($disk)->put($storageName, $request->file($filename)->getContent());
-            if (property_exists($setting->ui, 'copy_to') && $setting->ui->copy_to) {
-                //to use mustache replacement in destination file
-                $mustache = app(\Mustache_Engine::class);
-                $settings = Setting::all();
-                $settingsData = [];
-                foreach ($settings as $item) {
-                    $settingsData[str_replace('.', '_', $item->key)] = $item->config;
-                }
-                $copyTo = $mustache->render(str_replace('.', '_', $setting->ui->copy_to), $settingsData);
-                if ($copyTo) {
-                    $this->createStoragePathIfNotExists(storage_path($copyTo));
-                    copy(
-                        storage_path('app/private/settings/') . $storageName,
-                        // Saving upload file into storage folder
-                        // Note: $copyTo MUST always be a relative path
-                        storage_path($copyTo)
-                    );
-                }
-            }
-
-            if (property_exists($setting->ui, 'dispatch_event') && $setting->ui->dispatch_event) {
-                $eventClass = $setting->ui->dispatch_event;
-                event(new $eventClass($setting));
-            }
+        if (!$request->hasFile($filename)) {
+            return;
         }
+
+        $storageName = $this->getSafeStorageName($collectionName);
+        $isPublic = $setting->ui->is_public ?? false;
+        $disk = $isPublic ? 'settings' : 'private_settings';
+        Storage::disk($disk)->put($storageName, $request->file($filename)->getContent());
+
+        $this->copySettingFile($setting, $storageName);
+        $this->dispatchSettingEvent($setting);
+    }
+
+    private function getSafeStorageName($collectionName): string
+    {
+        $storageName = basename((string) $collectionName);
+        if ($storageName !== $collectionName) {
+            throw ValidationException::withMessages([
+                'setting_key' => ['The setting storage name is invalid.'],
+            ]);
+        }
+
+        $this->assertSafeStorageName($storageName, 'setting_key');
+
+        return $storageName;
+    }
+
+    private function copySettingFile(Setting $setting, string $storageName): void
+    {
+        if (!property_exists($setting->ui, 'copy_to') || !$setting->ui->copy_to) {
+            return;
+        }
+
+        $mustache = app(\Mustache_Engine::class);
+        $settings = Setting::all();
+        $settingsData = [];
+        foreach ($settings as $item) {
+            $settingsData[str_replace('.', '_', $item->key)] = $item->config;
+        }
+        $copyTo = $mustache->render(str_replace('.', '_', $setting->ui->copy_to), $settingsData);
+        if ($copyTo) {
+            $this->createStoragePathIfNotExists(storage_path($copyTo));
+            copy(
+                storage_path('app/private/settings/') . $storageName,
+                // Saving upload file into storage folder
+                // Note: $copyTo MUST always be a relative path
+                storage_path($copyTo)
+            );
+        }
+    }
+
+    private function dispatchSettingEvent(Setting $setting): void
+    {
+        if (!property_exists($setting->ui, 'dispatch_event') || !$setting->ui->dispatch_event) {
+            return;
+        }
+
+        $eventClass = $setting->ui->dispatch_event;
+        event(new $eventClass($setting));
     }
 
     private function createStoragePathIfNotExists($path)
