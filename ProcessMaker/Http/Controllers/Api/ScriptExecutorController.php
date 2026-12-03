@@ -418,4 +418,11 @@ class ScriptExecutorController extends Controller
 
         return ['languages' => $languages];
     }
+
+    public function availableCustomImages($language, ScriptMicroserviceService $service)
+    {
+        $images = $service->getCustomImages($language);
+
+        return ['images' => $images];
+    }
 }

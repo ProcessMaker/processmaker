@@ -125,6 +125,7 @@
                 :options="languagesSelect"
                 name="language"
                 :disabled="formData.type !== 'custom'"
+                @change="loadCustomImages(formData.language)"
               >
               </b-form-select>
               </b-form-group>
@@ -142,6 +143,20 @@
           </b-col>
         </b-row>
       </b-container>
+      <b-form-group
+        required
+        :label="$t('Custom Image')"
+        :state="!getError('custom_image')"
+        :invalid-feedback="getError('custom_image') || ''"
+      >
+        <b-form-select
+          v-model="formData.custom_image"
+          required
+          :options="customImagesSelect"
+          name="custom_image"
+          :disabled="formData.type !== 'custom'"
+        />
+      </b-form-group>
 
       <p class="mb-0">{{ $t("Docker file") }}</p>
 
@@ -257,6 +272,7 @@ export default {
     return {
       commandOutput: "",
       languages: [],
+      custom_images: [],
       formData: null,
       emptyFormData: {
         name: "",
@@ -389,7 +405,14 @@ export default {
     languagesSelect() {
       return [
         { value: null, text: this.$t("Select a language") },
+        { value: "custom", text: this.$t("Custom") },
         ...this.languages,
+      ];
+    },
+    customImagesSelect() {
+      return [
+        { value: null, text: this.$t("Select a custom image") },
+        ...this.custom_images,
       ];
     },
     initDockerfile() {
@@ -523,6 +546,17 @@ export default {
         .get("/script-executors/available-languages")
         .then((result) => {
           this.languages = result.data.languages;
+        });
+    },
+    loadCustomImages(language) {
+      if (!language) {
+        this.custom_images = [];
+        return;
+      }
+      ProcessMaker.apiClient
+        .get(`/script-executors/available-custom-images/${language || ""}`)
+        .then((result) => {
+          this.custom_images = result.data.images;
         });
     },
 
