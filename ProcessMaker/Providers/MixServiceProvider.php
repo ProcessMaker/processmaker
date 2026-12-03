@@ -4,6 +4,7 @@ namespace ProcessMaker\Providers;
 
 use Illuminate\Foundation\Mix;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,7 @@ class MixServiceProvider extends ServiceProvider
                  *
                  * @param  string  $path
                  * @param  string  $manifestDirectory
-                 * @return \Illuminate\Support\HtmlString|string
+                 * @return HtmlString|string
                  *
                  * @throws \Exception
                  */
@@ -33,41 +34,53 @@ class MixServiceProvider extends ServiceProvider
                         return parent::__invoke($path, $manifestDirectory);
                     }
 
-                    // Try to get manifest from cache first
-                    $manifest = Cache::get('mix-manifest');
-
-                    // If not in cache, read from file and cache it
-                    if (is_null($manifest)) {
-                        $manifestPath = public_path('mix-manifest.json');
-                        if (!file_exists($manifestPath)) {
-                            return parent::__invoke($path, $manifestDirectory);
-                        }
-
+                    $manifestPath = public_path('mix-manifest.json');
+                    $manifest = null;
+                    if (is_readable($manifestPath)) {
                         $manifest = json_decode(file_get_contents($manifestPath), true);
-                        if ($manifest !== null) {
-                            Cache::put('mix-manifest', $manifest, now()->addHours(24));
-                        }
                     }
-
+                    if ($manifest === null) {
+                        $manifest = Cache::get('mix-manifest');
+                    }
                     if ($manifest === null) {
                         return parent::__invoke($path, $manifestDirectory);
                     }
 
-                    $keys = array_keys($manifest);
-
                     $pathInfo = pathinfo($path);
                     $tenantPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '_tenant_' . $tenant->id;
 
-                    $matchingKeys = array_values(array_filter($keys, function ($key) use ($tenantPath) {
-                        return Str::contains($key, $tenantPath);
-                    }));
+                    $matchingKeys = array_values(array_filter(
+                        array_keys($manifest),
+                        fn ($key) => Str::contains($key, $tenantPath)
+                    ));
 
                     if (count($matchingKeys) === 1) {
                         $path = $matchingKeys[0];
-                        // \Log::info('MixServiceProvider: ' . $path);
                     }
 
-                    return parent::__invoke($path, $manifestDirectory);
+                    // Laravel Mix caches mix-manifest.json per worker; read manifest above avoids stale hashed CSS URLs on Octane.
+                    return $this->versionedAssetFromManifest($path, $manifestDirectory, $manifest);
+                }
+
+                /**
+                 * @param  array<string, string>  $manifest
+                 * @return HtmlString|string
+                 */
+                private function versionedAssetFromManifest($path, $manifestDirectory, array $manifest)
+                {
+                    if (!str_starts_with($path, '/')) {
+                        $path = "/{$path}";
+                    }
+
+                    if ($manifestDirectory && !str_starts_with($manifestDirectory, '/')) {
+                        $manifestDirectory = "/{$manifestDirectory}";
+                    }
+
+                    if (!isset($manifest[$path])) {
+                        return parent::__invoke($path, $manifestDirectory);
+                    }
+
+                    return new HtmlString(app('config')->get('app.mix_url') . $manifestDirectory . $manifest[$path]);
                 }
             };
         });
