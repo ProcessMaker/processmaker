@@ -154,6 +154,17 @@ class ScriptMicroserviceService
         return $jsonResponse;
     }
 
+    public function getCustomImages($language = null)
+    {
+        $url = '/scripts/custom' . ($language ? '/' . $language : '');
+        Log::debug('Fetching custom script images.', ['url' => $url]);
+
+        $response = $this->client()->get($url);
+        Log::debug('Response', ['response' => $response->json()]);
+
+        return $response->json();
+    }
+
     /**
      * @throws ConnectionException
      */
