@@ -150,7 +150,10 @@ class TaskController extends Controller
         // If not provided, don't apply select() to maintain backward compatibility (returns all columns)
         $fields = $request->input('fields', '');
         if ($fields) {
-            $selectedFields = explode(',', $fields);
+            $selectedFields = $this->withIncludeForeignKeys(
+                $this->sanitizeIndexFields(array_map('trim', explode(',', $fields))),
+                $request
+            );
             // Ensure 'id' is always included for internal logic (e.g., inOverdueQuery at line ~186)
             if (!in_array('id', $selectedFields)) {
                 $selectedFields[] = 'id';
@@ -443,7 +446,7 @@ class TaskController extends Controller
 
     private function handleQueryException($e)
     {
-        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'where clause\'~';
+        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'(?:where clause|field list|order clause)\'~';
 
         preg_match($regex, $e->getMessage(), $m);
 

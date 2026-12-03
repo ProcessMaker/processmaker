@@ -85,7 +85,7 @@ trait TaskResourceIncludes
 
     private function includeProcessRequest()
     {
-        return ['process_request' => $this->processRequest->attributesToArray()];
+        return ['process_request' => $this->processRequest?->attributesToArray()];
     }
 
     /**
