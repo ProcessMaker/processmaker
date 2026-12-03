@@ -761,6 +761,16 @@ export default {
       return row?.task_status !== "CLOSED";
     },
     /**
+     * Hide Preview for completed tasks (API status CLOSED) and on normal saved searches.
+     * Use task_status because status is replaced with badge HTML in the data watcher.
+     */
+    shouldShowPreviewButton(row) {
+      if (this.verifyURL("saved-searches") && !this.processesIManage) {
+        return false;
+      }
+      return row?.task_status !== "CLOSED";
+    },
+    /**
      * This method is used in PMColumnFilterPopoverCommonMixin.js
      */
     filterConfiguration() {

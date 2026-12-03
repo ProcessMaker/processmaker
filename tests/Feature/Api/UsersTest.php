@@ -127,6 +127,41 @@ class UsersTest extends TestCase
         $response->assertStatus(201);
     }
 
+    public function testCreateUserAcceptsNamesUpTo255Characters(): void
+    {
+        $faker = Faker::create();
+        $response = $this->apiCall('POST', self::API_TEST_URL, [
+            'username' => 'longname255user',
+            'firstname' => str_repeat('f', 255),
+            'lastname' => str_repeat('l', 255),
+            'email' => $faker->unique()->safeEmail(),
+            'status' => 'ACTIVE',
+            'password' => $this->makePassword(),
+        ]);
+
+        $response->assertStatus(201);
+        $user = User::where('username', 'longname255user')->first();
+        $this->assertNotNull($user);
+        $this->assertSame(255, strlen($user->firstname));
+        $this->assertSame(255, strlen($user->lastname));
+    }
+
+    public function testCreateUserRejectsLastnameLongerThan255Characters(): void
+    {
+        $faker = Faker::create();
+        $response = $this->apiCall('POST', self::API_TEST_URL, [
+            'username' => 'longname256user',
+            'firstname' => 'Valid',
+            'lastname' => str_repeat('l', 256),
+            'email' => $faker->unique()->safeEmail(),
+            'status' => 'ACTIVE',
+            'password' => $this->makePassword(),
+        ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['lastname']);
+        $this->assertDatabaseMissing('users', ['username' => 'longname256user']);
+    }
+
     /**
      * Create new user and the email task notification needs to enable per default
      */
@@ -702,6 +737,67 @@ class UsersTest extends TestCase
         $response->assertJsonFragment(['id' => $id]);
     }
 
+    public function testRestoreSoftDeletedUserDispatchesOneUpdatedEvent()
+    {
+        $deletedUser = null;
+        User::withoutEvents(function () use (&$deletedUser) {
+            $deletedUser = User::factory()->create([
+                'deleted_at' => now(),
+                'status' => 'INACTIVE',
+            ]);
+        });
+
+        $updatedEventCount = 0;
+        User::updated(function () use (&$updatedEventCount) {
+            $updatedEventCount++;
+        });
+
+        $response = $this->apiCall('PUT', self::API_TEST_URL . '/restore', [
+            'id' => $deletedUser->id,
+        ]);
+
+        $response->assertStatus(200);
+
+        $restoredUser = User::find($deletedUser->id);
+        $this->assertSame('ACTIVE', $restoredUser->status);
+        $this->assertNull($restoredUser->deleted_at);
+        $this->assertFalse($restoredUser->trashed());
+        $this->assertSame(1, $updatedEventCount);
+    }
+
+    public function testDeleteUserDispatchesDeletedWithoutUpdatedEvent()
+    {
+        $user = User::factory()->create();
+        $group = Group::factory()->create();
+        $user->groups()->attach($group->id);
+
+        $updatedEventCount = 0;
+        $deletedEventCount = 0;
+        User::updated(function () use (&$updatedEventCount) {
+            $updatedEventCount++;
+        });
+        User::deleted(function () use (&$deletedEventCount) {
+            $deletedEventCount++;
+        });
+
+        $response = $this->apiCall('DELETE', self::API_TEST_URL . '/' . $user->id);
+
+        $response->assertStatus(204);
+
+        $deletedUser = User::withTrashed()->findOrFail($user->id);
+        $this->assertSame('INACTIVE', $deletedUser->status);
+        $this->assertNotNull($deletedUser->deleted_at);
+        $this->assertTrue($deletedUser->trashed());
+        $this->assertSame(0, $updatedEventCount);
+        $this->assertSame(1, $deletedEventCount);
+
+        $this->assertDatabaseMissing('group_members', [
+            'group_id' => $group->id,
+            'member_id' => $user->id,
+            'member_type' => User::class,
+        ]);
+    }
+
     public function testCreateWithoutPassword()
     {
         $payload = [
@@ -1172,6 +1268,27 @@ class UsersTest extends TestCase
         $this->assertSame('ldap', $user->meta->authenticationType);
         $this->assertSame('preserve-me', $user->meta->serverManagedSetting);
         $this->assertFalse(property_exists($user->meta, 'disableRecommendations'));
+    }
+
+    public function testAdministratorSavingOwnProfilePreservesStoredMetadata(): void
+    {
+        $this->user->forceFill([
+            'meta' => ['storedLabel' => '', 'disableRecommendations' => true],
+        ])->saveOrFail();
+
+        $response = $this->withHeader('X-ProcessMaker-Profile-Update', '1')->apiCall(
+            'PUT',
+            self::API_TEST_URL . '/' . $this->user->id,
+            $this->getSelfServiceUpdateData($this->user, [
+                'firstname' => 'Updated Profile',
+                'meta' => ['disableRecommendations' => false],
+            ])
+        );
+
+        $response->assertStatus(204);
+        $user = $this->user->fresh();
+        $this->assertSame('Updated Profile', $user->firstname);
+        $this->assertSame(['storedLabel' => ''], (array) $user->meta);
     }
 
     public function testAdministratorCanUpdateServerManagedMetadata(): void
