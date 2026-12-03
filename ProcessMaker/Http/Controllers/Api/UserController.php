@@ -928,18 +928,41 @@ class UserController extends Controller
      */
     private function uploadAvatar(User $user, Request $request)
     {
-        // verify data
+        if ($request->hasFile('avatar')) {
+            $request->validate([
+                'avatar' => [
+                    'required',
+                    'image',
+                    'mimes:jpg,jpeg,png,gif',
+                    'max:' . $this->avatarMaxUploadKilobytes(),
+                ],
+            ]);
+
+            $user->addMedia($request->file('avatar'))
+                ->toMediaCollection(User::COLLECTION_PROFILE, User::DISK_PROFILE);
+            $user->avatar = $user->getAvatar();
+            $user->saveOrFail();
+
+            return;
+        }
+
         $data = $request->all();
 
+        if (!array_key_exists('avatar', $data)) {
+            return;
+        }
+
+        $avatar = $data['avatar'];
+
         // if the avatar is an url (neither page nor file) we do not update the avatar
-        if (filter_var($data['avatar'], FILTER_VALIDATE_URL)) {
+        if (is_string($avatar) && filter_var($avatar, FILTER_VALIDATE_URL)) {
             return;
         }
 
         // A bool value of false here set for the user's avatar indicates we're clearing
         // the avatar both by deleting the image itself from the filesystem and emptying
         // the "avatar" column for this user in the database
-        if ($data['avatar'] === false) {
+        if ($avatar === false) {
             $user->clearMediaCollection(User::COLLECTION_PROFILE);
             $user->setAttribute('avatar', '');
             $user->save();
@@ -947,22 +970,22 @@ class UserController extends Controller
             return;
         }
 
-        if (preg_match('/^data:image\/(\w+);base64,/', $data['avatar'], $type)) {
-            $data = substr($data['avatar'], strpos($data['avatar'], ',') + 1);
+        if (is_string($avatar) && preg_match('/^data:image\/(\w+);base64,/', $avatar, $type)) {
+            $base64 = substr($avatar, strpos($avatar, ',') + 1);
             $type = strtolower($type[1]); // jpg, png, gif
 
-            if (!in_array($type, ['jpg', 'jpeg', 'gif', 'png', 'svg'])) {
+            if (!in_array($type, ['jpg', 'jpeg', 'gif', 'png', 'svg'], true)) {
                 throw new \Exception('invalid image type');
             }
 
             // Validate base64 string
-            if (!preg_match('/^[a-zA-Z0-9\/\r\n+]*={0,2}$/', $data)) {
+            if (!preg_match('/^[a-zA-Z0-9\/\r\n+]*={0,2}$/', $base64)) {
                 throw new \Exception('invalid base64 string');
             }
 
-            $data = base64_decode($data);
+            $imagePayload = base64_decode($base64, true);
 
-            if ($data === false) {
+            if ($imagePayload === false) {
                 throw new \Exception('base64_decode failed');
             }
 
@@ -970,34 +993,49 @@ class UserController extends Controller
             if ($type === 'svg') {
                 // For SVG files, validate against XSS
                 if (
-                    preg_match('/<script/i', $data) ||
-                    preg_match('/on\w+\s*=/i', $data) ||
-                    preg_match('/javascript:/i', $data) ||
-                    preg_match('/data:/i', $data)
+                    preg_match('/<script/i', $imagePayload) ||
+                    preg_match('/on\w+\s*=/i', $imagePayload) ||
+                    preg_match('/javascript:/i', $imagePayload) ||
+                    preg_match('/data:/i', $imagePayload)
                 ) {
                     throw new \Exception('SVG contains potentially malicious content');
                 }
             } else {
                 // For other image types, validate using getimagesize
-                $imageInfo = @getimagesizefromstring($data);
+                $imageInfo = @getimagesizefromstring($imagePayload);
                 if ($imageInfo === false) {
                     throw new \Exception('invalid image content');
                 }
             }
 
-            file_put_contents("/tmp/img.{$type}", $data);
-            $user->addMedia("/tmp/img.{$type}")
+            $user->addMediaFromString($imagePayload)
+                ->usingFileName("img.{$type}")
                 ->toMediaCollection(User::COLLECTION_PROFILE, User::DISK_PROFILE);
-        } elseif (isset($data['avatar']) && !empty($data['avatar'])) {
-            $request->validate([
-                'avatar' => 'required',
-            ]);
-
-            $user->addMedia($request->avatar)
-                ->toMediaCollection(User::COLLECTION_PROFILE, User::DISK_PROFILE);
+        } elseif ($avatar !== null && $avatar !== '') {
+            throw new \Exception('invalid avatar format');
         }
+
         $user->avatar = $user->getAvatar();
         $user->saveOrFail();
+    }
+
+    /**
+     * Maximum avatar upload size for Laravel file validation (kilobytes).
+     */
+    private function avatarMaxUploadKilobytes(): int
+    {
+        $limit = config('app.settings.img_max_filesize_limit', '5M');
+        $unit = strtoupper(substr((string) $limit, -1));
+        $value = (int) substr((string) $limit, 0, -1);
+
+        $bytes = match ($unit) {
+            'G' => $value * 1024 * 1024 * 1024,
+            'M' => $value * 1024 * 1024,
+            'K' => $value * 1024,
+            default => $value,
+        };
+
+        return (int) max(1, (int) floor($bytes / 1024));
     }
 
     /**

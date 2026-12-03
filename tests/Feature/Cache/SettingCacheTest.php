@@ -73,6 +73,25 @@ class SettingCacheTest extends TestCase
         $this->assertEquals($key, $setting->key);
     }
 
+    public function testGetSettingByKeyRepairsInvalidCachedValue(): void
+    {
+        $key = 'invalid-cache-setting';
+        $setting = Setting::create([
+            'key' => $key,
+            'config' => 'value',
+            'format' => 'text',
+        ]);
+        $cacheKey = 'setting_' . $key;
+        $settingCache = SettingCacheFactory::getSettingsCache();
+        $settingCache->set($cacheKey, ['config' => 'invalid']);
+
+        $result = Setting::byKey($key);
+
+        $this->assertInstanceOf(Setting::class, $result);
+        $this->assertSame($setting->id, $result->id);
+        $this->assertInstanceOf(Setting::class, $settingCache->get($cacheKey));
+    }
+
     public function testGetSettingByKeyNotCached(): void
     {
         $key = 'password-policies.uppercase';
