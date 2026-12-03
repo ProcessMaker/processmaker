@@ -21,6 +21,11 @@ class TenantAwareMix extends Mix
             return parent::__invoke($path, $manifestDirectory);
         }
 
+        // Customize UI only versiones entries in public/mix-manifest.json (not package manifests).
+        if ($manifestDirectory !== '') {
+            return parent::__invoke($path, $manifestDirectory);
+        }
+
         $manifest = $this->loadMixManifest();
         if ($manifest === null) {
             return parent::__invoke($path, $manifestDirectory);
