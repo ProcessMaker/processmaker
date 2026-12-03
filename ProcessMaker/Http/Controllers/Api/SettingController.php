@@ -5,8 +5,10 @@ namespace ProcessMaker\Http\Controllers\Api;
 use DB;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use ProcessMaker\Cache\Settings\SettingCacheFactory;
 use ProcessMaker\Events\SettingsUpdated;
 use ProcessMaker\Http\Controllers\Controller;
@@ -275,7 +277,14 @@ class SettingController extends Controller
 
         try {
             $this->validateWhiteListURL($request);
-            $setting->fill($request->json()->all());
+            $payload = $request->json()->all();
+            $format = $payload['format'] ?? null;
+            $isPublic = (bool) data_get($payload, 'ui.is_public', false);
+            if ($format === 'file' || $isPublic) {
+                $this->assertSafeStorageName((string) ($payload['key'] ?? ''), 'key');
+            }
+
+            $setting->fill($payload);
             $setting->saveOrFail();
 
             return response([], 201);
@@ -346,41 +355,137 @@ class SettingController extends Controller
 
         $settingKey = $request->input('setting_key');
         $setting = Setting::byKey($settingKey);
-        $this->uploadFile($setting->refresh(), $request, 'file', $settingKey, 'settings');
+        $file = $request->file('file');
+        $validationError = null;
+
+        if (!$setting || $setting->format !== 'file') {
+            $validationError = 'The selected setting is not a file setting.';
+        } elseif (!$file instanceof UploadedFile) {
+            $validationError = 'No file was provided.';
+        } else {
+            $setting = $setting->refresh();
+            $this->assertSafeStorageName($settingKey, 'setting_key');
+            $validationError = $this->validateSettingFile($setting, $file);
+            if ($validationError === null) {
+                $this->uploadFile($setting, $request, 'file', $settingKey, 'settings');
+            }
+        }
+
+        if ($validationError !== null) {
+            return response()->json(['message' => $validationError], 422);
+        }
+
+        return response()->json(['message' => 'File uploaded.']);
+    }
+
+    private function validateSettingFile(Setting $setting, UploadedFile $file): ?string
+    {
+        $ui = (array) ($setting->ui ?? []);
+        $allowedExtensions = $ui['allowed_extensions'] ?? null;
+        $allowedMimeTypes = $ui['mime_types_allowed'] ?? null;
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = strtolower((string) $file->getMimeType());
+        $validationError = null;
+
+        if (in_array($extension, config('files.dangerous_settings_extensions', []), true)) {
+            $validationError = 'The file extension is not allowed for settings.';
+        } elseif (in_array($mimeType, config('files.dangerous_settings_mime_types', []), true)) {
+            $validationError = 'The file MIME type is not allowed for settings.';
+        } elseif (!is_array($allowedExtensions) || $allowedExtensions === []) {
+            $validationError = 'The file setting is missing allowed_extensions.';
+        } elseif (!is_array($allowedMimeTypes) || $allowedMimeTypes === []) {
+            $validationError = 'The file setting is missing mime_types_allowed.';
+        } else {
+            $allowedExtensions = array_map('strtolower', $allowedExtensions);
+            $allowedMimeTypes = array_map('strtolower', $allowedMimeTypes);
+
+            if (!in_array($extension, $allowedExtensions, true)) {
+                $validationError = 'The file extension is not allowed for this setting.';
+            } elseif (!in_array($mimeType, $allowedMimeTypes, true)) {
+                $validationError = 'The file MIME type is not allowed for this setting.';
+            }
+        }
+
+        return $validationError;
+    }
+
+    private function assertSafeStorageName(string $name, string $field): void
+    {
+        if ($name === '' || preg_match('/\A[A-Za-z0-9._-]+\z/D', $name) !== 1) {
+            throw ValidationException::withMessages([
+                $field => ['The setting storage name is invalid.'],
+            ]);
+        }
+
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (in_array($extension, config('files.dangerous_settings_extensions', []), true)) {
+            throw ValidationException::withMessages([
+                $field => ['The setting storage name uses a blocked extension.'],
+            ]);
+        }
     }
 
     private function uploadFile(Setting $setting, Request $request, $filename, $collectionName, $diskName)
     {
-        $data = $request->all();
-
-        if (isset($data[$filename]) && !empty($data[$filename]) && $data[$filename] != 'null') {
-            $disk = $setting->ui->is_public ? 'settings' : 'private_settings';
-            Storage::disk($disk)->put($collectionName, file_get_contents($request->file($filename)));
-            if (property_exists($setting->ui, 'copy_to') && $setting->ui->copy_to) {
-                //to use mustache replacement in destination file
-                $mustache = app(\Mustache_Engine::class);
-                $settings = Setting::all();
-                $settingsData = [];
-                foreach ($settings as $item) {
-                    $settingsData[str_replace('.', '_', $item->key)] = $item->config;
-                }
-                $copyTo = $mustache->render(str_replace('.', '_', $setting->ui->copy_to), $settingsData);
-                if ($copyTo) {
-                    $this->createStoragePathIfNotExists(storage_path($copyTo));
-                    copy(
-                        storage_path('app/private/settings/') . $collectionName,
-                        // Saving upload file into storage folder
-                        // Note: $copyTo MUST always be a relative path
-                        storage_path($copyTo)
-                    );
-                }
-            }
-
-            if (property_exists($setting->ui, 'dispatch_event') && $setting->ui->dispatch_event) {
-                $eventClass = $setting->ui->dispatch_event;
-                event(new $eventClass($setting));
-            }
+        if (!$request->hasFile($filename)) {
+            return;
         }
+
+        $storageName = $this->getSafeStorageName($collectionName);
+        $isPublic = $setting->ui->is_public ?? false;
+        $disk = $isPublic ? 'settings' : 'private_settings';
+        Storage::disk($disk)->put($storageName, $request->file($filename)->getContent());
+
+        $this->copySettingFile($setting, $storageName);
+        $this->dispatchSettingEvent($setting);
+    }
+
+    private function getSafeStorageName($collectionName): string
+    {
+        $storageName = basename((string) $collectionName);
+        if ($storageName !== $collectionName) {
+            throw ValidationException::withMessages([
+                'setting_key' => ['The setting storage name is invalid.'],
+            ]);
+        }
+
+        $this->assertSafeStorageName($storageName, 'setting_key');
+
+        return $storageName;
+    }
+
+    private function copySettingFile(Setting $setting, string $storageName): void
+    {
+        if (!property_exists($setting->ui, 'copy_to') || !$setting->ui->copy_to) {
+            return;
+        }
+
+        $mustache = app(\Mustache_Engine::class);
+        $settings = Setting::all();
+        $settingsData = [];
+        foreach ($settings as $item) {
+            $settingsData[str_replace('.', '_', $item->key)] = $item->config;
+        }
+        $copyTo = $mustache->render(str_replace('.', '_', $setting->ui->copy_to), $settingsData);
+        if ($copyTo) {
+            $this->createStoragePathIfNotExists(storage_path($copyTo));
+            copy(
+                storage_path('app/private/settings/') . $storageName,
+                // Saving upload file into storage folder
+                // Note: $copyTo MUST always be a relative path
+                storage_path($copyTo)
+            );
+        }
+    }
+
+    private function dispatchSettingEvent(Setting $setting): void
+    {
+        if (!property_exists($setting->ui, 'dispatch_event') || !$setting->ui->dispatch_event) {
+            return;
+        }
+
+        $eventClass = $setting->ui->dispatch_event;
+        event(new $eventClass($setting));
     }
 
     private function createStoragePathIfNotExists($path)
