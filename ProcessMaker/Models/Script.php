@@ -118,7 +118,7 @@ class Script extends ProcessMakerModel implements ScriptInterface
         parent::boot();
 
         $clearCacheCallback = function () {
-            self::clearAndRebuildUserProjectAssetsCache();
+            self::touchUserProjectAssetsCacheOnModelSave();
         };
 
         self::saving(function ($script) use ($clearCacheCallback) {
@@ -140,11 +140,9 @@ class Script extends ProcessMakerModel implements ScriptInterface
                     'execution_mode' => [__('Modules execution requires an allowed PHP script.')],
                 ]);
             }
-
-            // Execute the clear cache callback
-            $clearCacheCallback($script);
         });
 
+        static::created($clearCacheCallback);
         static::updating($clearCacheCallback);
         static::deleting($clearCacheCallback);
     }
