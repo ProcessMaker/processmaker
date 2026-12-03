@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69437e1ce4b1be348080ea9c9cc378c6",
+    "content-hash": "368b61a56a5661b13145c4a1cb3107d8",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -8056,16 +8056,16 @@
         },
         {
             "name": "processmaker/nayra",
-            "version": "1.12.4",
+            "version": "1.12.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ProcessMaker/nayra.git",
-                "reference": "19d721d6bd27f80d33288125488b244e83b6e191"
+                "reference": "082fddc9e0de7758c3574a163c45bad26e30a4f0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ProcessMaker/nayra/zipball/19d721d6bd27f80d33288125488b244e83b6e191",
-                "reference": "19d721d6bd27f80d33288125488b244e83b6e191",
+                "url": "https://api.github.com/repos/ProcessMaker/nayra/zipball/082fddc9e0de7758c3574a163c45bad26e30a4f0",
+                "reference": "082fddc9e0de7758c3574a163c45bad26e30a4f0",
                 "shasum": ""
             },
             "require-dev": {
@@ -8084,9 +8084,9 @@
             "description": "BPMN compliant engine",
             "support": {
                 "issues": "https://github.com/ProcessMaker/nayra/issues",
-                "source": "https://github.com/ProcessMaker/nayra/tree/v1.12.4"
+                "source": "https://github.com/ProcessMaker/nayra/tree/v1.12.5"
             },
-            "time": "2025-12-11T00:15:43+00:00"
+            "time": "2026-12-03T14:56:25+00:00"
         },
         {
             "name": "processmaker/pmql",
