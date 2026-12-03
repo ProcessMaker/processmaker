@@ -1,6 +1,6 @@
 {
     "name": "processmaker/processmaker",
-    "version": "2026.17.2",
+    "version": "2026.17.4",
     "description": "BPM PHP Software",
     "keywords": [
         "php bpm processmaker"
@@ -57,7 +57,7 @@
         "processmaker/docker-executor-node": "1.1.0",
         "processmaker/docker-executor-php": "1.4.5",
         "processmaker/laravel-i18next": "dev-master",
-        "processmaker/nayra": "1.12.4",
+        "processmaker/nayra": "1.12.5",
         "processmaker/pmql": "1.13.3",
         "promphp/prometheus_client_php": "^2.12",
         "psr/http-message": "^2.0",
@@ -121,7 +121,7 @@
             "Gmail"
         ],
         "processmaker": {
-            "build": "51c57727",
+            "build": "d22f462e",
             "cicd-enabled": true,
             "custom": {
                 "package-ellucian-ethos": "1.19.12",
@@ -165,7 +165,7 @@
                 "package-academic-catalog": "0.0.1",
                 "package-actions-by-email": "1.22.20",
                 "package-advanced-user-manager": "1.13.5",
-                "package-ai": "1.16.30",
+                "package-ai": "1.16.31",
                 "package-analytics-reporting": "1.11.6",
                 "package-auth": "1.24.21",
                 "package-collections": "2.27.17",
