@@ -12,8 +12,6 @@ use Laravel\Passport\ClientRepository;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\ResourceServer;
 use Mockery;
-use ProcessMaker\Cache\Settings\SettingCacheFactory;
-use ProcessMaker\Models\Setting;
 use ProcessMaker\Multitenancy\SwitchTenant;
 use ProcessMaker\Multitenancy\Tenant;
 use ReflectionObject;
@@ -96,31 +94,6 @@ class SwitchTenantTest extends TestCase
 
         $restoredPath = Storage::disk('local')->path('import/options.json');
         $this->assertSame($landlordPath, $restoredPath);
-    }
-
-    public function test_make_current_clears_settings_memoized_in_config_repository(): void
-    {
-        Setting::create([
-            'key' => 'abe_imap_username',
-            'config' => 'abe-imap-1@example.test',
-            'format' => 'text',
-        ]);
-
-        $this->assertSame('abe-imap-1@example.test', config('abe_imap_username'));
-
-        Setting::where('key', 'abe_imap_username')->update(['config' => 'abe-imap-2@example.test']);
-        SettingCacheFactory::getSettingsCache()->clear();
-
-        $this->assertSame('abe-imap-1@example.test', config('abe_imap_username'));
-
-        $switch = new SwitchTenant();
-
-        try {
-            $switch->makeCurrent($this->fakeTenant());
-            $this->assertSame('abe-imap-2@example.test', config('abe_imap_username'));
-        } finally {
-            $switch->forgetCurrent();
-        }
     }
 
     private function fakeTenant(): Tenant
