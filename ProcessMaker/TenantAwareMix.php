@@ -17,12 +17,9 @@ class TenantAwareMix extends Mix
     public function __invoke($path, $manifestDirectory = '')
     {
         $tenant = $this->currentTenant();
-        if ($tenant === null) {
-            return parent::__invoke($path, $manifestDirectory);
-        }
 
-        // Customize UI only versiones entries in public/mix-manifest.json (not package manifests).
-        if ($manifestDirectory !== '') {
+        // Customize UI only versions entries in public/mix-manifest.json (not package manifests).
+        if ($tenant === null || $manifestDirectory !== '') {
             return parent::__invoke($path, $manifestDirectory);
         }
 

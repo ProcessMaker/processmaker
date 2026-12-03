@@ -48,12 +48,16 @@ class CompileSass implements ShouldQueue
     public function handle()
     {
         chdir(app()->basePath());
-        $node = config('app.node_bin_path', '/usr/bin/node');
-        if (!is_executable($node)) {
-            throw new CompileSassException("Node binary not found or not executable: {$node}");
+        $cmd = 'node_modules/sass/sass.js --no-source-map --quiet '
+            . $this->properties['origin'] . ' ' . $this->properties['target'];
+        $node = env('NODE_BIN_PATH');
+        if (is_string($node) && $node !== '') {
+            if (!is_executable($node)) {
+                throw new CompileSassException("Node binary not found or not executable: {$node}");
+            }
+            $cmd = escapeshellarg($node) . ' ' . $cmd;
         }
-        $this->runCmd(escapeshellarg($node) . ' node_modules/sass/sass.js --no-source-map --quiet '
-            . $this->properties['origin'] . ' ' . $this->properties['target']);
+        $this->runCmd($cmd);
 
         if (Str::contains($this->properties['tag'], 'app')) {
             $this->fixPathsInGeneratedAppCss();
