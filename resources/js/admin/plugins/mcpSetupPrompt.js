@@ -89,14 +89,17 @@ export function buildMcpSetupPrompt({
 
   const projectId = String(designerProjectId ?? "").replace(/\D/g, "");
   const projectTitle = cleanLine(designerProjectTitle);
-  const projectValues = [
-    ["PM_DESIGNER_PROJECT_ID", projectId],
-    ["PM_DESIGNER_PROJECT_TITLE", projectTitle],
-  ].filter(([, value]) => value);
+  // Both lines go together: an empty id (the project is not saved yet) is resolved from the title.
+  const projectValues = projectId || projectTitle
+    ? [
+      ["PM_DESIGNER_PROJECT_ID", projectId],
+      ["PM_DESIGNER_PROJECT_TITLE", projectTitle],
+    ]
+    : [];
   const projectRule = projectValues.length
     ? [
       "All design-time assets created in this session belong to this Designer Project.",
-      "Load pm4-project and link every new asset using the project id (resolve from title via API when id is omitted).",
+      "Load pm4-project and link every new asset using the project id (resolve from title via API when the id is empty).",
       "",
     ]
     : [];
@@ -118,7 +121,7 @@ export function buildMcpSetupPrompt({
     "Set up a ProcessMaker plugin workspace for this instance.",
     "",
     "Values (PLUGIN_NAME must equal the repository name):",
-    ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`),
+    ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`.trimEnd()),
     "",
     ...projectRule,
     "This prompt is safe to run again: skip every step that is already done.",

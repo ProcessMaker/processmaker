@@ -32,7 +32,7 @@ describe("buildMcpSetupPrompt", () => {
   it("keeps spaces in the title and collapses line breaks", () => {
     const prompt = buildMcpSetupPrompt({ origin, designerProjectTitle: "  Customer \n  portal " });
     expect(valueOf(prompt, "PM_DESIGNER_PROJECT_TITLE")).toBe("Customer portal");
-    expect(lineFor(prompt, "PM_DESIGNER_PROJECT_ID")).toBeUndefined();
+    expect(lineFor(prompt, "PM_DESIGNER_PROJECT_ID").trim()).toBe("PM_DESIGNER_PROJECT_ID    =");
     expect(prompt).toContain("Load pm4-project");
   });
 
