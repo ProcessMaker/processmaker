@@ -70,6 +70,22 @@ describe("buildMcpSetupPrompt", () => {
     expect(valueOf(prompt, "PM_DESIGNER_PROJECT_ID")).toBe("9");
     expect(prompt).toContain("standard Screen Builder controls");
     expect(prompt).toContain("pm4-classic-project");
+    expect(prompt).toContain("plain HTTP GET and no Authorization header");
+    expect(prompt).toContain('{"version": 1, "skills": [lock entries]}');
+    expect(prompt).toContain("resolve the id from");
+  });
+
+  it("tells the agent to resolve an empty designer project id from the title", () => {
+    const prompt = buildMcpSetupPrompt({
+      origin,
+      withPlugin: false,
+      designerProjectTitle: "Billing",
+    });
+    expect(lineFor(prompt, "PM_DESIGNER_PROJECT_ID").trim()).toBe("PM_DESIGNER_PROJECT_ID    =");
+    expect(valueOf(prompt, "PM_DESIGNER_PROJECT_TITLE")).toBe("Billing");
+    expect(prompt).toContain("resolve from title via API when the id is empty");
+    expect(prompt).toContain("resolve the id from");
+    expect(prompt).toContain("when the id line is empty");
   });
 
   it("treats profile pm4-classic as platform-only when withPlugin is omitted", () => {
