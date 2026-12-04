@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use ProcessMaker\Events\ProcessCreated;
+use ProcessMaker\Mcp\ProjectAssetMcpSync;
 use ProcessMaker\Models\Process;
 use ProcessMaker\Models\User;
 use ProcessMaker\Nayra\Storage\BpmnDocument;
@@ -116,6 +117,7 @@ class ProcessCatalog
         }
 
         $process = new Process();
+        unset($validated['projects']);
         $process->fill($validated);
         $process->user_id = $user->id;
         if (empty($process->status)) {
@@ -125,6 +127,7 @@ class ProcessCatalog
             $process->bpmn = Process::getProcessTemplate('OnlyStartElement.bpmn');
         }
         $process->saveOrFail();
+        ProjectAssetMcpSync::syncIfRequested($process, $input, Process::class);
         $this->forgetProjectAssetCache($user);
 
         $type = array_key_exists('bpmn', $input) && is_string($input['bpmn']) && $input['bpmn'] !== ''
@@ -162,6 +165,7 @@ class ProcessCatalog
 
         $process->fill($attributes);
         $process->saveOrFail();
+        ProjectAssetMcpSync::syncIfRequested($process, $input, Process::class);
 
         return $this->detail($process->refresh());
     }
@@ -225,7 +229,7 @@ class ProcessCatalog
             $rules['process_category_id'] = [new CategoryRule(null)];
         }
 
-        return $rules;
+        return array_merge($rules, $this->projectFieldRules());
     }
 
     /**
@@ -251,7 +255,17 @@ class ProcessCatalog
             $rules['bpmn'] = 'nullable|string';
         }
 
-        return $rules;
+        return array_merge($rules, $this->projectFieldRules());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function projectFieldRules(): array
+    {
+        return [
+            'projects' => 'nullable|string',
+        ];
     }
 
     /**

@@ -43,6 +43,7 @@ class UpdateScreenTool extends ScreenTool
             'computed' => $schema->array()->description('Computed properties for the screen.'),
             'watchers' => $schema->array()->description('Screen watchers.'),
             'custom_css' => $schema->string()->description('Custom CSS applied when the screen renders.'),
+            'projects' => $schema->string()->description('Optional Designer Project IDs (comma-separated) to link this screen when provided.'),
         ];
     }
 }

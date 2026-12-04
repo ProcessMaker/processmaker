@@ -17,6 +17,7 @@ use ProcessMaker\Cache\Screens\ScreenCacheFactory;
 use ProcessMaker\Events\ScreenCreated;
 use ProcessMaker\Events\ScreenDeleted;
 use ProcessMaker\Events\ScreenUpdated;
+use ProcessMaker\Mcp\ProjectAssetMcpSync;
 use ProcessMaker\Models\Screen;
 use ProcessMaker\Models\User;
 use ProcessMaker\Validation\CategoryRule;
@@ -124,8 +125,10 @@ class ScreenCatalog
         $this->assertConfigValid($validated['config'] ?? null, $validated['type'] ?? null);
 
         $screen = new Screen();
+        unset($validated['projects']);
         $screen->fill($validated);
         $screen->saveOrFail();
+        ProjectAssetMcpSync::syncIfRequested($screen, $input, Screen::class);
         $this->forgetProjectAssetCache($user);
 
         $payload = $screen->getAttributes();
@@ -165,6 +168,7 @@ class ScreenCatalog
         $original = $screen->getOriginal();
         $screen->fill($attributes);
         $screen->saveOrFail();
+        ProjectAssetMcpSync::syncIfRequested($screen, $input, Screen::class);
         ScreenUpdated::dispatch($screen, $screen->getChanges(), $original);
         ScreenCacheFactory::getScreenCache()->clearCompiledAssets();
 
@@ -250,7 +254,7 @@ class ScreenCatalog
      */
     private function createRules(array $input): array
     {
-        return array_merge(Screen::rules(), $this->optionalFieldRules($input));
+        return array_merge(Screen::rules(), $this->projectFieldRules(), $this->optionalFieldRules($input));
     }
 
     /**
@@ -273,7 +277,17 @@ class ScreenCatalog
             $rules['screen_category_id'] = [new CategoryRule(Screen::query()->find($input['id'] ?? null))];
         }
 
-        return array_merge($rules, $this->optionalFieldRules($input));
+        return array_merge($rules, $this->projectFieldRules(), $this->optionalFieldRules($input));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function projectFieldRules(): array
+    {
+        return [
+            'projects' => 'nullable|string',
+        ];
     }
 
     /**
