@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Log;
 use ProcessMaker\Cache\Settings\SettingCacheFactory;
+use ProcessMaker\Cache\Settings\SettingCacheManager;
 use ProcessMaker\Contracts\PrometheusMetricInterface;
 use ProcessMaker\Traits\ExtendedPMQL;
 use ProcessMaker\Traits\SerializeToIso8601;
@@ -75,11 +76,11 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
 
     public const SESSION_CONTROL_GROUP = 'Session Control';
 
+    public const READY_KEY = 'readyToUseSettingsDatabase';
+
     private static bool $redisAvailable = false;
 
     private static bool $settingsTableExists = false;
-
-    private static bool $readyToUseSettingsDatabase = false;
 
     /**
      * The attributes that aren't mass assignable.
@@ -166,15 +167,32 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
         $settingKey = $settingCache->createKey([
             'key' => $key,
         ]);
-        $exists = $settingCache->has($settingKey);
 
-        // if the setting is not in the cache, get it from the database and store it in the cache
-        if ($exists) {
-            $setting = $settingCache->get($settingKey);
-        } else {
-            $setting = (new self)->where('key', $key)->first();
-            $settingCache->set($settingKey, $setting);
+        // L1 (worker memory) then a single Redis GET, then DB on miss.
+        if ($settingCache instanceof SettingCacheManager) {
+            return $settingCache->resolve($settingKey, function () use ($key) {
+                return (new self)->where('key', $key)->first();
+            });
         }
+
+        // Fallback for mocks/decorators that do not expose resolve().
+        return self::resolveFromLegacyCache($settingCache, $settingKey, $key);
+    }
+
+    /**
+     * Resolve a setting via cache backends that do not implement resolve().
+     *
+     * @param mixed $settingCache
+     * @return Setting|null
+     */
+    private static function resolveFromLegacyCache($settingCache, string $settingKey, string $key)
+    {
+        if ($settingCache->has($settingKey)) {
+            return $settingCache->get($settingKey);
+        }
+
+        $setting = (new self)->where('key', $key)->first();
+        $settingCache->set($settingKey, $setting);
 
         return $setting;
     }
@@ -535,15 +553,15 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
 
     public static function readyToUseSettingsDatabase()
     {
-        if (!self::$readyToUseSettingsDatabase) {
-            self::$readyToUseSettingsDatabase =
+        if (!app()->has(self::READY_KEY) || !app(self::READY_KEY)) {
+            app()->instance(self::READY_KEY,
                 app('tenant-resolved') &&
                 self::databaseAvailable() &&
                 self::redisAvailable() &&
-                self::settingsTableExists();
+                self::settingsTableExists());
         }
 
-        return self::$readyToUseSettingsDatabase;
+        return app(self::READY_KEY);
     }
 
     private static function databaseAvailable()

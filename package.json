@@ -1,6 +1,6 @@
 {
     "name": "@processmaker/processmaker",
-    "version": "2026.16.1",
+    "version": "2026.17.4",
     "description": "ProcessMaker 4",
     "author": "DevOps <devops@processmaker.com>",
     "license": "ISC",
@@ -24,7 +24,9 @@
         "stats": "STATS=1 NODE_OPTIONS=\"--max-old-space-size=8000\" mix",
         "vite:dev": "vite",
         "vite:build": "vite build",
-        "build:all": "npm run development && npm run vite:build"
+        "build:all": "npm run development && npm run vite:build",
+        "check:requirements": "node .agents/skills/manage-requirements/scripts/check-requirements.js",
+        "validate:requirements": "node .agents/skills/manage-requirements/scripts/validate-requirements.js"
     },
     "devDependencies": {
         "@babel/eslint-parser": "^7.15.8",
@@ -68,10 +70,10 @@
         "@fortawesome/free-solid-svg-icons": "^5.15.1",
         "@fortawesome/vue-fontawesome": "^0.1.9",
         "@panter/vue-i18next": "^0.15.2",
-        "@processmaker/modeler": "1.69.50",
+        "@processmaker/modeler": "1.69.52",
         "@processmaker/processmaker-bpmn-moddle": "0.16.3",
-        "@processmaker/screen-builder": "3.8.45",
-        "@processmaker/vue-form-elements": "0.65.13",
+        "@processmaker/screen-builder": "3.8.48",
+        "@processmaker/vue-form-elements": "0.65.14",
         "@processmaker/vue-multiselect": "2.3.3",
         "@tinymce/tinymce-vue": "2.0.0",
         "axios": "^0.27.2",
@@ -115,7 +117,7 @@
         "vue-chartjs": "^3.5.0",
         "vue-color": "^2.7.1",
         "vue-cookies": "^1.8.2",
-        "vue-croppie": "1.3.12",
+        "vue-croppie": "^2.0.3",
         "vue-deepset": "^0.6.3",
         "vue-events": "^3.1.0",
         "vue-html2canvas": "^0.0.4",
@@ -144,7 +146,8 @@
         ],
         "testMatch": [
             "**/tests/js/SubmissionDataFilter.test.js",
-            "**/tests/js/SubmitMethod.test.js"
+            "**/tests/js/SubmitMethod.test.js",
+            "**/tests/js/admin/plugins/mcpSetupPrompt.test.js"
         ],
         "moduleNameMapper": {
             "@pmjs(.*)$": "<rootDir>/resources/js/$1"

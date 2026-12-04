@@ -77,17 +77,23 @@ trait ProjectAssetTrait
 
     public function getProjectsAttribute()
     {
-        if (class_exists(self::PROJECT_ASSET_MODEL_CLASS)) {
-            $projectAssets = self::PROJECT_ASSET_MODEL_CLASS::where('asset_id', $this->id)
-                ->where('asset_type', get_class($this))
-                ->get();
-
-            return json_encode($projectAssets->map(function ($projectAsset) {
-                return $projectAsset->project;
-            }));
+        if (array_key_exists('projects', $this->attributes) && is_string($this->attributes['projects'])) {
+            return $this->attributes['projects'];
         }
 
-        return json_encode([]);
+        if (!$this->id || !class_exists(self::PROJECT_ASSET_MODEL_CLASS)) {
+            return json_encode([]);
+        }
+
+        $projectAssets = self::PROJECT_ASSET_MODEL_CLASS::query()
+            ->where('asset_id', $this->id)
+            ->where('asset_type', get_class($this))
+            ->with('project')
+            ->get();
+
+        return json_encode($projectAssets->map(function ($projectAsset) {
+            return $projectAsset->project;
+        }));
     }
 
     /**
@@ -123,6 +129,29 @@ trait ProjectAssetTrait
             Cache::remember("user_{$userId}_project_assets", 86400, function () use ($userId) {
                 return self::getUserProjectsAssets($userId);
             });
+        }
+    }
+
+    private static function touchUserProjectAssetsCacheOnModelSave(): void
+    {
+        if (config('projects.lazy_project_assets_cache_on_model_save', false)) {
+            self::invalidateUserProjectAssetsCache();
+
+            return;
+        }
+
+        self::clearAndRebuildUserProjectAssetsCache();
+    }
+
+    private static function invalidateUserProjectAssetsCache()
+    {
+        if (!hasPackage('package-projects')) {
+            return;
+        }
+
+        $user = Auth::user();
+        if ($user) {
+            Cache::forget("user_{$user->id}_project_assets");
         }
     }
 

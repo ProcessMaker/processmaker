@@ -206,6 +206,8 @@ export default defineConfig(({ mode }) => {
           "resources/js/vite/tasks/loaderTasks.js",
           "resources/js/vite/tasks/tasks.js",
 
+          "resources/js/admin/plugins/index.js",
+
           "resources/js/tasks/loaderEdit.js",
           "resources/js/tasks/edit.js",
           "resources/js/tasks/loaderPreview.js",
@@ -281,6 +283,7 @@ export default defineConfig(({ mode }) => {
           "resources/js/requests/loaderRequestsPreview.js",
           "resources/js/requests/mobile.js",
           "resources/js/requests/index.js",
+          "resources/js/requests/show.js",
 
           "resources/js/notifications/index.js",
 
