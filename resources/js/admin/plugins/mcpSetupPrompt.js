@@ -300,6 +300,8 @@ function buildPlatformOnlyPrompt({
     "The skill scaffolds a platform-only workspace from package-skeleton (PM4 classic: MCP configs and versioned",
     "assets under projects/, without an installable plugin). Do not ask for a GitHub repository, do not run",
     "npm build for a plugin, and do not install anything under Admin > Plugins.",
+    "After scaffold, install the remaining skills with get-skill-install-plan using project_type",
+    "pm4-classic-project (or profile pm4-classic) — not the vue profile pm4.",
     "",
     "Other MCP endpoints (authorize them with OAuth in my IDE; no token is needed):",
     ...MCP_ENDPOINT_PATHS.filter((path) => path !== MCP_STUDIO_PATH).map((path) => `  - ${base}${path}`),
