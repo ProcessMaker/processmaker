@@ -5,6 +5,7 @@ namespace ProcessMaker\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Redis;
 use ProcessMaker\Services\PluginRuntimeReload;
+use ProcessMaker\Services\PluginRuntimeSupervisorRestart;
 use Throwable;
 
 class PluginReloadListenCommand extends Command
@@ -13,7 +14,7 @@ class PluginReloadListenCommand extends Command
 
     protected $description = 'Listen for plugin changes and restart supervisor programs on this pod';
 
-    public function handle(PluginRuntimeReload $reload): int
+    public function handle(PluginRuntimeReload $reload, PluginRuntimeSupervisorRestart $supervisorRestart): int
     {
         $cycle = 0;
 
@@ -21,10 +22,10 @@ class PluginReloadListenCommand extends Command
             $cycle++;
 
             try {
-                $this->catchUp($reload);
+                $this->catchUp($reload, $supervisorRestart);
                 $this->disableReadTimeout();
                 $this->info('Listening for plugin runtime reloads on [' . $reload->channel() . '].');
-                $this->subscribe($reload);
+                $this->subscribe($reload, $supervisorRestart);
                 $this->warn('Plugin reload subscription ended. Reconnecting.');
             } catch (Throwable $exception) {
                 $this->warn(
@@ -64,23 +65,30 @@ class PluginReloadListenCommand extends Command
         }
     }
 
-    private function catchUp(PluginRuntimeReload $reload): void
+    private function catchUp(PluginRuntimeReload $reload, PluginRuntimeSupervisorRestart $supervisorRestart): void
     {
         $remoteVersion = $reload->remoteVersion();
         if ($remoteVersion > $reload->appliedVersion()) {
-            $this->applyReload($reload, $remoteVersion);
+            $this->applyReload($reload, $supervisorRestart, $remoteVersion);
         }
     }
 
-    private function subscribe(PluginRuntimeReload $reload): void
-    {
-        Redis::subscribe([$reload->channel()], function (string $message) use ($reload): void {
+    private function subscribe(
+        PluginRuntimeReload $reload,
+        PluginRuntimeSupervisorRestart $supervisorRestart
+    ): void {
+        Redis::subscribe([$reload->channel()], function (string $message) use ($reload, $supervisorRestart): void {
             $version = $reload->versionFromMessage($message);
             if ($version <= $reload->appliedVersion()) {
                 return;
             }
 
-            $this->applyReload($reload, $version, $reload->tenantIdFromMessage($message));
+            $this->applyReload(
+                $reload,
+                $supervisorRestart,
+                $version,
+                $reload->tenantIdFromMessage($message)
+            );
         });
     }
 
@@ -101,15 +109,19 @@ class PluginReloadListenCommand extends Command
         }
     }
 
-    private function applyReload(PluginRuntimeReload $reload, int $version, ?string $tenantId = null): bool
-    {
+    private function applyReload(
+        PluginRuntimeReload $reload,
+        PluginRuntimeSupervisorRestart $supervisorRestart,
+        int $version,
+        ?string $tenantId = null
+    ): bool {
         if ($version > 0 && !$reload->rememberApplied($version)) {
             $this->error('Could not record the applied plugin reload version.');
 
             return false;
         }
 
-        if (!$reload->scheduleSupervisorRestart($tenantId)) {
+        if (!$supervisorRestart->scheduleSupervisorRestart($tenantId)) {
             $this->error('Could not schedule the local supervisor restart.');
 
             return false;

@@ -8,6 +8,7 @@ use Mockery;
 use ProcessMaker\Events\PluginLog;
 use ProcessMaker\Managers\PluginManager;
 use ProcessMaker\Services\PluginRuntimeReload;
+use ProcessMaker\Services\PluginRuntimeSupervisorRestart;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -18,6 +19,8 @@ class PluginManagerTest extends TestCase
     private $tempPluginDir;
 
     private $runtimeReload;
+
+    private $supervisorRestart;
 
     public function setUpTestPluginManager()
     {
@@ -34,8 +37,11 @@ class PluginManagerTest extends TestCase
         ]);
 
         $this->runtimeReload = Mockery::spy(PluginRuntimeReload::class);
-        $this->runtimeReload->shouldReceive('recycleLocalRuntime')->byDefault()->andReturn(false);
         app()->instance(PluginRuntimeReload::class, $this->runtimeReload);
+
+        $this->supervisorRestart = Mockery::spy(PluginRuntimeSupervisorRestart::class);
+        $this->supervisorRestart->shouldReceive('recycleLocalRuntime')->byDefault()->andReturn(false);
+        app()->instance(PluginRuntimeSupervisorRestart::class, $this->supervisorRestart);
     }
 
     protected function tearDown(): void
@@ -646,7 +652,7 @@ class PluginManagerTest extends TestCase
             '*' => Process::result('', exitCode: 0),
         ]);
 
-        $this->assertTrue((new PluginRuntimeReload())->scheduleSupervisorRestart());
+        $this->assertTrue((new PluginRuntimeSupervisorRestart())->scheduleSupervisorRestart());
         $this->assertSupervisorRestartRan('/tmp/processmaker-supervisord.conf');
     }
 
@@ -773,14 +779,14 @@ class PluginManagerTest extends TestCase
 
     private function assertRuntimeReloadPublished(): void
     {
-        $this->runtimeReload->shouldHaveReceived('recycleLocalRuntime')->atLeast()->once();
+        $this->supervisorRestart->shouldHaveReceived('recycleLocalRuntime')->atLeast()->once();
         $this->runtimeReload->shouldHaveReceived('publish')->atLeast()->once();
     }
 
     public function testPluginChangeSkipsRedisWhenLocalRecycleSucceeds(): void
     {
         $this->setUpTestPluginManager();
-        $this->runtimeReload->shouldReceive('recycleLocalRuntime')->andReturn(true);
+        $this->supervisorRestart->shouldReceive('recycleLocalRuntime')->andReturn(true);
 
         $pluginName = 'recycle-ok-plugin';
         $disabledPath = $this->pluginsDir . '/_' . $pluginName;
@@ -794,7 +800,7 @@ class PluginManagerTest extends TestCase
         $manager = new PluginManager();
         $manager->toggle($pluginName);
 
-        $this->runtimeReload->shouldHaveReceived('recycleLocalRuntime')->once();
+        $this->supervisorRestart->shouldHaveReceived('recycleLocalRuntime')->once();
         $this->runtimeReload->shouldNotHaveReceived('publish');
     }
 
