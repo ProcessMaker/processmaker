@@ -42,7 +42,7 @@ describe("buildMcpSetupPrompt", () => {
     expect(valueOf(buildMcpSetupPrompt({ origin, designerProjectId: 7 }), "PM_DESIGNER_PROJECT_ID")).toBe("7");
   });
 
-  it("builds a platform-only prompt without GitHub or plugin install steps", () => {
+  it("builds a platform-only prompt without skeleton, GitHub, or plugin install steps", () => {
     const prompt = buildMcpSetupPrompt({
       origin,
       withPlugin: false,
@@ -54,16 +54,22 @@ describe("buildMcpSetupPrompt", () => {
       branch: "main",
       username: "bot",
     });
-    expect(prompt).toContain("platform workspace");
-    expect(prompt).toContain("no project plugin");
+    expect(prompt).toContain("platform-only");
+    expect(prompt).toContain("no package-skeleton");
+    expect(prompt).toMatch(/Do NOT run composer create-project/i);
+    expect(prompt).toMatch(/Do not install\s+pm4-plugin-setup/i);
+    expect(prompt).not.toContain('skills ["pm4-plugin-setup"]');
+    expect(prompt).not.toContain("scaffolds the plugin from package-skeleton");
     expect(lineFor(prompt, "PLUGIN_REPO")).toBeUndefined();
     expect(lineFor(prompt, "PLUGIN_NAME")).toBeUndefined();
+    expect(lineFor(prompt, "WORKSPACE_NAME")).toBeUndefined();
     expect(prompt).not.toContain("github.com");
-    expect(prompt).not.toContain("Admin > Plugins");
+    expect(prompt).toMatch(/Do not tell me to open Admin > Plugins/i);
+    expect(prompt).not.toContain("enter PLUGIN_REPO and PLUGIN_BRANCH");
     expect(valueOf(prompt, "PROFILE")).toBe("pm4-classic");
-    expect(valueOf(prompt, "WORKSPACE_NAME")).toBe("billing");
     expect(valueOf(prompt, "PM_DESIGNER_PROJECT_ID")).toBe("9");
     expect(prompt).toContain("standard Screen Builder controls");
+    expect(prompt).toContain("pm4-classic-project");
   });
 
   it("treats profile pm4-classic as platform-only when withPlugin is omitted", () => {

@@ -9,7 +9,7 @@
  *
  * Two workspace kinds:
  * - withPlugin (default): full package-skeleton plugin (pm4-vue / migration)
- * - platform only: MCP + assets, no project plugin (pm4-classic)
+ * - platform only: MCP session on the instance, no package-skeleton / no plugin (pm4-classic)
  */
 
 /** MCP Studio serves the project instructions and the skills, so it is connected before anything else. */
@@ -104,8 +104,8 @@ export function resolveWithPlugin(withPlugin, profile) {
  * @param {string} [options.branch]
  * @param {string} [options.username]
  * @param {string} [options.profile] "pm4" | "pm4-vue" | "pm4-classic" | "migration"
- * @param {string} [options.pluginName] Used for PLUGIN_NAME / WORKSPACE_NAME while repoUrl is empty
- * @param {boolean} [options.withPlugin] false → platform-only (no GitHub / no plugin install)
+ * @param {string} [options.pluginName] Used for PLUGIN_NAME while repoUrl is empty (plugin flow only)
+ * @param {boolean} [options.withPlugin] false → platform-only (no GitHub / no skeleton / no plugin install)
  * @param {number|string} [options.designerProjectId] Designer Project id (skill pm4-project)
  * @param {string} [options.designerProjectTitle] Designer Project title (skill pm4-project)
  * @returns {string}
@@ -145,16 +145,12 @@ export function buildMcpSetupPrompt({
     : [];
 
   const studioUrl = `${base}${MCP_STUDIO_PATH}`;
-  const workspaceName = clean(pluginName)
-    || (projectTitle ? projectTitle.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") : "")
-    || "<workspace-folder>";
 
   if (!includePlugin) {
     return buildPlatformOnlyPrompt({
       base,
       studioUrl,
       normalizedProfile,
-      workspaceName,
       projectValues,
       projectRule,
     });
@@ -253,20 +249,18 @@ function buildPlatformOnlyPrompt({
   base,
   studioUrl,
   normalizedProfile,
-  workspaceName,
   projectValues,
   projectRule,
 }) {
   const values = [
     ["PM_BASE_URL", base],
-    ["WORKSPACE_NAME", workspaceName],
     ["PROFILE", normalizedProfile],
     ...projectValues,
   ];
   const width = Math.max(...values.map(([name]) => name.length));
 
   return [
-    "Set up a ProcessMaker platform workspace for this instance (no project plugin).",
+    "Set up a ProcessMaker platform-only session for this instance (no project plugin, no package-skeleton).",
     "",
     "Values:",
     ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`.trimEnd()),
@@ -274,11 +268,11 @@ function buildPlatformOnlyPrompt({
     ...projectRule,
     "This prompt is safe to run again: skip every step that is already done.",
     "",
-    "Step 1. Before anything else, check `git --version`, `php -v` (PHP >= 8.4) and `composer --version`.",
-    "Node.js is not required for this platform-only profile. If PHP or Composer is missing, show me the install",
-    "command for my OS and wait for my confirmation before running it.",
+    "Do NOT run composer create-project, do NOT download package-skeleton, do NOT create a plugin folder,",
+    "and do NOT open Admin > Plugins. All processes, screens and scripts are created on the ProcessMaker",
+    "instance with the regular product capabilities through MCP.",
     "",
-    "Step 2. Skills and project instructions come from the MCP Studio server, so connect it first:",
+    "Step 1. Skills and project instructions come from the MCP Studio server, so connect it first:",
     `  ${studioUrl}`,
     "If your tools do not include `get-skill-install-plan`, it is not connected yet. Then:",
     `  a. Add it as a remote HTTP MCP server named ${MCP_STUDIO_SERVER_NAME}.`,
@@ -290,28 +284,23 @@ function buildPlatformOnlyPrompt({
     "  b. Tell me to authorize it with OAuth (no token is needed) and to restart or reload this agent in this same",
     "     folder. Then ask me to paste this prompt again, and stop.",
     "",
-    "Step 3. Install the setup skill through MCP. Call `get-skill-install-plan` with skills [\"pm4-plugin-setup\"] and my",
-    "platform (for example darwin-arm64 or linux-amd64). For every file in the plan, write its `content`, or download its",
-    "`download_url` with a plain HTTP GET and no Authorization header, to `<target>/<path>` (target is",
-    ".agents/skills/pm4-plugin-setup). Check each sha256, set the executable bit when `executable` is true, and record",
-    "the `lock_entry` in pm-skills-lock.json ({\"version\": 1, \"skills\": [lock entries]}). Then follow",
-    ".agents/skills/pm4-plugin-setup/SKILL.md with PROFILE=pm4-classic and WORKSPACE_NAME (no git repository URL).",
+    "Step 2. Call get-project-context with project_type pm4-classic-project. Treat its content as the project",
+    "instructions. Then call get-skill-install-plan with that project_type (or profile pm4-classic) and my",
+    "platform (for example darwin-arm64 or linux-amd64). Install the recommended skills into this folder under",
+    ".agents/skills (write content / download_url, verify sha256, record pm-skills-lock.json). Do not install",
+    "pm4-plugin-setup for this flow — that skill only scaffolds installable plugins.",
     "",
-    "The skill scaffolds a platform-only workspace from package-skeleton (PM4 classic: MCP configs and versioned",
-    "assets under projects/, without an installable plugin). Do not ask for a GitHub repository, do not run",
-    "npm build for a plugin, and do not install anything under Admin > Plugins.",
-    "After scaffold, install the remaining skills with get-skill-install-plan using project_type",
-    "pm4-classic-project (or profile pm4-classic) — not the vue profile pm4.",
+    "Step 3. Call get-mcp-guidance, then create or edit assets with the ProcessMaker MCP tools (processes,",
+    "screens, scripts, …). Use standard Screen Builder controls only (no Vue Component Editor / package SFCs).",
+    "Link every new asset to the Designer Project above when PM_DESIGNER_PROJECT_ID is set.",
     "",
     "Other MCP endpoints (authorize them with OAuth in my IDE; no token is needed):",
     ...MCP_ENDPOINT_PATHS.filter((path) => path !== MCP_STUDIO_PATH).map((path) => `  - ${base}${path}`),
     "",
     "Rules:",
+    "- Never download or scaffold processmaker/package-skeleton in this flow.",
     "- Never ask me to paste a git token or an API token in this chat.",
-    "  Tell me to add my ProcessMaker API token to .env as PM_SYNC_TOKEN myself.",
-    "- Call get-project-context (mcp-studio) and get-mcp-guidance before other ProcessMaker MCP tools,",
-    "  then install only the skills that match the task.",
-    "- Screens use standard Screen Builder controls (no Vue Component Editor / package SFCs).",
+    "  Tell me to add my ProcessMaker API token to .env as PM_SYNC_TOKEN myself if I will use the upsert-* CLI scripts.",
     "- Never delete skills that are not listed in pm-skills-lock.json.",
     "- Do not invent MCP tool names; discover them from the connected servers.",
     "- When you are done, summarize what passed. Do not tell me to open Admin > Plugins.",
