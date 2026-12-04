@@ -16,6 +16,7 @@ use ProcessMaker\Events\ActivityAssigned;
 use ProcessMaker\Events\ActivityReassignment;
 use ProcessMaker\Facades\WorkflowManager;
 use ProcessMaker\Filters\Filter;
+use ProcessMaker\Http\Controllers\Api\V1_1\TaskController as V1_1TaskController;
 use ProcessMaker\Http\Controllers\Controller;
 use ProcessMaker\Http\Resources\ApiResource;
 use ProcessMaker\Http\Resources\Task as Resource;
@@ -134,6 +135,9 @@ class TaskController extends Controller
      */
     public function index(Request $request, $getTotal = false, User $user = null)
     {
+        if (config('app.processmaker_optimized_tasks_enabled')) {
+            return app(V1_1TaskController::class)->indexOptimized($request, $getTotal, $user);
+        }
         // If a specific user is specified, use it; otherwise use the authorized user
         // This is necessary to produce accurate counts for Saved Searches
         if (!$user) {
@@ -146,7 +150,10 @@ class TaskController extends Controller
         // If not provided, don't apply select() to maintain backward compatibility (returns all columns)
         $fields = $request->input('fields', '');
         if ($fields) {
-            $selectedFields = explode(',', $fields);
+            $selectedFields = $this->withIncludeForeignKeys(
+                $this->sanitizeIndexFields(array_map('trim', explode(',', $fields))),
+                $request
+            );
             // Ensure 'id' is always included for internal logic (e.g., inOverdueQuery at line ~186)
             if (!in_array('id', $selectedFields)) {
                 $selectedFields[] = 'id';
@@ -156,13 +163,17 @@ class TaskController extends Controller
 
         $this->applyFilters($query, $request);
 
-        $this->excludeNonVisibleTasks($query, $request);
+        $resolveManagedProcessVisibility = $this->excludeNonVisibleTasks(
+            $query,
+            $request,
+            $request->input('processesIManage') === 'true'
+        );
 
         $this->applyStatusFilter($query, $request);
 
         // Apply process manager filter BEFORE PMQL to avoid conflicts with is_self_service filtering
         if ($request->input('processesIManage') === 'true') {
-            $this->applyProcessManager($query, $user, $request);
+            $this->applyProcessManager($query, $user, $request, $resolveManagedProcessVisibility);
         } else {
             $this->applyForCurrentUser($query, $user);
         }
@@ -176,11 +187,15 @@ class TaskController extends Controller
 
         $this->applyColumnOrdering($query, $request);
 
-        // If only the total is being requested (by a Saved Search), send it now
         if ($getTotal === true) {
             return $query->count();
         }
 
+        return $this->paginateTaskIndex($query, $request, $user);
+    }
+
+    private function paginateTaskIndex($query, Request $request, User $user)
+    {
         try {
             $response = $query->paginate($request->input('per_page', 10));
         } catch (QueryException $e) {
@@ -431,7 +446,7 @@ class TaskController extends Controller
 
     private function handleQueryException($e)
     {
-        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'where clause\'~';
+        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'(?:where clause|field list|order clause)\'~';
 
         preg_match($regex, $e->getMessage(), $m);
 
