@@ -4,7 +4,7 @@ namespace Tests\Unit\Services;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
-use ProcessMaker\Services\PluginRuntimeReload;
+use ProcessMaker\Services\PluginRuntimeSupervisorRestart;
 use Tests\TestCase;
 
 class PluginRuntimeReloadLocalRecycleTest extends TestCase
@@ -20,7 +20,7 @@ class PluginRuntimeReloadLocalRecycleTest extends TestCase
             ->with('horizon:terminate', ['--no-interaction' => true])
             ->andReturn(0);
 
-        $this->assertTrue((new PluginRuntimeReload())->recycleLocalRuntime());
+        $this->assertTrue((new PluginRuntimeSupervisorRestart())->recycleLocalRuntime());
 
         Process::assertRan(fn ($process) => is_array($process->command)
             && $process->command === ['supervisorctl', 'restart', 'octane:*']);
@@ -43,7 +43,7 @@ class PluginRuntimeReloadLocalRecycleTest extends TestCase
             ->with('horizon:terminate', ['--no-interaction' => true])
             ->andReturn(0);
 
-        $this->assertTrue((new PluginRuntimeReload())->recycleLocalRuntime());
+        $this->assertTrue((new PluginRuntimeSupervisorRestart())->recycleLocalRuntime());
 
         Process::assertRan(fn ($process) => is_array($process->command)
             && $process->command === ['supervisorctl', 'restart', 'octane-tenant-5:*']);
@@ -53,6 +53,6 @@ class PluginRuntimeReloadLocalRecycleTest extends TestCase
     {
         config(['app.multitenancy' => true]);
 
-        $this->assertFalse((new PluginRuntimeReload())->recycleLocalRuntime());
+        $this->assertFalse((new PluginRuntimeSupervisorRestart())->recycleLocalRuntime());
     }
 }
