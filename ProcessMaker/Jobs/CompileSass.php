@@ -50,12 +50,12 @@ class CompileSass implements ShouldQueue
         chdir(app()->basePath());
         $cmd = 'node_modules/sass/sass.js --no-source-map --quiet '
             . $this->properties['origin'] . ' ' . $this->properties['target'];
-        $node = env('NODE_BIN_PATH');
+        $node = config('app.node_bin_path');
         if (is_string($node) && $node !== '' && is_executable($node)) {
             $cmd = escapeshellarg($node) . ' ' . $cmd;
         } elseif (is_string($node) && $node !== '') {
             Log::warning(
-                'NODE_BIN_PATH is not executable; compiling with node_modules/sass/sass.js (develop behavior).',
+                'app.node_bin_path is not executable; compiling with node_modules/sass/sass.js (develop behavior).',
                 ['node_bin_path' => $node]
             );
         }
