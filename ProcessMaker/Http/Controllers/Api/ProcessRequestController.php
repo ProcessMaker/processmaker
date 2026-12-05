@@ -209,13 +209,21 @@ class ProcessRequestController extends Controller
     private function fetchProcessRequestIndexData($query, Request $request, $getTotal, string $includes)
     {
         try {
-            if ($getTotal === true) {
-                return $query->count();
-            }
-            if ($request->input('total') == 'true') {
-                return ['meta' => ['total' => $query->count()]];
-            }
+            $result = $this->runProcessRequestIndexQuery($query, $request, $getTotal, $includes);
+        } catch (QueryException $e) {
+            $result = $this->invalidPmqlFieldResponse($e, $request);
+        }
 
+        return $result;
+    }
+
+    private function runProcessRequestIndexQuery($query, Request $request, $getTotal, string $includes)
+    {
+        if ($getTotal === true) {
+            $result = $query->count();
+        } elseif ($request->input('total') == 'true') {
+            $result = ['meta' => ['total' => $query->count()]];
+        } else {
             $response = $query->orderBy(
                 str_ireplace('.', '->', $request->input('order_by', 'name')),
                 $request->input('order_direction', 'ASC')
@@ -223,13 +231,34 @@ class ProcessRequestController extends Controller
                 ->select('process_requests.*')
                 ->withAggregate('processVersion', 'alternative')
                 ->paginate($request->input('per_page', 10));
-            $total = $response->total();
             app(ProcessRequestListingRawRepository::class)->hydrate($response, $includes);
+            $result = ['response' => $response, 'total' => $response->total()];
+        }
 
-            return ['response' => $response, 'total' => $total];
-        } catch (QueryException $e) {
+        return $result;
+    }
+
+    /**
+     * Convert an unknown PMQL column error into a safe 400 response; rethrow anything else.
+     */
+    private function invalidPmqlFieldResponse(QueryException $e, Request $request)
+    {
+        if (empty($request->input('pmql', '')) || !$this->isUnknownColumnInWhereClause($e)) {
             throw $e;
         }
+
+        // Do not expose SQL details; only report the offending field name.
+        $body = ['message' => __('Your PMQL contains an invalid field.')];
+        if (preg_match("/Unknown column '([^']+)'/", $e->getMessage(), $matches)) {
+            $body['field'] = $matches[1];
+        }
+
+        return response($body, 400);
+    }
+
+    private function isUnknownColumnInWhereClause(QueryException $e): bool
+    {
+        return (string) $e->getCode() === '42S22' && str_contains($e->getMessage(), 'where clause');
     }
 
     public function getCount(Request $request, $process)

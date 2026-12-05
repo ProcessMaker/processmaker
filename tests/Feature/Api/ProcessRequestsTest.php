@@ -235,6 +235,26 @@ class ProcessRequestsTest extends TestCase
     }
 
     /**
+     * An unknown PMQL field returns a handled 400 without exposing SQL details.
+     */
+    public function testPmqlWithUnknownFieldReturnsBadRequest()
+    {
+        ProcessRequest::factory()->create(['status' => 'ACTIVE']);
+
+        foreach ([[], ['total' => 'true']] as $extra) {
+            $response = $this->apiCall('GET', self::API_TEST_URL, ['pmql' => 'participants = "mika"'] + $extra);
+
+            $response->assertStatus(400);
+            $response->assertJson([
+                'message' => 'Your PMQL contains an invalid field.',
+                'field' => 'participants',
+            ]);
+            $this->assertStringNotContainsString('SQLSTATE', $response->getContent());
+            $this->assertStringNotContainsString('where clause', $response->getContent());
+        }
+    }
+
+    /**
      * Test that paged values are returned as expected
      */
     public function testWithPagination()
