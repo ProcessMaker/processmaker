@@ -8,7 +8,6 @@ use ProcessMaker\Contracts\ScriptModuleInterface;
 use ProcessMaker\Exception\ScriptException;
 use ProcessMaker\GenerateAccessToken;
 use ProcessMaker\Models\EnvironmentVariable;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -216,13 +215,13 @@ class ScriptRuntime
         $base = config('app.processmaker_scripts_home', storage_path('app'));
         $dir = rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'script-runtime';
         if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
-            throw new RuntimeException('Unable to create script-runtime work directory');
+            throw new ScriptException('Unable to create script-runtime work directory');
         }
 
         $path = $dir . DIRECTORY_SEPARATOR . 'script-' . Str::uuid() . '.php';
         $normalized = $this->normalizeCode($code);
         if (file_put_contents($path, $normalized) === false) {
-            throw new RuntimeException('Unable to write temporary script file');
+            throw new ScriptException('Unable to write temporary script file');
         }
 
         return $path;
