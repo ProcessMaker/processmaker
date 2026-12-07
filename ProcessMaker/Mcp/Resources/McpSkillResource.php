@@ -11,8 +11,8 @@ use Laravel\Mcp\Server\Resource;
 class McpSkillResource extends Resource
 {
     public function __construct(
-        private readonly string $skillName,
-        private readonly string $slug,
+        string $skillName,
+        string $slug,
         private readonly string $content,
         string $when = '',
     ) {
