@@ -5,6 +5,7 @@ namespace ProcessMaker\Nayra\Services;
 use DOMDocument;
 use DOMXPath;
 use Exception;
+use ProcessMaker\Exception\MissingBpmnDiagramException;
 
 class FixBpmnSchemaService
 {
@@ -14,6 +15,7 @@ class FixBpmnSchemaService
      * @param string $bpmn
      * @return string
      * @throws Exception
+     * @throws MissingBpmnDiagramException
      */
     public static function fix(string $bpmn): string
     {
@@ -99,7 +101,7 @@ class FixBpmnSchemaService
                 // Add BPMNEdge to BPMNDiagram
                 $diagramNodes = $xpath->query('//*[local-name() = "BPMNDiagram"]');
                 if ($diagramNodes->length === 0) {
-                    throw new Exception('No BPMNDiagram node found in the BPMN file.');
+                    throw new MissingBpmnDiagramException();
                 }
                 $bpmnDiagram = $diagramNodes->item(0);
                 $diagramPrefix = $bpmnDiagram->prefix;
