@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers\Api;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use ProcessMaker\Enums\ScriptExecutorType;
 use ProcessMaker\Events\ScriptExecutorCreated;
@@ -421,8 +422,16 @@ class ScriptExecutorController extends Controller
 
     public function availableCustomImages($language, ScriptMicroserviceService $service)
     {
+        $result = [];
         $images = $service->getCustomImages($language);
 
-        return ['images' => $images];
+        foreach ($images as $image) {
+            $result[] = [
+                'value' => Str::afterLast($image['image'], ':'),
+                'text' => Str::afterLast($image['image'], '/'),
+            ];
+        }
+
+        return ['images' => $result];
     }
 }
