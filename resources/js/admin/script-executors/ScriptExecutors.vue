@@ -143,52 +143,54 @@
           </b-col>
         </b-row>
       </b-container>
-      <b-form-group
-        required
-        :label="$t('Custom Image')"
-        :state="!getError('custom_image')"
-        :invalid-feedback="getError('custom_image') || ''"
-      >
-        <b-form-select
-          v-model="formData.custom_image"
+      <div v-if="script_microservice_enabled">
+        <b-form-group
           required
-          :options="customImagesSelect"
-          name="custom_image"
-          :disabled="formData.type !== 'custom'"
-        />
-      </b-form-group>
+          :label="$t('Custom Image')"
+          :state="!getError('version')"
+          :invalid-feedback="getError('version') || ''"
+        >
+          <b-form-select
+            v-model="formData.version"
+            required
+            :options="customImagesSelect"
+            name="version"
+            :disabled="formData.type !== 'custom'"
+          />
+        </b-form-group>
+      </div>
+      <div v-else>
+        <p class="mb-0">{{ $t("Docker file") }}</p>
 
-      <p class="mb-0">{{ $t("Docker file") }}</p>
-
-      <div class="d-flex flex-row mb-1">
-        <div class="mr-1">
-          <a
-            @click="showDockerfile = !showDockerfile"
-            :aria-expanded="showDockerfile ? 'true' : 'false'"
-            :title="$t('Display contents of docker file that will be prepended to your customizations below.')"
-          >
-            <i
-              class="fa"
-              :class="{
-                'fa-chevron-right': !showDockerfile,
-                'fa-chevron-down': showDockerfile,
-              }"
-              style="width: 14px"
-            ></i>
-          </a>
-        </div>
-        <div class="flex-fill">
-          <pre
-            class="mt-1 mb-0"
-            @click="
-              showDockerfile = !showDockerfile
-            ">{{ initDockerfile.split("\n")[0] }} <template v-if="!showDockerfile">...</template></pre>
-          <b-collapse id="dockerfile" v-model="showDockerfile" :aria-hidden="showDockerfile ? 'false' : 'true'">
-            <pre>{{ initDockerfile.split("\n").slice(1).join("\n") }}</pre>
-          </b-collapse>
+        <div class="d-flex flex-row mb-1">
+          <div class="mr-1">
+            <a
+              @click="showDockerfile = !showDockerfile"
+              :aria-expanded="showDockerfile ? 'true' : 'false'"
+              :title="$t('Display contents of docker file that will be prepended to your customizations below.')"
+            >
+              <i
+                class="fa"
+                :class="{
+                  'fa-chevron-right': !showDockerfile,
+                  'fa-chevron-down': showDockerfile,
+                }"
+                style="width: 14px"
+              />
+            </a>
+          </div>
+          <div class="flex-fill">
+            <pre
+              class="mt-1 mb-0"
+              @click="
+                showDockerfile = !showDockerfile
+              ">{{ initDockerfile.split("\n")[0] }} <template v-if="!showDockerfile">...</template></pre>
+            <b-collapse id="dockerfile" v-model="showDockerfile" :aria-hidden="showDockerfile ? 'false' : 'true'">
+              <pre>{{ initDockerfile.split("\n").slice(1).join("\n") }}</pre>
+            </b-collapse>
+          </div>
         </div>
       </div>
-
       <b-form-textarea
         v-model="formData.config"
         class="mb-3 dockerfile"
@@ -405,13 +407,11 @@ export default {
     languagesSelect() {
       return [
         { value: null, text: this.$t("Select a language") },
-        { value: "custom", text: this.$t("Custom") },
         ...this.languages,
       ];
     },
     customImagesSelect() {
       return [
-        { value: null, text: this.$t("Select a custom image") },
         ...this.custom_images,
       ];
     },
