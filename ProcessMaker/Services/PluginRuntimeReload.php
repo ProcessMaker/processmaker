@@ -81,6 +81,19 @@ class PluginRuntimeReload
     }
 
     /**
+     * Restart this pod's Octane program and recycle Horizon workers.
+     */
+    public function recycleLocalRuntime(): bool
+    {
+        return app(PluginRuntimeSupervisor::class)->recycleLocalRuntime();
+    }
+
+    public function scheduleSupervisorRestart(?string $tenantId = null): bool
+    {
+        return app(PluginRuntimeSupervisor::class)->scheduleSupervisorRestart($tenantId);
+    }
+
+    /**
      * Pub/sub channel names are not prefixed by PhpRedis. Include REDIS_PREFIX
      * so instances using the same Redis prefix receive the same notification.
      */
@@ -100,7 +113,7 @@ class PluginRuntimeReload
 
     public function stateFile(): string
     {
-         return (string) config('plugin_manager.reload_state_file', '/tmp/processmaker-plugin-reload-version');
+        return (string) config('plugin_manager.reload_state_file', '/tmp/processmaker-plugin-reload-version');
     }
 
     private function redisPrefix(): string
