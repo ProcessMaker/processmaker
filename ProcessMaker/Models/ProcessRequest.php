@@ -1057,8 +1057,8 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     }
 
     /**
-     * Recalculate case_title / case_title_formatted from current request data.
-     * Used by the Eloquent saving observer and by raw persistence (FOUR-34880).
+     * Recalculate case_title / case_title_formatted on this request only.
+     * Does not update child requests; call propagateCaseTitleToChildRequests() after persist.
      */
     public function refreshCaseTitleFromData(): void
     {
@@ -1071,22 +1071,34 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
             $this->case_title = $this->evaluateCaseTitle($mustacheTitle, $data, false);
             $this->case_title_formatted = $this->evaluateCaseTitle($mustacheTitle, $data, true);
 
-            if (!empty($this->id)) {
-                static::where('parent_request_id', $this->id)
-                    ->update([
-                        'case_title' => $this->case_title,
-                        'case_title_formatted' => $this->case_title_formatted,
-                    ]);
-            }
-
             return;
         }
 
-        $parent = static::whereId($this->parent_request_id)
-            ->select('case_title', 'case_title_formatted')
-            ->first();
+        $parent = $this->relationLoaded('parentRequest')
+            ? $this->parentRequest
+            : $this->parentRequest()->select('id', 'case_title', 'case_title_formatted')->first();
+
+        if ($parent === null) {
+            return;
+        }
+
         $this->case_title = $parent->case_title;
         $this->case_title_formatted = $parent->case_title_formatted;
+    }
+
+    /**
+     * Copy this request's case title fields to child subprocess requests.
+     */
+    public function propagateCaseTitleToChildRequests(): void
+    {
+        if ($this->parent_request_id || empty($this->id)) {
+            return;
+        }
+
+        $this->childRequests()->update([
+            'case_title' => $this->case_title,
+            'case_title_formatted' => $this->case_title_formatted,
+        ]);
     }
 
     /**

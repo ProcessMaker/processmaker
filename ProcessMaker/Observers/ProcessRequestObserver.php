@@ -47,6 +47,9 @@ class ProcessRequestObserver
      */
     public function saved(ProcessRequest $request)
     {
+        if ($request->wasChanged('case_title') || $request->wasChanged('case_title_formatted')) {
+            $request->propagateCaseTitleToChildRequests();
+        }
         if ($request->status === 'ERROR') {
             $errors = $request->getAttribute('errors') ?? [];
             foreach ($errors as $error) {

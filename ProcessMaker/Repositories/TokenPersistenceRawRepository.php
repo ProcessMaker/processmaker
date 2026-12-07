@@ -93,7 +93,7 @@ class TokenPersistenceRawRepository
 
         $instance->data = $mergedData;
         $instance->execution_revision = $newRevision;
-        // Raw UPDATE bypasses ProcessRequestObserver::saving; keep case titles in sync (FOUR-34880).
+        // Raw UPDATE bypasses ProcessRequestObserver; keep case titles in sync (FOUR-34880).
         $instance->refreshCaseTitleFromData();
 
         $payload = [
@@ -110,9 +110,12 @@ class TokenPersistenceRawRepository
             }
         }
 
-        $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
-        $instance->syncChanges();
-        $this->syncSearchIndexAfterRawPersist($instance);
+        DB::transaction(function () use ($instance, $payload): void {
+            $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
+            $instance->syncChanges();
+            $instance->propagateCaseTitleToChildRequests();
+            $this->syncSearchIndexAfterRawPersist($instance);
+        });
     }
 
     /**
