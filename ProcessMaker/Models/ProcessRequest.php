@@ -1057,6 +1057,39 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     }
 
     /**
+     * Recalculate case_title / case_title_formatted from current request data.
+     * Used by the Eloquent saving observer and by raw persistence (FOUR-34880).
+     */
+    public function refreshCaseTitleFromData(): void
+    {
+        $dm = new DataManager();
+        $data = $dm->getRequestData($this);
+        $data = $dm->updateRequestMagicVariable($data, $this);
+
+        if (!$this->parent_request_id) {
+            $mustacheTitle = $this->getCaseTitleFromProcess();
+            $this->case_title = $this->evaluateCaseTitle($mustacheTitle, $data, false);
+            $this->case_title_formatted = $this->evaluateCaseTitle($mustacheTitle, $data, true);
+
+            if (!empty($this->id)) {
+                static::where('parent_request_id', $this->id)
+                    ->update([
+                        'case_title' => $this->case_title,
+                        'case_title_formatted' => $this->case_title_formatted,
+                    ]);
+            }
+
+            return;
+        }
+
+        $parent = static::whereId($this->parent_request_id)
+            ->select('case_title', 'case_title_formatted')
+            ->first();
+        $this->case_title = $parent->case_title;
+        $this->case_title_formatted = $parent->case_title_formatted;
+    }
+
+    /**
      * Evaluate the case title mustache expression
      *
      * @param string $mustacheTitle

@@ -6,6 +6,7 @@ namespace Tests\Unit\ProcessMaker\Repositories;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use ProcessMaker\Models\Process;
 use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
 use ProcessMaker\Repositories\TokenPersistenceRawRepository;
@@ -169,5 +170,29 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertIsArray($request->data);
         $this->assertSame('value', $request->data['existing']);
         $this->assertSame('from_store', $request->data['added']);
+    }
+
+    public function testPersistInstanceUpdatedResolvesCaseTitleVariables(): void
+    {
+        $process = Process::factory()->create([
+            'case_title' => 'Case for {{customer_name}}',
+        ]);
+        $request = ProcessRequest::factory()->create([
+            'process_id' => $process->id,
+            'data' => [],
+            'case_title' => 'Case for ',
+            'case_title_formatted' => 'Case for ',
+            'execution_revision' => 0,
+        ]);
+        $request->setRelation('process', $process);
+        $request->loadProcessRequestInstance();
+        $request->getDataStore()->putData('customer_name', 'Acme Corp');
+
+        app(TokenPersistenceRawRepository::class)->persistInstanceUpdated($request);
+
+        $request->refresh();
+
+        $this->assertSame('Case for Acme Corp', $request->case_title);
+        $this->assertSame('Case for <b>Acme Corp</b>', $request->case_title_formatted);
     }
 }
