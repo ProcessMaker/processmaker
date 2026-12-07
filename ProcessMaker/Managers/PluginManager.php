@@ -16,6 +16,7 @@ use ProcessMaker\Exception\PluginReinstallException;
 use ProcessMaker\Exception\PluginToggleException;
 use ProcessMaker\Models\Plugin;
 use ProcessMaker\Services\PluginRuntimeReload;
+use ProcessMaker\Services\PluginRuntimeSupervisorRestart;
 use ProcessMaker\Support\PluginVendorAssets;
 use RuntimeException;
 use Throwable;
@@ -347,7 +348,7 @@ class PluginManager
         $this->logRunning('Recycling local Octane and Horizon on this pod...', $pluginName, $userId);
 
         try {
-            if (app(PluginRuntimeReload::class)->recycleLocalRuntime()) {
+            if (app(PluginRuntimeSupervisorRestart::class)->recycleLocalRuntime()) {
                 $this->logRunning(
                     'Local Octane and Horizon recycle completed on this pod.',
                     $pluginName,
