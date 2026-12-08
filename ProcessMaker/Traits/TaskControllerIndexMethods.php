@@ -689,87 +689,93 @@ trait TaskControllerIndexMethods
 
     private function applyAdvancedFilter($query, $request)
     {
-        if ($advancedFilter = $request->input('advanced_filter', '')) {
-            if ($this->usesSavedSearchSelfServiceFilter($request)) {
-                TaskSavedSearchFilter::filter($query, $advancedFilter);
+        $advancedFilter = $request->input('advanced_filter', '');
+        if (!$advancedFilter) {
+            return;
+        }
 
-                return;
+        if ($this->usesSavedSearchSelfServiceFilter($request)) {
+            TaskSavedSearchFilter::filter($query, $advancedFilter);
+
+            return;
+        }
+
+        $filters = is_string($advancedFilter) ? json_decode($advancedFilter, true) : $advancedFilter;
+        $processManagerIds = $query->getQuery()->processManagerIds ?? null;
+
+        if (!empty($processManagerIds) && $request->input('processesIManage') === 'true' && is_array($filters)) {
+            $this->applyProcessManagerAdvancedFilters($query, $filters, $processManagerIds);
+
+            return;
+        }
+
+        Filter::filter($query, $advancedFilter);
+    }
+
+    private function applyProcessManagerAdvancedFilters($query, array $filters, array $processManagerIds): void
+    {
+        [$nonStatusFilters, $statusFilters, $hasSelfServiceFilter] = $this->partitionProcessManagerFilters($filters);
+
+        if (!$hasSelfServiceFilter) {
+            Filter::filter($query, $filters);
+
+            return;
+        }
+
+        Filter::filter($query, $nonStatusFilters);
+
+        $selfServiceTasks = static function ($query) use ($processManagerIds) {
+            $query->whereIn('process_request_tokens.process_id', $processManagerIds)
+                ->where('process_request_tokens.is_self_service', 1)
+                ->whereNull('process_request_tokens.user_id')
+                ->where('process_request_tokens.status', 'ACTIVE');
+        };
+
+        if (empty($statusFilters)) {
+            $query->where($selfServiceTasks);
+
+            return;
+        }
+
+        $query->where(static function ($query) use ($statusFilters, $selfServiceTasks) {
+            Filter::filter($query, $statusFilters);
+            $query->orWhere($selfServiceTasks);
+        });
+    }
+
+    private function partitionProcessManagerFilters(array $filters): array
+    {
+        $nonStatusFilters = [];
+        $statusFilters = [];
+        $hasSelfServiceFilter = false;
+
+        foreach ($filters as $filter) {
+            if (($filter['subject']['type'] ?? null) !== Filter::TYPE_STATUS) {
+                $nonStatusFilters[] = $filter;
+
+                continue;
             }
 
-            // Parse the advanced filter
-            $filterArray = is_string($advancedFilter) ? json_decode($advancedFilter, true) : $advancedFilter;
+            $values = is_array($filter['value']) ? $filter['value'] : [$filter['value']];
+            $remainingValues = array_values(array_filter(
+                $values,
+                static fn ($value) => !is_string($value) || mb_strtolower($value) !== self::SELF_SERVICE_STATUS
+            ));
 
-            // Check if processesIManage is active and we have processManagerIds
-            $processManagerIds = $query->getQuery()->processManagerIds ?? null;
-            $isProcessManager = !empty($processManagerIds) && $request->input('processesIManage') === 'true';
+            if (count($remainingValues) === count($values)) {
+                $statusFilters[] = $filter;
 
-            // If processesIManage is active, handle "Self Service" status filter specially
-            if ($isProcessManager && is_array($filterArray)) {
-                $hasSelfServiceFilter = false;
-                $nonStatusFilters = [];
-                $statusFilters = [];
+                continue;
+            }
 
-                foreach ($filterArray as $filter) {
-                    $isStatusFilter = isset($filter['subject']['type']) && $filter['subject']['type'] === 'Status';
-                    if (!$isStatusFilter) {
-                        $nonStatusFilters[] = $filter;
-                        continue;
-                    }
-
-                    $values = is_array($filter['value']) ? $filter['value'] : [$filter['value']];
-                    $hasSelfServiceValue = in_array(
-                        self::SELF_SERVICE_STATUS,
-                        array_map(fn ($value) => is_string($value) ? mb_strtolower($value) : $value, $values),
-                        true
-                    );
-
-                    if ($hasSelfServiceValue) {
-                        $hasSelfServiceFilter = true;
-                        $values = array_values(array_filter($values, function ($value) {
-                            return !is_string($value) || mb_strtolower($value) !== self::SELF_SERVICE_STATUS;
-                        }));
-
-                        if (empty($values)) {
-                            continue;
-                        }
-
-                        $filter['value'] = is_array($filter['value']) ? $values : $values[0];
-                    }
-
-                    $statusFilters[] = $filter;
-                }
-
-                if (!$hasSelfServiceFilter) {
-                    Filter::filter($query, $filterArray);
-
-                    return;
-                }
-
-                if (!empty($nonStatusFilters)) {
-                    Filter::filter($query, $nonStatusFilters);
-                }
-
-                // Manually apply the Self Service filter for process managers
-                $selfServiceTasks = function ($query) use ($processManagerIds) {
-                    $query->whereIn('process_request_tokens.process_id', $processManagerIds)
-                        ->where('process_request_tokens.is_self_service', 1)
-                        ->whereNull('process_request_tokens.user_id')
-                        ->where('process_request_tokens.status', 'ACTIVE');
-                };
-
-                if (!empty($statusFilters)) {
-                    $query->where(function ($query) use ($statusFilters, $selfServiceTasks) {
-                        Filter::filter($query, $statusFilters);
-                        $query->orWhere($selfServiceTasks);
-                    });
-                } else {
-                    $query->where($selfServiceTasks);
-                }
-            } else {
-                // Normal behavior - apply the filter as-is
-                Filter::filter($query, $advancedFilter);
+            $hasSelfServiceFilter = true;
+            if ($remainingValues !== []) {
+                $filter['value'] = $remainingValues;
+                $statusFilters[] = $filter;
             }
         }
+
+        return [$nonStatusFilters, $statusFilters, $hasSelfServiceFilter];
     }
 
     private function usesSavedSearchSelfServiceFilter($request): bool
