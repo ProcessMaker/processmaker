@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use ProcessMaker\Filters\Filter;
+use ProcessMaker\Filters\TaskSavedSearchFilter;
 use ProcessMaker\Managers\DataManager;
 use ProcessMaker\Models\Process;
 use ProcessMaker\Models\ProcessRequest;
@@ -610,7 +611,7 @@ trait TaskControllerIndexMethods
     {
         $pmql = $request->input('pmql', '');
         if (!empty($pmql)) {
-            if ($this->advancedFilterHasStatus($request)) {
+            if ($this->advancedFilterHasStatus($request) && !$this->usesSavedSearchSelfServiceFilter($request)) {
                 $pmql = $this->removeStatusFromPmql($pmql);
 
                 if ($this->advancedFilterHasSelfServiceStatus($request)) {
@@ -689,6 +690,12 @@ trait TaskControllerIndexMethods
     private function applyAdvancedFilter($query, $request)
     {
         if ($advancedFilter = $request->input('advanced_filter', '')) {
+            if ($this->usesSavedSearchSelfServiceFilter($request)) {
+                TaskSavedSearchFilter::filter($query, $advancedFilter);
+
+                return;
+            }
+
             // Parse the advanced filter
             $filterArray = is_string($advancedFilter) ? json_decode($advancedFilter, true) : $advancedFilter;
 
@@ -763,6 +770,12 @@ trait TaskControllerIndexMethods
                 Filter::filter($query, $advancedFilter);
             }
         }
+    }
+
+    private function usesSavedSearchSelfServiceFilter($request): bool
+    {
+        return $request->attributes->getBoolean(TaskSavedSearchFilter::REQUEST_ATTRIBUTE)
+            && TaskSavedSearchFilter::hasSelfServiceSelection($request->input('advanced_filter') ?? []);
     }
 
     private function applyUserFilter($response, $request, $user)

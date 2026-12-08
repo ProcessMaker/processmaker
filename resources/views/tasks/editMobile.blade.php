@@ -20,10 +20,12 @@
   
   <div class="d-flex flex-column">
     <div class="flex-fill">
+      @if ($task->canBeClaimedBy(Auth::user()))
       <div v-if="isSelfService" class="alert alert-primary" role="alert">
         <button type="button" class="btn btn-primary" @click="claimTask">{{__('Claim Task')}}</button>
         {{__('This task is unassigned, click Claim Task to assign yourself.')}}
       </div>
+      @endif
       <div id="interactionListener" class="container-fluid h-100 d-flex flex-column">
         <div id="tabContent" class="tab-content m-3 flex-grow-1">
           <task
