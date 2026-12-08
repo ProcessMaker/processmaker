@@ -117,6 +117,7 @@ $app = Application::configure(basePath: realpath(__DIR__ . '/../'))
             'etag' => ProcessMakerMiddleware\Etag\HandleEtag::class,
             'tasks-page-etag' => ProcessMakerMiddleware\Etag\TasksPageEtag::class,
             'file_size_check' => ProcessMakerMiddleware\FileSizeCheck::class,
+            'script_microservice_callback' => ProcessMakerMiddleware\VerifyScriptMicroserviceCallback::class,
             'auth.basic' => Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
             'throttle' => Illuminate\Routing\Middleware\ThrottleRequests::class,
             'client' => Laravel\Passport\Http\Middleware\CheckToken::class,

@@ -15,7 +15,6 @@ use ProcessMaker\Jobs\CompleteActivity;
 use ProcessMaker\Models\Process as Definitions;
 use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
-use ProcessMaker\Models\Script;
 use ProcessMaker\Models\ScriptExecutor;
 use ProcessMaker\Models\User;
 use Ramsey\Uuid\Uuid;
@@ -231,29 +230,76 @@ class ScriptMicroserviceService
             ->post($uri, $payload);
     }
 
-    public function handle(Request $request): void
+    /**
+     * Handle a verified microservice callback.
+     *
+     * @param array $callback Server-side execution context resolved from the callback key.
+     *                        User and token ids in the request body are never used.
+     */
+    public function handle(Request $request, array $callback): void
     {
         $response = $request->all();
         Log::debug('Response microservice executor: ' . print_r($response, true));
-        // If the call is from preview
-        if (!empty($response['metadata']['nonce'])) {
-            $formattedResponse = $this->formatPreviewResponse($response);
-            event(new ScriptResponseEvent(
-                User::find($response['metadata']['current_user']),
-                $formattedResponse['status'],
-                $formattedResponse['output'],
-                null,
-                $response['metadata']['nonce']));
+
+        match ($callback['type'] ?? null) {
+            ScriptMicroserviceCallbackRegistry::TYPE_PREVIEW => $this->handlePreviewCallback($response, $callback),
+            ScriptMicroserviceCallbackRegistry::TYPE_SCRIPT_TASK => $this->handleScriptTaskCallback($response, $callback),
+            default => Log::warning('Unknown script microservice callback type', ['type' => $callback['type'] ?? null]),
+        };
+    }
+
+    private function handlePreviewCallback(array $response, array $callback): void
+    {
+        $user = User::find($callback['user_id'] ?? null);
+        if (!$user) {
+            return;
         }
-        if (!empty($response['metadata']['script_task'])) {
-            $script = Script::find($response['metadata']['script_task']['script_id']);
-            $definitions = Definitions::find($response['metadata']['script_task']['definition_id']);
-            $instance = ProcessRequest::find($response['metadata']['script_task']['instance_id']);
-            $token = ProcessRequestToken::find($response['metadata']['script_task']['token_id']);
-            if ($response['status'] === 'success') {
-                CompleteActivity::dispatch($definitions, $instance, $token, $response['output'])->onQueue('bpmn');
-            }
+
+        $formattedResponse = $this->formatPreviewResponse($response);
+        event(new ScriptResponseEvent(
+            $user,
+            $formattedResponse['status'],
+            $formattedResponse['output'],
+            null,
+            $callback['nonce']
+        ));
+    }
+
+    private function handleScriptTaskCallback(array $response, array $callback): void
+    {
+        if (($response['status'] ?? null) !== 'success') {
+            return;
         }
+
+        $output = $response['output'] ?? [];
+        if (!is_array($output)) {
+            Log::warning('Ignoring script microservice callback with a non-array output', ['token_id' => $callback['token_id']]);
+
+            return;
+        }
+
+        $token = ProcessRequestToken::find($callback['token_id'] ?? null);
+        if (
+            !$token
+            || $token->element_type !== 'scriptTask'
+            || $token->status !== 'ACTIVE'
+            || (int) $token->process_request_id !== (int) ($callback['instance_id'] ?? 0)
+            || (int) $token->process_id !== (int) ($callback['definition_id'] ?? 0)
+        ) {
+            Log::warning('Ignoring script microservice callback for a token that is not an active script task', [
+                'token_id' => $callback['token_id'] ?? null,
+            ]);
+
+            return;
+        }
+
+        $instance = ProcessRequest::find($token->process_request_id);
+        $definitions = Definitions::find($token->process_id);
+        if (!$instance || !$definitions) {
+            return;
+        }
+
+        CompleteActivity::dispatch($definitions, $instance, $token, $output)->onQueue('bpmn');
     }
 
     /**
