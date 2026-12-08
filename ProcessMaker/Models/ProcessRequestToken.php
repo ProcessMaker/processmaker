@@ -1532,7 +1532,10 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
         $reassingAction = false;
         if ($this->is_self_service && $toUserId == $requestingUser->id && !$this->user_id) {
             // Claim task
-            abort_unless($this->canBeClaimedBy($requestingUser), 403);
+            if (!$this->canBeClaimedBy($requestingUser)) {
+                throw new AuthorizationException();
+            }
+
             $this->is_self_service = 0;
             $this->user_id = $toUserId;
             $this->persistUserData($toUserId);
