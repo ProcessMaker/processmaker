@@ -214,6 +214,13 @@
                 )
               }}
             </small>
+            <small class="tw-block tw-text-gray-500 tw-mt-1" data-cy="plugin-git-auth-client-hint">
+              {{
+                $t(
+                  "Your agent signs in to your git provider on your own computer (gh, glab, Git Credential Manager or SSH). That token is never shared with the agent."
+                )
+              }}
+            </small>
           </div>
 
           <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mb-3">
@@ -1129,7 +1136,6 @@ const mcpPrompt = computed(() => {
     origin: window.location.origin,
     repoUrl: plugin.url,
     branch: plugin.branch,
-    username: plugin.gitUsername,
     profile: mcpProfile.value,
   });
 });

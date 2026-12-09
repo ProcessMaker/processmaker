@@ -106,7 +106,7 @@ export function gitPlatformOf(repoUrl) {
  * @param {string} options.origin   ProcessMaker instance URL (window.location.origin)
  * @param {string} [options.repoUrl]
  * @param {string} [options.branch]
- * @param {string} [options.username]
+ * @param {string} [options.pluginMode] "create" (default): scaffold into an empty repository; "existing": clone one that already has the plugin
  * @param {string} [options.profile] "pm4" or "migration"
  * @param {string} [options.pluginName] Used for PLUGIN_NAME while repoUrl is empty or unusable
  * @param {number|string} [options.designerProjectId] Designer Project id (skill pm4-project)
@@ -117,7 +117,7 @@ export function buildMcpSetupPrompt({
   origin,
   repoUrl = "",
   branch = "",
-  username = "",
+  pluginMode = "create",
   profile = "pm4",
   pluginName = "",
   designerProjectId = "",
@@ -126,6 +126,9 @@ export function buildMcpSetupPrompt({
   const base = clean(origin).replace(/\/+$/, "");
   const url = stripUrlUserInfo(repoUrl);
   const repoName = isUsableRepoUrl(url) ? extractRepoName(url) : "";
+  const existing = pluginMode === "existing";
+  // The CLI that signs the user in depends on the host; an unknown one is asked, never guessed.
+  const platform = gitPlatformOf(url);
 
   const projectId = String(designerProjectId ?? "").replace(/\D/g, "");
   const projectTitle = cleanLine(designerProjectTitle);
@@ -149,7 +152,8 @@ export function buildMcpSetupPrompt({
     ["PLUGIN_REPO", url || "<ask me for the repository URL>"],
     ["PLUGIN_NAME", repoName || clean(pluginName) || "<repository name>"],
     ["PLUGIN_BRANCH", clean(branch) || "main"],
-    ["GIT_USERNAME", clean(username) || "<my local git config>"],
+    ["GIT_PLATFORM", platform === "unknown" ? "<ask me which git provider hosts it>" : platform],
+    ["PLUGIN_MODE", existing ? "existing" : "create"],
     ["PROFILE", MCP_PROFILE_VALUES.includes(profile) ? profile : "pm4"],
     ...projectValues,
   ];
@@ -167,6 +171,8 @@ export function buildMcpSetupPrompt({
     "This prompt is safe to run again: skip every step that is already done.",
     "",
     "Step 1. Before anything else, check `git --version` and `node -v` (Node >= 22; 24 is recommended).",
+    "Also check the git CLI for GIT_PLATFORM: gh for github, glab for gitlab, Git Credential Manager for bitbucket",
+    "or azure.",
     "If one is missing, show me the install command for my OS and wait for my confirmation before running it.",
     "",
     "Step 2. Skills and project instructions come from the MCP Studio server, so connect it first:",
@@ -197,11 +203,25 @@ export function buildMcpSetupPrompt({
     "Rules:",
     "- Never ask me to paste a git token or an API token in this chat.",
     "  Tell me to add my ProcessMaker API token to .env as PM_SYNC_TOKEN myself.",
+    "- Clone and push with my local git credentials. If git asks for authentication, follow the git-auth reference of",
+    "  the pm4-plugin-setup skill: show me the sign-in command for GIT_PLATFORM (gh auth login --web, glab auth login --web,",
+    "  Git Credential Manager, or SSH) to run in my own terminal, wait for me, then retry. Never run an interactive login",
+    "  yourself, and never put a credential in a URL, a file or this chat.",
+    "- PLUGIN_MODE create: scaffold the plugin into the empty repository. PLUGIN_MODE existing: clone the repository",
+    "  and continue from the code it already has.",
     "- Call get-project-context (mcp-studio) and get-mcp-guidance before other ProcessMaker MCP tools,",
     "  then install only the skills that match the task.",
     "- Never delete skills that are not listed in pm-skills-lock.json.",
     "- Do not invent MCP tool names; discover them from the connected servers.",
-    "- When you are done, summarize what passed and tell me to open Admin > Plugins, click Plugin,",
-    "  enter PLUGIN_REPO and PLUGIN_BRANCH, and click Save.",
+    ...(existing
+      ? [
+        "- When you are done, summarize what passed and tell me to open Admin > Plugins and use the Update action",
+        "  of PLUGIN_NAME.",
+      ]
+      : [
+        "- When you are done, summarize what passed and tell me to open Admin > Plugins, click Plugin,",
+        "  enter PLUGIN_REPO and PLUGIN_BRANCH (plus a read-only username and token if the repository is private),",
+        "  and click Save.",
+      ]),
   ].join("\n");
 }
