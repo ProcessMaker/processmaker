@@ -659,6 +659,28 @@ class ProcessRequestsTest extends TestCase
     }
 
     /**
+     * Retry endpoint resolves RetryProcessRequest and rejects ERROR requests without retriable tasks.
+     */
+    public function testRetryRequestWithoutRetriableTasks()
+    {
+        $request = ProcessRequest::factory()->create(['status' => 'ACTIVE']);
+        $route = route('api.requests.retry', [$request->id]);
+
+        $response = $this->apiCall('PUT', $route);
+        $response->assertStatus(422);
+        $this->assertFalse($response->json('success'));
+        $this->assertEquals('Only requests with ERROR status can be retried', $response->json('message'));
+
+        $request->status = 'ERROR';
+        $request->saveOrFail();
+
+        $response = $this->apiCall('PUT', $route);
+        $response->assertStatus(200);
+        $this->assertFalse($response->json('success'));
+        $this->assertEquals([__('No tasks available to retry')], $response->json('message'));
+    }
+
+    /**
      * Delete request and request tokens in parent process, and children processes
      */
     public function testDeleteParentProcessRequestShouldRemoveRequestAndTokensForParentAndChildren()
