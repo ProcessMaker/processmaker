@@ -693,6 +693,7 @@ import DataLoading from "../../components/common/DataLoading.vue";
 import debounce from "lodash/debounce";
 import PluginOutput from "./components/PluginOutput.vue";
 import { buildMcpSetupPrompt } from "./mcpSetupPrompt";
+import { lockFormButtons, unlockFormButtons } from "./installButtons";
 
 const props = defineProps({
   permission: {
@@ -1344,6 +1345,7 @@ const save = () => {
       disabled.value = false;
       isRunning.value = false;
       isDone.value = true;
+      unlockFormButtons(customModalButtons.value);
       errors.value = _.get(error, "response.data.errors", {});
       const message = _.get(error, "response.data.message");
       if (message) {
@@ -1374,6 +1376,7 @@ const onPluginJobError = () => {
   isRunning.value = false;
   isDone.value = true;
   disabled.value = false;
+  unlockFormButtons(customModalButtons.value);
   stopServerRestartPolling();
 };
 
@@ -1701,9 +1704,8 @@ const doDelete = (item) => {
 };
 
 watch(isRunning, (val) => {
-  if (val && customModalButtons.value.length >= 2) {
-    customModalButtons.value[0].disabled = true;
-    customModalButtons.value[1].disabled = true;
+  if (val) {
+    lockFormButtons(customModalButtons.value);
   }
 });
 
