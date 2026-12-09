@@ -169,6 +169,30 @@ class Media extends MediaLibraryModel
         return false;
     }
 
+    /**
+     * Prefer authenticated download URLs for request/task files so Spatie's
+     * original_url / preview_url do not point at the public /storage path.
+     */
+    public function getUrl(string $conversionName = ''): string
+    {
+        if ($this->requiresAuthenticationToAccess()) {
+            return '/files/' . $this->id . '/contents';
+        }
+
+        return parent::getUrl($conversionName);
+    }
+
+    /**
+     * Request and draft uploads must not be fetched from public storage.
+     */
+    public function requiresAuthenticationToAccess(): bool
+    {
+        return in_array($this->model_type, [
+            ProcessRequest::class,
+            TaskDraft::class,
+        ], true);
+    }
+
     public function getManagerNameAttribute()
     {
         if (isset($this->custom_properties['data_name'])) {

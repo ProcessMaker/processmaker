@@ -309,7 +309,10 @@ class RequestController extends Controller
             // Register the Event
             FilesDownloaded::dispatch($model, $request);
 
-            return response()->download($file);
+            $response = response()->download($file);
+            $response->headers->set('Cache-Control', 'private, no-store');
+
+            return $response;
         }
 
         return abort(response(__('File ID does not exist'), 404));

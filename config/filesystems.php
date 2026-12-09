@@ -147,17 +147,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public Storage Route Allowlist
+    |--------------------------------------------------------------------------
+    |
+    | Only these first-path segments may be served by StorageController at
+    | /storage/{path}. Everything else (especially numeric media IDs used for
+    | request uploads) must use authenticated download routes.
+    |
+    */
+    'public_storage_prefixes' => [
+        'profile',
+        'setting',
+        'tmp',
+        'data_sources',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Symbolic Links
     |--------------------------------------------------------------------------
     |
-    | Here you may configure the symbolic links that will be created when the
-    | `storage:link` Artisan command is executed. The array keys should be
-    | the locations of the links and the values should be their targets.
+    | Intentionally empty. Request uploads must not be reachable through a
+    | public/storage symlink. Intentionally public files are served by
+    | StorageController with the allowlist above.
     |
     */
-
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    'links' => [],
 
 ];
