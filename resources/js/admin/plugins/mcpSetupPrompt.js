@@ -62,6 +62,46 @@ export function isUsableRepoUrl(repoUrl) {
 }
 
 /**
+ * The host of a git remote: https://host/org/repo, ssh://git@host/org/repo or git@host:org/repo.
+ * Userinfo is dropped first, so a pasted token is never read as part of the host.
+ * Returns "" when the value is not a remote address.
+ */
+export function gitHostOf(repoUrl) {
+  const url = stripUrlUserInfo(repoUrl);
+  const scp = clean(repoUrl).match(/^[^@/\s:]+@([^:/\s]+):(?!\/\/)/);
+  const host = scp ? scp[1] : (url.match(/^(?:https?|ssh|git):\/\/([^/:\s]+)/i) || [])[1];
+
+  return host ? host.toLowerCase() : "";
+}
+
+/**
+ * Which git platform hosts the repository: "github", "gitlab", "bitbucket", "azure" or "unknown".
+ * It decides which CLI signs the user in (gh, glab, Git Credential Manager) and what the modal says.
+ * Self-managed hosts are recognised by their first label (github.acme.com, gitlab.acme.com).
+ */
+export function gitPlatformOf(repoUrl) {
+  const host = gitHostOf(repoUrl);
+  if (!host) {
+    return "unknown";
+  }
+  if (host === "dev.azure.com" || host.endsWith(".visualstudio.com")) {
+    return "azure";
+  }
+  if (host === "bitbucket.org") {
+    return "bitbucket";
+  }
+  const first = host.split(".")[0];
+  if (first === "github") {
+    return "github";
+  }
+  if (first === "gitlab") {
+    return "gitlab";
+  }
+
+  return "unknown";
+}
+
+/**
  * @param {object} options
  * @param {string} options.origin   ProcessMaker instance URL (window.location.origin)
  * @param {string} [options.repoUrl]
