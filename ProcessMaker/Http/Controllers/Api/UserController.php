@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers\Api;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -83,7 +84,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users",
@@ -189,7 +190,7 @@ class UserController extends Controller
      * Display a listing of users and their task counts.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users_task_count",
@@ -343,7 +344,7 @@ class UserController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  id  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Post(
      *     path="/users",
@@ -398,7 +399,7 @@ class UserController extends Controller
      * Display the specified resource.
      *
      * @param  Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}",
@@ -435,7 +436,7 @@ class UserController extends Controller
      * Return the user's pinned nodes.
      *
      * @param  User $user
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}/get_pinned_controls",
@@ -509,34 +510,13 @@ class UserController extends Controller
      */
     public function update(User $user, Request $request)
     {
-        $authenticatedUser = Auth::user();
-        if (!$authenticatedUser->can('edit', $user)) {
-            throw new AuthorizationException(__('Not authorized to update this user.'));
-        }
-
-        $fields = $request->json()->all();
-        $isSelfServiceUpdate = $this->authorizeSelfServiceUpdate($authenticatedUser, $user, $fields);
-        $rules = User::rules($user);
-        if ($isSelfServiceUpdate) {
-            $rules['meta'] = ['sometimes', 'array'];
-            $rules['meta.disableRecommendations'] = ['sometimes', 'boolean'];
-        }
-        $request->validate($rules);
-        if ($isSelfServiceUpdate) {
-            $fields = $this->normalizeSelfServiceMeta($user, $fields);
-        }
-        if (isset($fields['password'])) {
-            $fields['password'] = Hash::make($fields['password']);
-            $fields['password_changed_at'] = Carbon::now()->toDateTimeString();
-
-            // Remove login error message related to password expired if exists
-            session()->forget('login-error');
-        }
+        $fields = $this->prepareUpdateFields($user, $request);
         $original = $user->getOriginal();
         $isLdapUser = isset($user->meta?->authenticationType)
             && $user->meta->authenticationType === 'ldap';
         $user->fill($fields);
 
+        $authenticatedUser = Auth::user();
         $validationResponse = $this->resolveUserUpdateValidationResponse(
             $authenticatedUser,
             $user,
@@ -549,6 +529,88 @@ class UserController extends Controller
         }
 
         return $this->completeUserUpdate($user, $request, $fields, $original);
+    }
+
+    private function prepareUpdateFields(User $user, Request $request): array
+    {
+        $authenticatedUser = Auth::user();
+        if (!$authenticatedUser->can('edit', $user)) {
+            throw new AuthorizationException(__('Not authorized to update this user.'));
+        }
+
+        $fields = $request->json()->all();
+        $isSelfServiceUpdate = $this->authorizeSelfServiceUpdate($authenticatedUser, $user, $fields);
+        $isProfileFormUpdate = $authenticatedUser->id === $user->id
+            && $request->header('X-ProcessMaker-Profile-Update') === '1';
+        $mergeProfileMeta = $isSelfServiceUpdate || $isProfileFormUpdate;
+        $rules = User::rules($user);
+        if ($mergeProfileMeta) {
+            $rules['meta'] = ['sometimes', 'array:disableRecommendations'];
+            $rules['meta.disableRecommendations'] = ['sometimes', 'boolean'];
+        }
+        $request->validate($rules);
+        if ($mergeProfileMeta) {
+            $fields = $this->mergeProfileMeta($user, $fields);
+        }
+        if (isset($fields['password'])) {
+            $fields['password'] = Hash::make($fields['password']);
+            $fields['password_changed_at'] = Carbon::now()->toDateTimeString();
+
+            // Remove login error message related to password expired if exists
+            session()->forget('login-error');
+        }
+
+        return $fields;
+    }
+
+    private function validateContactUpdate(User $user, array $fields, ?string $originalEmail, bool $isLdapUser): ?Response
+    {
+        if (array_key_exists('cell', $fields)) {
+            $response = $this->validateCellPhoneNumber($user, $fields['cell']);
+            if ($response) {
+                return $response;
+            }
+        }
+
+        if ($fields['email'] === $originalEmail) {
+            return null;
+        }
+
+        return $this->validateEmailChange($user, $fields['valpassword'] ?? null, $isLdapUser);
+    }
+
+    private function validateEmailChange(User $user, mixed $confirmationPassword, bool $isLdapUser): ?Response
+    {
+        $ssoUser = $isLdapUser || (class_exists(SsoUser::class) && SsoUser::where('user_id', $user->id)->exists());
+        if ($ssoUser) {
+            return response([
+                'message' => __(
+                    "The email can't be edited. This action is only available for SSO-synced users."
+                ),
+                'errors' => [
+                    'email' => [
+                        __(
+                            "The email can't be edited. This action is only available for SSO-synced users."
+                        ),
+                    ],
+                ],
+            ], 422);
+        }
+
+        if ($confirmationPassword === null) {
+            return response([
+                'message' => __(
+                    'A valid authentication is required for for update the email.'
+                ),
+                'errors' => [
+                    'email' => [
+                        __('The password is required.'),
+                    ],
+                ],
+            ], 422);
+        }
+
+        return $this->validateBeforeChange(Auth::user(), $confirmationPassword) ?: null;
     }
 
     /**
@@ -584,9 +646,9 @@ class UserController extends Controller
     }
 
     /**
-     * Merge self-service metadata into the persisted server-managed values.
+     * Merge profile preferences into the persisted server-managed values.
      */
-    private function normalizeSelfServiceMeta(User $user, array $fields): array
+    private function mergeProfileMeta(User $user, array $fields): array
     {
         $meta = (array) $user->meta;
         if (
@@ -617,14 +679,11 @@ class UserController extends Controller
             $fields,
             $original
         );
-        if ($response === null && array_key_exists('cell', $fields)) {
-            $response = $this->validateCellPhoneNumber($user, $fields['cell']) ?: null;
-        }
-        if ($response === null && $fields['email'] !== $original['email']) {
-            $response = $this->validateEmailChangeForUpdate($user, $fields, $isLdapUser);
+        if ($response !== null) {
+            return $response;
         }
 
-        return $response;
+        return $this->validateContactUpdate($user, $fields, $original['email'], $isLdapUser);
     }
 
     private function selfServiceTwoFactorSensitiveUpdateBlocked(
@@ -677,50 +736,6 @@ class UserController extends Controller
 
         return $normalize($fields['preferences_2fa'] ?? null)
             !== $normalize($original['preferences_2fa'] ?? null);
-    }
-
-    private function validateEmailChangeForUpdate(User $user, array $fields, bool $isLdapUser)
-    {
-        $response = null;
-        $ssoUser = $isLdapUser;
-        if (class_exists(SsoUser::class)) {
-            // Check if the user is an SSO user (including SAML)
-            $ssoUser = $ssoUser || SsoUser::where('user_id', $user->id)->exists();
-        }
-        if ($ssoUser) {
-            $response = response([
-                'message' => __(
-                    "The email can't be edited. This action is only available for SSO-synced users."
-                ),
-                'errors' => [
-                    'email' => [
-                        __(
-                            "The email can't be edited. This action is only available for SSO-synced users."
-                        ),
-                    ],
-                ],
-            ], 422);
-        } elseif (!isset($fields['valpassword'])) {
-            $response = response([
-                'message' => __(
-                    'A valid authentication is required for for update the email.'
-                ),
-                'errors' => [
-                    'email' => [
-                        __(
-                            'The password is required.'
-                        ),
-                    ],
-                ],
-            ], 422);
-        } else {
-            $emailAuthResponse = $this->validateBeforeChange(Auth::user(), $fields['valpassword']);
-            if ($emailAuthResponse) {
-                $response = $emailAuthResponse;
-            }
-        }
-
-        return $response;
     }
 
     private function completeUserUpdate(User $user, Request $request, array $fields, array $original)
@@ -1170,7 +1185,7 @@ class UserController extends Controller
      * Get filter configuration.
      *
      * @param string $name
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/get_filter_configuration/{name}",
@@ -1205,7 +1220,7 @@ class UserController extends Controller
      *
      * @param string $name
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/store_filter_configuration/{name}",

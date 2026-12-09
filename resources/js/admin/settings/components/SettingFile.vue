@@ -9,6 +9,9 @@
     <b-modal class="setting-object-modal" v-model="showModal" size="lg" @hidden="onModalHidden" @shown="onModalShown">
       <div>
         <p>{{ $t('Please upload a settings file.') }}</p>
+        <div v-if="errorMessage" class="alert alert-danger" role="alert">
+          {{ errorMessage }}
+        </div>
         <h5 class="text-center pt-3 pb-2" v-if="imported">
           <i class="fas fa-check-circle text-success"></i> {{ $t("File uploaded") }}
         </h5>
@@ -53,6 +56,7 @@ export default {
       changed: false,
       loading: false,
       imported: false,
+      errorMessage: null,
       input: null,
       showModal: false,
       transformed: null,
@@ -106,6 +110,7 @@ export default {
       this.changed = false;
       this.loading = false;
       this.imported = false;
+      this.errorMessage = null;
     },
     onSave() {
       this.showModal = false;
@@ -113,6 +118,7 @@ export default {
     },
     onImport() {
       this.loading = true;
+      this.errorMessage = null;
       let formData = new FormData();
       formData.append('file', this.file);
       formData.append('setting_key', this.setting.key || 'services.ldap.certificate');
@@ -128,10 +134,8 @@ export default {
         this.changed = true;
       })
       .catch((error) => {
-        if (error.response && error.response.data && error.response.data.error) {
-          message = this.$t(error.response.data.error);
-          ProcessMaker.alert(message, "danger");
-        }
+        const message = error.response?.data?.message || this.$t('An error occurred while uploading the file.');
+        this.errorMessage = this.$t(message);
         this.loading = false;
       });
     },
