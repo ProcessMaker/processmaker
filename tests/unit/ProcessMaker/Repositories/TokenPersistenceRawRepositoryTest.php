@@ -231,14 +231,12 @@ class TokenPersistenceRawRepositoryTest extends TestCase
 
     public function testRefreshCaseTitleFromDataIgnoresMissingParent(): void
     {
-        // Bypass ProcessRequestObserver::created(), which assumes a parent row exists
-        // when parent_request_id is set.
-        $request = ProcessRequest::withoutEvents(fn () => ProcessRequest::factory()->create([
+        $request = ProcessRequest::factory()->create([
             'parent_request_id' => 999999999,
             'case_title' => 'unchanged',
             'case_title_formatted' => 'unchanged',
             'data' => ['customer_name' => 'Acme'],
-        ]));
+        ]);
 
         $request->refreshCaseTitleFromData();
 
