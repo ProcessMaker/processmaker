@@ -760,10 +760,187 @@ class PluginManagerTest extends TestCase
 
         $method->invoke($manager, $authUrl, $dest, 'repo', null, $canonical);
 
+        // The credential left the URL: it is sent as a header scoped to the origin, through the environment.
         Process::assertRan(fn ($process) => is_array($process->command)
-            && $process->command === ['git', 'clone', $authUrl, $dest]);
+            && $process->command === ['git', 'clone', $canonical, $dest]
+            && ($process->environment['GIT_CONFIG_KEY_0'] ?? null) === 'http.https://github.com/.extraHeader'
+            && ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === 'Authorization: Basic ' . base64_encode('ghp_xxx:'));
         Process::assertRan(fn ($process) => is_array($process->command)
             && $process->command === ['git', 'remote', 'set-url', 'origin', $canonical]);
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 'ghp_xxx'));
+    }
+
+    public function testInstallWithUiCredentialsKeepsTheTokenOutOfEveryCommandLine(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/new-private-plugin';
+        $this->tempPluginDir = $pluginPath;
+        $this->assertDirectoryDoesNotExist($pluginPath);
+
+        $this->fakeGit();
+        Event::fake([PluginLog::class]);
+
+        try {
+            (new PluginManager())->install(
+                'https://gitlab.example.com:8443/acme/new-private-plugin.git',
+                'develop',
+                null,
+                1,
+                'deploy',
+                's3cret-token',
+            );
+        } catch (RuntimeException) {
+            // The fake clone leaves no plugin to validate: only how git was called matters here.
+        }
+
+        $clone = ['git', 'clone', 'https://gitlab.example.com:8443/acme/new-private-plugin.git', $pluginPath];
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, $clone)
+            && ($process->environment['GIT_CONFIG_COUNT'] ?? null) === '1'
+            && ($process->environment['GIT_CONFIG_KEY_0'] ?? null) === 'http.https://gitlab.example.com:8443/.extraHeader'
+            && ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === 'Authorization: Basic ' . base64_encode('deploy:s3cret-token')
+            && ($process->environment['GIT_TERMINAL_PROMPT'] ?? null) === '0');
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 's3cret-token')
+            || $this->commandContains($process, base64_encode('deploy:s3cret-token')));
+    }
+
+    public function testUpdatingAnExistingCloneAuthenticatesFetchAndPullWithoutWritingTheTokenToTheRemote(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/plugin-private-update';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath, 0755, true);
+        file_put_contents($pluginPath . '/composer.json', json_encode([
+            'name' => 'processmaker/plugin-private-update',
+            'autoload' => ['psr-4' => ['ProcessMaker\\Plugins\\PrivateUpdate\\' => 'src/']],
+        ]));
+
+        $this->fakeGit();
+        Event::fake([PluginLog::class]);
+
+        (new PluginManager())->install(
+            'https://github.com/acme/plugin-private-update.git',
+            'develop',
+            null,
+            1,
+            'deploy',
+            's3cret-token',
+        );
+
+        $header = 'Authorization: Basic ' . base64_encode('deploy:s3cret-token');
+        $authenticated = fn ($process) => ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === $header;
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'fetch', '--all', '--tags']) && $authenticated($process));
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'pull', 'origin', 'develop']) && $authenticated($process));
+        // Local-only commands need no credential.
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'checkout', 'develop'])
+            && !isset($process->environment['GIT_CONFIG_VALUE_0']));
+        // Nothing is ever written into the remote URL, not even temporarily.
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 's3cret-token'));
+        Process::assertNotRan(fn ($process) => is_array($process->command)
+            && array_slice($process->command, 0, 4) === ['git', 'remote', 'set-url', 'origin']
+            && str_contains((string) end($process->command), '@'));
+    }
+
+    public function testGitAuthEnvironmentUsesGithubTokenOnlyForGithubDotCom(): void
+    {
+        $this->withGithubTokenEnv('gha_token', function () {
+            $github = $this->gitAuthEnvironment('https://github.com/org/repo.git');
+            $this->assertSame('http.https://github.com/.extraHeader', $github['GIT_CONFIG_KEY_0']);
+            $this->assertSame('Authorization: Basic ' . base64_encode('gha_token:'), $github['GIT_CONFIG_VALUE_0']);
+
+            // The server token must never be sent to another host, nor to a look-alike.
+            foreach (['https://gitlab.com/org/repo.git', 'https://github.com.evil.test/org/repo.git', 'https://github.com:8443/org/repo.git'] as $other) {
+                $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment($other), $other);
+            }
+
+            // Credentials typed for this install win over the server's token.
+            $explicit = $this->gitAuthEnvironment('https://github.com/org/repo.git', 'deploy', 'typed');
+            $this->assertSame('Authorization: Basic ' . base64_encode('deploy:typed'), $explicit['GIT_CONFIG_VALUE_0']);
+        });
+    }
+
+    public function testGitAuthEnvironmentWithoutCredentialsOnlyDisablesPrompts(): void
+    {
+        $this->withGithubTokenEnv(null, function () {
+            $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment('https://github.com/org/repo.git'));
+            $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment('https://github.com/org/repo.git', '', ''));
+        });
+    }
+
+    public function testGitAuthEnvironmentIgnoresNonHttpsUrls(): void
+    {
+        $this->withGithubTokenEnv('gha_token', function () {
+            foreach (['git@github.com:org/repo.git', 'ssh://git@github.com/org/repo.git', '/srv/plugins/repo'] as $url) {
+                $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment($url, 'deploy', 'typed'), $url);
+            }
+        });
+    }
+
+    public function testGitAuthEnvironmentReadsAUserinfoPastedInTheUrlButTheCleanUrlDropsIt(): void
+    {
+        $manager = new PluginManager();
+        $method = new \ReflectionMethod($manager, 'splitGitAuthentication');
+        $method->setAccessible(true);
+
+        [$url, $environment] = $method->invoke($manager, 'https://someone:p%40ss@git.example.com/org/repo.git');
+
+        $this->assertSame('https://git.example.com/org/repo.git', $url);
+        $this->assertSame('Authorization: Basic ' . base64_encode('someone:p@ss'), $environment['GIT_CONFIG_VALUE_0']);
+        $this->assertStringNotContainsString('p%40ss', json_encode([$url]));
+    }
+
+    public function testRedactHttpUserInfoFromStringAlsoRedactsAuthorizationHeaders(): void
+    {
+        $dirty = 'fatal: unable to access: Authorization: Basic ZGVwbG95OnMzY3JldA== and Authorization: Bearer abc.def';
+
+        $clean = PluginManager::redactHttpUserInfoFromString($dirty);
+
+        $this->assertStringNotContainsString('ZGVwbG95', $clean);
+        $this->assertStringNotContainsString('abc.def', $clean);
+        $this->assertStringContainsString('Authorization: Basic [redacted]', $clean);
+        $this->assertStringContainsString('Authorization: Bearer [redacted]', $clean);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function gitAuthEnvironment(string $url, ?string $username = null, ?string $token = null): array
+    {
+        $manager = new PluginManager();
+        $method = new \ReflectionMethod($manager, 'gitAuthEnvironment');
+        $method->setAccessible(true);
+
+        return $method->invoke($manager, $url, $username, $token);
+    }
+
+    private function withGithubTokenEnv(?string $token, callable $callback): void
+    {
+        $previous = [getenv('GITHUB_TOKEN'), $_ENV['GITHUB_TOKEN'] ?? null, $_SERVER['GITHUB_TOKEN'] ?? null];
+        $apply = static function (?string $value) {
+            if ($value === null || $value === '') {
+                putenv('GITHUB_TOKEN');
+                unset($_ENV['GITHUB_TOKEN'], $_SERVER['GITHUB_TOKEN']);
+
+                return;
+            }
+            putenv('GITHUB_TOKEN=' . $value);
+            $_ENV['GITHUB_TOKEN'] = $_SERVER['GITHUB_TOKEN'] = $value;
+        };
+
+        $apply($token);
+        try {
+            $callback();
+        } finally {
+            $apply($previous[0] === false ? null : $previous[0]);
+        }
+    }
+
+    private function commandContains($process, string $needle): bool
+    {
+        $command = is_array($process->command) ? implode(' ', $process->command) : (string) $process->command;
+
+        return str_contains($command, $needle);
     }
 
     private function assertProcessRanCommand(string $artisanCommand): void

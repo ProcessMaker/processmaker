@@ -168,7 +168,8 @@ class PluginManager
     ): array {
         $repoName = $this->extractRepoName($repoUrl);
         $pluginPath = storage_path('plugins') . '/' . $repoName;
-        $authenticatedRepoUrl = $this->prepareGitUrl($repoUrl, $gitUsername, $gitToken);
+        // The credential never goes in the URL (it would show in the process list): it travels in the environment.
+        [$repoUrl, $gitEnv] = $this->splitGitAuthentication($repoUrl, $gitUsername, $gitToken);
 
         $this->logRunning("Starting installation of plugin: {$repoName}", $repoName, $userId);
 
@@ -180,35 +181,38 @@ class PluginManager
                 $tag,
                 $userId,
                 $repoUrl,
-                $authenticatedRepoUrl
+                $gitEnv
             );
         } else {
             $this->cloneRepositoryForInstall(
-                $authenticatedRepoUrl,
                 $pluginPath,
                 $repoName,
                 $userId,
                 $repoUrl,
                 $branch,
                 $tag,
+                $gitEnv,
             );
         }
 
         return [$pluginPath, $repoName];
     }
 
+    /**
+     * @param  array<string, string>  $gitEnv
+     */
     private function cloneRepositoryForInstall(
-        string $authenticatedRepoUrl,
         string $pluginPath,
         string $repoName,
         ?int $userId,
         string $repoUrl,
         ?string $branch,
         ?string $tag,
+        array $gitEnv,
     ): void {
         $this->logRunning('Cloning repository...', $repoName, $userId);
         $this->markNewInstallForRollback($pluginPath);
-        $this->cloneRepository($authenticatedRepoUrl, $pluginPath, $repoName, $userId, $repoUrl);
+        $this->cloneRepository($repoUrl, $pluginPath, $repoName, $userId, $repoUrl, $gitEnv);
 
         // An empty remote has no branch or tag to check out: report that instead of a git checkout error.
         if (($branch || $tag) && $this->isEmptyGitRepository($pluginPath)) {
@@ -255,10 +259,11 @@ class PluginManager
             }
         }
 
-        $canonicalUrl = $this->stripEmbeddedCredentialsFromHttpUrl(
-            Plugin::fromPath($pluginPath)->getUrl()
+        [$canonicalUrl, $gitEnv] = $this->splitGitAuthentication(
+            Plugin::fromPath($pluginPath)->getUrl(),
+            $gitUsername,
+            $gitToken
         );
-        $authenticatedRepoUrl = $this->prepareGitUrl($canonicalUrl, $gitUsername, $gitToken);
 
         $refLabel = $tag ?? $branch ?? 'current branch';
         $this->logRunning("Starting reinstall of plugin: {$pluginName} on {$refLabel}", $pluginName, $userId);
@@ -269,7 +274,7 @@ class PluginManager
             $tag,
             $userId,
             $canonicalUrl,
-            $authenticatedRepoUrl,
+            $gitEnv,
         );
         $this->finishPluginSetup($pluginPath, $pluginName, $userId);
         $this->logDone('Plugin reinstalled successfully', $pluginName, $userId);
@@ -651,6 +656,7 @@ class PluginManager
      *
      * @param string $repoUrl
      * @param string $destination
+     * @param array<string, string>|null $gitEnv git authentication from gitAuthEnvironment(); taken from the URL when null
      * @return void
      * @throws RuntimeException
      */
@@ -660,9 +666,15 @@ class PluginManager
         string $repoName,
         ?int $userId = null,
         ?string $canonicalRepoUrl = null,
+        ?array $gitEnv = null,
     ): void {
+        // A credential in the URL would show in the process list for the whole clone: move it to the environment.
+        if ($gitEnv === null) {
+            [$repoUrl, $gitEnv] = $this->splitGitAuthentication($repoUrl);
+        }
+
         try {
-            $process = Process::timeout(3600)->run(['git', 'clone', $repoUrl, $destination]);
+            $process = Process::env($gitEnv)->timeout(3600)->run(['git', 'clone', $repoUrl, $destination]);
         } catch (ProcessTimedOutException) {
             throw PluginGitException::gitCloneTimedOut($repoName);
         }
@@ -835,9 +847,10 @@ class PluginManager
         ?string $tag,
         ?int $userId = null,
         ?string $canonicalRepoUrl = null,
-        ?string $authenticatedRepoUrl = null,
+        ?array $gitEnv = null,
     ): void {
         $this->logRunning('Plugin directory exists, fetching from remote...', $repoName, $userId);
+        $gitEnv ??= ['GIT_TERMINAL_PROMPT' => '0'];
 
         $restoreOriginUrl = $canonicalRepoUrl !== null
             ? $this->stripEmbeddedCredentialsFromHttpUrl($canonicalRepoUrl)
@@ -850,18 +863,8 @@ class PluginManager
             ? trim($previousOriginProcess->output())
             : '';
 
-        $temporaryAuth = $authenticatedRepoUrl !== null
-            && $restoreOriginUrl !== null
-            && str_starts_with($authenticatedRepoUrl, self::HTTPS_SCHEME_PREFIX);
-
-        if ($temporaryAuth) {
-            Process::path($pluginPath)->timeout(60)->run([
-                'git', 'remote', 'set-url', 'origin', $authenticatedRepoUrl,
-            ]);
-        }
-
         try {
-            $this->fetchRepository($pluginPath, $repoName, $userId);
+            $this->fetchRepository($pluginPath, $repoName, $userId, $gitEnv);
 
             if ($tag) {
                 $this->logRunning("Checking out tag: {$tag}", $repoName, $userId);
@@ -874,8 +877,10 @@ class PluginManager
             $this->logRunning("Checking out branch: {$branchToCheckout}", $repoName, $userId);
             $this->checkoutBranch($pluginPath, $branchToCheckout, $repoName, $userId);
             $this->logRunning("Pulling latest changes for branch {$branchToCheckout}...", $repoName, $userId);
-            $this->pullRepository($pluginPath, $repoName, $userId, $branchToCheckout);
+            $this->pullRepository($pluginPath, $repoName, $userId, $branchToCheckout, $gitEnv);
         } finally {
+            // The credential is never written to .git/config any more. Restoring the clean origin still heals a
+            // plugin that an older version left with a token in its remote URL.
             $cleanOrigin = $restoreOriginUrl ?? '';
             if ($cleanOrigin === '' && $previousOrigin !== '') {
                 $cleanOrigin = $this->stripEmbeddedCredentialsFromHttpUrl($previousOrigin);
@@ -889,9 +894,12 @@ class PluginManager
         }
     }
 
-    protected function fetchRepository(string $pluginPath, string $repoName, ?int $userId = null): void
+    /**
+     * @param array<string, string>|null $gitEnv
+     */
+    protected function fetchRepository(string $pluginPath, string $repoName, ?int $userId = null, ?array $gitEnv = null): void
     {
-        $process = Process::path($pluginPath)->timeout(300)->run(['git', 'fetch', '--all', '--tags']);
+        $process = Process::path($pluginPath)->env($gitEnv ?? [])->timeout(300)->run(['git', 'fetch', '--all', '--tags']);
 
         if (!$process->successful()) {
             $stderr = self::redactHttpUserInfoFromString($process->errorOutput());
@@ -931,13 +939,21 @@ class PluginManager
         throw PluginGitException::cannotDetermineDefaultBranch();
     }
 
-    protected function pullRepository(string $pluginPath, string $repoName, ?int $userId = null, ?string $branch = null): void
-    {
+    /**
+     * @param array<string, string>|null $gitEnv
+     */
+    protected function pullRepository(
+        string $pluginPath,
+        string $repoName,
+        ?int $userId = null,
+        ?string $branch = null,
+        ?array $gitEnv = null,
+    ): void {
         $command = $branch === null
             ? ['git', 'pull']
             : ['git', 'pull', 'origin', $branch];
 
-        $process = Process::path($pluginPath)->timeout(300)->run($command);
+        $process = Process::path($pluginPath)->env($gitEnv ?? [])->timeout(300)->run($command);
 
         if (!$process->successful()) {
             $stderr = self::redactHttpUserInfoFromString($process->errorOutput());
@@ -1291,60 +1307,80 @@ class PluginManager
     }
 
     /**
-     * Prepare HTTPS git URL: optional UI username/password, else GITHUB_TOKEN for github.com.
+     * Split a repository URL into the URL without credentials and the environment that authenticates git.
+     *
+     * The credential never goes in the URL or on the command line (both show in the process list and can land
+     * in .git/config or a log): it is sent as an Authorization header scoped to the repository's origin, through
+     * the GIT_CONFIG_* environment variables (git 2.31+). Sources, in order: the username and token given for this
+     * install, a user:token@ already in the URL, then GITHUB_TOKEN for github.com.
+     *
+     * @return array{0: string, 1: array<string, string>} the clean URL and the process environment
      */
-    protected function prepareGitUrl(
-        string $url,
-        ?string $username = null,
-        ?string $token = null,
-    ): string {
+    protected function splitGitAuthentication(string $url, ?string $username = null, ?string $token = null): array
+    {
+        return [
+            $this->stripEmbeddedCredentialsFromHttpUrl($url),
+            $this->gitAuthEnvironment($url, $username, $token),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function gitAuthEnvironment(string $url, ?string $username = null, ?string $token = null): array
+    {
+        // A server has nobody to answer a prompt: fail instead of waiting.
+        $environment = ['GIT_TERMINAL_PROMPT' => '0'];
+
+        $credentials = $this->gitCredentialsFor($url, $username, $token);
+        if ($credentials === null) {
+            return $environment;
+        }
+
+        $parts = parse_url($url);
+        $origin = self::HTTPS_SCHEME_PREFIX . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '') . '/';
+
+        return $environment + [
+            'GIT_CONFIG_COUNT' => '1',
+            'GIT_CONFIG_KEY_0' => "http.{$origin}.extraHeader",
+            'GIT_CONFIG_VALUE_0' => 'Authorization: Basic ' . base64_encode($credentials[0] . ':' . $credentials[1]),
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null the user and password git should send, or null for none
+     */
+    private function gitCredentialsFor(string $url, ?string $username, ?string $token): ?array
+    {
         if (!str_starts_with($url, self::HTTPS_SCHEME_PREFIX)) {
-            return $url;
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
+            return null;
         }
 
         if ($this->hasExplicitGitCredentials($username, $token)) {
-            return $this->embedExplicitGitCredentialsInHttpsUrl($url, $username, $token);
+            return [(string) $username, (string) $token];
         }
 
-        return $this->embedGithubEnvTokenInUrl($url);
+        if (isset($parts['user']) && $parts['user'] !== '') {
+            return [rawurldecode($parts['user']), rawurldecode($parts['pass'] ?? '')];
+        }
+
+        $githubToken = env('GITHUB_TOKEN');
+        if ($githubToken && $parts['host'] === 'github.com' && !isset($parts['port'])) {
+            return [(string) $githubToken, ''];
+        }
+
+        return null;
     }
 
     private function hasExplicitGitCredentials(?string $username, ?string $token): bool
     {
         return ($username !== null && trim($username) !== '')
             || ($token !== null && $token !== '');
-    }
-
-    private function embedExplicitGitCredentialsInHttpsUrl(
-        string $url,
-        ?string $username,
-        ?string $token,
-    ): string {
-        $parts = parse_url($url);
-        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
-            return $url;
-        }
-
-        $hasToken = $token !== null && $token !== '';
-        $user = rawurlencode((string) $username);
-        $pass = $hasToken ? rawurlencode((string) $token) : '';
-        $auth = $pass !== '' ? "{$user}:{$pass}@" : "{$user}@";
-
-        return $this->formatHttpsUrlFromParts($parts, $auth);
-    }
-
-    private function embedGithubEnvTokenInUrl(string $url): string
-    {
-        $token = env('GITHUB_TOKEN');
-        if (!$token || !str_starts_with($url, 'https://github.com/')) {
-            return $url;
-        }
-
-        return str_replace(
-            'https://github.com/',
-            self::HTTPS_SCHEME_PREFIX . "{$token}@github.com/",
-            $url
-        );
     }
 
     /**
@@ -1385,6 +1421,7 @@ class PluginManager
     {
         $message = preg_replace('#://[^/\s:@]+:[^/\s@]+@#', '://', $message) ?? $message;
         $message = preg_replace('#://[^/\s@]+@#', '://', $message) ?? $message;
+        $message = preg_replace('#(Authorization:\s*(?:Basic|Bearer)\s+)\S+#i', '$1[redacted]', $message) ?? $message;
 
         return $message;
     }
