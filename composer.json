@@ -220,9 +220,13 @@
             "@php artisan processmaker:install-pre-commit-hooks"
         ],
         "pre-autoload-dump": "Google\\Task\\Composer::cleanup",
+        "post-install-cmd": [
+            "@php -r \"if (file_exists('vendor/swagger-api/swagger-ui/package-lock.json')) { @unlink('vendor/swagger-api/swagger-ui/package-lock.json'); }\""
+        ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
-            "@php artisan vendor:publish --provider=\"OpenAI\\Laravel\\ServiceProvider\""
+            "@php artisan vendor:publish --provider=\"OpenAI\\Laravel\\ServiceProvider\"",
+            "@php -r \"if (file_exists('vendor/swagger-api/swagger-ui/package-lock.json')) { @unlink('vendor/swagger-api/swagger-ui/package-lock.json'); }\""
         ]
     },
     "repositories": [
