@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use ProcessMaker\Upgrades\UpgradeMigration as Upgrade;
 
@@ -21,12 +20,13 @@ class RemoveStorageSymlink extends Upgrade
      * Remove public/storage symlinks so request uploads cannot be served as
      * static files. Intentionally public assets are served by StorageController.
      *
+     * Do not call storage:unlink here: filesystems.links is empty by design, so
+     * that command would be a no-op. Remove the links explicitly instead.
+     *
      * @return void
      */
     public function up()
     {
-        Artisan::call('storage:unlink');
-
         $publicStorage = public_path('storage');
 
         if (is_link($publicStorage)) {
