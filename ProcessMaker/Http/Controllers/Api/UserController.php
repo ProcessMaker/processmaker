@@ -83,7 +83,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users",
@@ -189,7 +189,7 @@ class UserController extends Controller
      * Display a listing of users and their task counts.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users_task_count",
@@ -292,6 +292,7 @@ class UserController extends Controller
 
         $include_ids = [];
         $applyAssignableFilter = false;
+        $processRequestToken = null;
         $include_ids_string = $request->input('include_ids', '');
         if (!empty($include_ids_string)) {
             $include_ids = explode(',', $include_ids_string);
@@ -317,12 +318,14 @@ class UserController extends Controller
             $query->whereIn('id', $include_ids);
         }
 
-        // Reassign modal only: assignable_for_task_id is sent by getReassignUsers(), not by other
-        // users_task_count consumers. Without this filter, the authenticated user can appear in the
-        // dropdown and reassign the task to themselves (unnecessary logs and invalid UX). Assignment
-        // rules and assignable user resolution above are unchanged; this only removes the session user
-        // from the final list.
-        if ($request->has('assignable_for_task_id')) {
+        // Reassign dropdown only (`assignable_for_task_id`, from getReassignUsers()).
+        // Exclude the logged-in user when they are already the task assignee (no-op reassignment).
+        // If they are not the assignee but are still eligible (e.g. process manager), keep them in the list.
+        if (
+            $processRequestToken
+            && !empty($processRequestToken->user_id)
+            && (int) $request->user()->id === (int) $processRequestToken->user_id
+        ) {
             $query->where('id', '!=', $request->user()->id);
         }
 
@@ -343,7 +346,7 @@ class UserController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  id  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Post(
      *     path="/users",
@@ -398,7 +401,7 @@ class UserController extends Controller
      * Display the specified resource.
      *
      * @param  Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}",
@@ -435,7 +438,7 @@ class UserController extends Controller
      * Return the user's pinned nodes.
      *
      * @param  User $user
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}/get_pinned_controls",
@@ -1104,7 +1107,7 @@ class UserController extends Controller
      * Get filter configuration.
      *
      * @param string $name
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/get_filter_configuration/{name}",
@@ -1139,7 +1142,7 @@ class UserController extends Controller
      *
      * @param string $name
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/store_filter_configuration/{name}",
