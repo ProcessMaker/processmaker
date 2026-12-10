@@ -1,6 +1,6 @@
 {
     "name": "processmaker/processmaker",
-    "version": "2026.17.6",
+    "version": "2026.17.7",
     "description": "BPM PHP Software",
     "keywords": [
         "php bpm processmaker"
@@ -120,7 +120,7 @@
             "Gmail"
         ],
         "processmaker": {
-            "build": "2e828150",
+            "build": "c93b57f4",
             "cicd-enabled": true,
             "custom": {
                 "package-ellucian-ethos": "1.19.12",
