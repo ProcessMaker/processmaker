@@ -68,7 +68,7 @@ class ScriptExecutor extends ProcessMakerModel
     use HideSystemResources;
 
     protected $fillable = [
-        'title', 'description', 'language', 'config', 'is_system', 'type', 'version',
+        'title', 'description', 'language', 'config', 'is_system', 'type', 'base_image', 'base_image_version',
     ];
 
     protected $casts = [
@@ -192,8 +192,8 @@ class ScriptExecutor extends ProcessMakerModel
                 new Enum(ScriptExecutorType::class),
                 'nullable',
             ],
-            'version' => [
-                'required_if:type,custom',
+            'base_image_version' => [
+                'required',
                 'string',
             ],
         ];
