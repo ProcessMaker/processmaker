@@ -2609,6 +2609,7 @@
   "Your password has been reset!": "¡Su contraseña ha sido restablecida!",
   "Your password has been updated.": "Su contraseña se ha actualizado.",
   "Your password has expired.": "Tu contraseña ha expirado.",
+  "Your session is no longer valid on this device.": "Tu sesión ya no es válida en este dispositivo.",
   "Your PMQL contains invalid syntax.": "Su PMQL contiene una sintaxis no válida.",
   "Your PMQL search could not be completed.": "Su búsqueda de PMQL no se pudo completar.",
   "Your profile was saved.": "Su perfil ha sido guardado.",

@@ -5,6 +5,7 @@ namespace ProcessMaker\Listeners;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Jenssegers\Agent\Agent;
+use ProcessMaker\Managers\SessionBindingManager;
 use ProcessMaker\Models\Setting;
 use ProcessMaker\Models\UserSession as Session;
 
@@ -69,5 +70,7 @@ class UserSession
         $user->sessions()->save($session);
 
         session(['user_session' => $session->token]);
+
+        app(SessionBindingManager::class)->storeContext(request());
     }
 }
