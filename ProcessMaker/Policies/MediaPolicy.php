@@ -60,39 +60,12 @@ class MediaPolicy
             return true;
         }
 
-        $request = request();
-
-        $class = $request->input('model');
-        $modelId = $request->input('model_id');
-
-        if ($class && $modelId && class_exists($class)) {
-            $model = new $class;
-            $model = $model->find($modelId);
-
-            if ($model) {
-                if ($model instanceof TaskDraft) {
-                    $subject = $this->processRequestForTaskDraft($model);
-                    if ($subject && ($user->can('participate', $subject) || $user->can('update', $subject))) {
-                        return true;
-                    }
-
-                    $task = $model->processRequestToken;
-                    if ($task && $user->can('update', $task)) {
-                        return true;
-                    }
-                }
-
-                if ($user->can('create', $model)) {
-                    return true;
-                }
-
-                if ($user->can('update', $model)) {
-                    return true;
-                }
-            }
+        $model = $this->modelFromCreateRequest();
+        if (!$model) {
+            return false;
         }
 
-        return false;
+        return $this->canCreateForModel($user, $model);
     }
 
     /**
@@ -130,14 +103,8 @@ class MediaPolicy
         }
 
         $subject = $this->authorizationSubject($media);
-        if ($subject) {
-            if ($user->can('update', $subject)) {
-                return true;
-            }
-
-            if ($user->can('participate', $subject)) {
-                return true;
-            }
+        if ($subject && ($user->can('update', $subject) || $user->can('participate', $subject))) {
+            return true;
         }
 
         return $this->canAccessViaTaskDraft($user, $media, 'update');
@@ -190,5 +157,48 @@ class MediaPolicy
         }
 
         return (bool) $user->can($ability, $task);
+    }
+
+    /**
+     * Resolve the attach-to model from the create-media request payload.
+     */
+    private function modelFromCreateRequest()
+    {
+        $request = request();
+        $class = $request->input('model');
+        $modelId = $request->input('model_id');
+
+        if (!$class || !$modelId || !class_exists($class)) {
+            return null;
+        }
+
+        return (new $class)->find($modelId);
+    }
+
+    /**
+     * Whether the user may create media for the given model.
+     */
+    private function canCreateForModel(User $user, $model): bool
+    {
+        if ($model instanceof TaskDraft && $this->canCreateForTaskDraft($user, $model)) {
+            return true;
+        }
+
+        return $user->can('create', $model) || $user->can('update', $model);
+    }
+
+    /**
+     * Task-draft uploads may be created by request participants or the task assignee.
+     */
+    private function canCreateForTaskDraft(User $user, TaskDraft $model): bool
+    {
+        $subject = $this->processRequestForTaskDraft($model);
+        if ($subject && ($user->can('participate', $subject) || $user->can('update', $subject))) {
+            return true;
+        }
+
+        $task = $model->processRequestToken;
+
+        return (bool) ($task && $user->can('update', $task));
     }
 }
