@@ -30,6 +30,7 @@
   "50 items": "50 artículos",
   "72 hours": "72 horas",
   "A .env file already exists. Stop the installation procedure, delete the existing .env file, and then restart the installation.": "Un archivo .env ya existe. Detenga el procedimiento de instalación, elimine el archivo .env existente y luego reinicie la instalación.",
+  "A Custom Image is required": "Se requiere una imagen personalizada",
   "A mouse and keyboard are required to use screen builder.": "Se requiere un ratón y un teclado para utilizar el generador de pantalla.",
   "A mouse and keyboard are required to use the modeler.": "Se requiere un ratón y un teclado para utilizar el modelador.",
   "A name to describe this Watcher": "Un nombre para describir este observador",

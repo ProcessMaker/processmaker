@@ -125,6 +125,7 @@
                 :options="languagesSelect"
                 name="language"
                 :disabled="formData.type !== 'custom'"
+                @change="loadCustomImages(formData.language)"
               >
               </b-form-select>
               </b-form-group>
@@ -142,38 +143,54 @@
           </b-col>
         </b-row>
       </b-container>
+      <div v-if="script_microservice_enabled">
+        <b-form-group
+          required
+          :label="$t('Base Image')"
+          :state="!getError('base_image_version')"
+          :invalid-feedback="getError('base_image_version') || ''"
+        >
+          <b-form-select
+            v-model="formData.base_image_version"
+            required
+            :options="customImagesSelect"
+            name="base_image_version"
+            :disabled="formData.type !== 'custom'"
+          />
+        </b-form-group>
+      </div>
+      <div v-else>
+        <p class="mb-0">{{ $t("Docker file") }}</p>
 
-      <p class="mb-0">{{ $t("Docker file") }}</p>
-
-      <div class="d-flex flex-row mb-1">
-        <div class="mr-1">
-          <a
-            @click="showDockerfile = !showDockerfile"
-            :aria-expanded="showDockerfile ? 'true' : 'false'"
-            :title="$t('Display contents of docker file that will be prepended to your customizations below.')"
-          >
-            <i
-              class="fa"
-              :class="{
-                'fa-chevron-right': !showDockerfile,
-                'fa-chevron-down': showDockerfile,
-              }"
-              style="width: 14px"
-            ></i>
-          </a>
-        </div>
-        <div class="flex-fill">
-          <pre
-            class="mt-1 mb-0"
-            @click="
-              showDockerfile = !showDockerfile
-            ">{{ initDockerfile.split("\n")[0] }} <template v-if="!showDockerfile">...</template></pre>
-          <b-collapse id="dockerfile" v-model="showDockerfile" :aria-hidden="showDockerfile ? 'false' : 'true'">
-            <pre>{{ initDockerfile.split("\n").slice(1).join("\n") }}</pre>
-          </b-collapse>
+        <div class="d-flex flex-row mb-1">
+          <div class="mr-1">
+            <a
+              @click="showDockerfile = !showDockerfile"
+              :aria-expanded="showDockerfile ? 'true' : 'false'"
+              :title="$t('Display contents of docker file that will be prepended to your customizations below.')"
+            >
+              <i
+                class="fa"
+                :class="{
+                  'fa-chevron-right': !showDockerfile,
+                  'fa-chevron-down': showDockerfile,
+                }"
+                style="width: 14px"
+              />
+            </a>
+          </div>
+          <div class="flex-fill">
+            <pre
+              class="mt-1 mb-0"
+              @click="
+                showDockerfile = !showDockerfile
+              ">{{ initDockerfile.split("\n")[0] }} <template v-if="!showDockerfile">...</template></pre>
+            <b-collapse id="dockerfile" v-model="showDockerfile" :aria-hidden="showDockerfile ? 'false' : 'true'">
+              <pre>{{ initDockerfile.split("\n").slice(1).join("\n") }}</pre>
+            </b-collapse>
+          </div>
         </div>
       </div>
-
       <b-form-textarea
         v-model="formData.config"
         class="mb-3 dockerfile"
@@ -257,6 +274,7 @@ export default {
     return {
       commandOutput: "",
       languages: [],
+      custom_images: [],
       formData: null,
       emptyFormData: {
         name: "",
@@ -392,6 +410,11 @@ export default {
         ...this.languages,
       ];
     },
+    customImagesSelect() {
+      return [
+        ...this.custom_images,
+      ];
+    },
     initDockerfile() {
       let content = "";
       if (this.formData.language) {
@@ -523,6 +546,17 @@ export default {
         .get("/script-executors/available-languages")
         .then((result) => {
           this.languages = result.data.languages;
+        });
+    },
+    loadCustomImages(language) {
+      if (!language) {
+        this.custom_images = [];
+        return;
+      }
+      ProcessMaker.apiClient
+        .get(`/script-executors/available-custom-images/${language || ""}`)
+        .then((result) => {
+          this.custom_images = result.data.images;
         });
     },
 

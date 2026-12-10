@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers\Api;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use ProcessMaker\Enums\ScriptExecutorType;
 use ProcessMaker\Events\ScriptExecutorCreated;
@@ -12,6 +13,8 @@ use ProcessMaker\Events\ScriptExecutorDeleted;
 use ProcessMaker\Events\ScriptExecutorUpdated;
 use ProcessMaker\Facades\Docker;
 use ProcessMaker\Http\Controllers\Controller;
+use ProcessMaker\Http\Requests\StoreScriptExecutorRequest;
+use ProcessMaker\Http\Requests\UpdateScriptExecutorRequest;
 use ProcessMaker\Http\Resources\ApiCollection;
 use ProcessMaker\Jobs\BuildScriptExecutor;
 use ProcessMaker\Models\Script;
@@ -111,10 +114,10 @@ class ScriptExecutorController extends Controller
      *     ),
      * )
      */
-    public function store(Request $request, ScriptMicroserviceService $service)
+    public function store(StoreScriptExecutorRequest $request, ScriptMicroserviceService $service)
     {
+        dd($request->all());
         $this->checkAuth($request);
-        $request->validate(ScriptExecutor::rules(), ScriptExecutor::messages());
 
         $scriptExecutor = ScriptExecutor::create(
             $request->only((new ScriptExecutor())->getFillable())
@@ -177,10 +180,9 @@ class ScriptExecutorController extends Controller
      * )
      * )
      */
-    public function update(Request $request, ScriptExecutor $scriptExecutor, ScriptMicroserviceService $service)
+    public function update(UpdateScriptExecutorRequest $request, ScriptExecutor $scriptExecutor, ScriptMicroserviceService $service)
     {
         $this->checkAuth($request);
-        $request->validate(ScriptExecutor::rules($scriptExecutor), ScriptExecutor::messages());
 
         $original = $scriptExecutor->getAttributes();
 
@@ -417,5 +419,20 @@ class ScriptExecutorController extends Controller
         }
 
         return ['languages' => $languages];
+    }
+
+    public function availableCustomImages($language, ScriptMicroserviceService $service)
+    {
+        $result = [];
+        $images = $service->getCustomImages($language);
+
+        foreach ($images as $image) {
+            $result[] = [
+                'value' => Str::afterLast($image['image'], ':'),
+                'text' => Str::afterLast($image['image'], '/'),
+            ];
+        }
+
+        return ['images' => $result];
     }
 }
