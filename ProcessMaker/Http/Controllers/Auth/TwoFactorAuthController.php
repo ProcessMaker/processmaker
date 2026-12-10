@@ -153,7 +153,7 @@ class TwoFactorAuthController extends Controller
         }
 
         $this->twoFactorAuthentication->rememberChallengeMethodsSnapshot($user);
-        $methods = $this->twoFactorAuthentication->userPreferredMethods($user);
+        $methods = $this->twoFactorAuthentication->challengeMethods($user);
 
         if (!in_array(TwoFactorAuthentication::AUTH_APP, $methods, true)
             || !$this->twoFactorAuthentication->mayEnrollNewAuthenticator($user)
