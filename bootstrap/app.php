@@ -76,6 +76,7 @@ $app = Application::configure(basePath: realpath(__DIR__ . '/../'))
             ProcessMakerMiddleware\SessionStarted::class,
             ProcessMakerMiddleware\EnsureAccountAllowsAccess::class,
             ProcessMakerMiddleware\SessionControlKill::class,
+            ProcessMakerMiddleware\ValidateSessionBinding::class,
             ProcessMakerMiddleware\SetLocale::class,
             ProcessMakerMiddleware\GenerateMenus::class,
             ProcessMakerMiddleware\IgnoreMapFiles::class,

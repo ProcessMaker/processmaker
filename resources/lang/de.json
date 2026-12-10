@@ -1848,6 +1848,7 @@
   "Start a new process from a blank canvas, a text description, or a preset template.": "Starten Sie einen neuen Prozess von einer leeren Leinwand, einer Textbeschreibung oder einer voreingestellten Vorlage.",
   "Log-In Options": "Log-In Options",
   "Your password has expired.": "Your password has expired.",
+  "Your session is no longer valid on this device.": "Ihre Sitzung ist auf diesem Gerät nicht mehr gültig.",
   "Password set by user": "Password set by user",
   "Allow to users to change their own password.": "Allow to users to change their own password.",
   "Numeric characters": "Numeric characters",
