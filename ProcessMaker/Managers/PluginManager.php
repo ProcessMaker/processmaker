@@ -1352,11 +1352,7 @@ class PluginManager
      */
     private function gitCredentialsFor(string $url, ?string $username, ?string $token): ?array
     {
-        if (!str_starts_with($url, self::HTTPS_SCHEME_PREFIX)) {
-            return null;
-        }
-
-        $parts = parse_url($url);
+        $parts = str_starts_with($url, self::HTTPS_SCHEME_PREFIX) ? parse_url($url) : false;
         if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
             return null;
         }
@@ -1365,16 +1361,34 @@ class PluginManager
             return [(string) $username, (string) $token];
         }
 
-        if (isset($parts['user']) && $parts['user'] !== '') {
-            return [rawurldecode($parts['user']), rawurldecode($parts['pass'] ?? '')];
-        }
+        return $this->gitCredentialsFromUrl($parts) ?? $this->githubTokenCredentials($parts);
+    }
 
-        $githubToken = env('GITHUB_TOKEN');
-        if ($githubToken && $parts['host'] === 'github.com' && !isset($parts['port'])) {
-            return [(string) $githubToken, ''];
-        }
+    /**
+     * A user:token@ already written in the URL.
+     *
+     * @param  array<string, mixed>  $parts
+     * @return array{0: string, 1: string}|null
+     */
+    private function gitCredentialsFromUrl(array $parts): ?array
+    {
+        $user = $parts['user'] ?? '';
 
-        return null;
+        return $user === '' ? null : [rawurldecode($user), rawurldecode($parts['pass'] ?? '')];
+    }
+
+    /**
+     * The server's GITHUB_TOKEN, only ever for github.com itself.
+     *
+     * @param  array<string, mixed>  $parts
+     * @return array{0: string, 1: string}|null
+     */
+    private function githubTokenCredentials(array $parts): ?array
+    {
+        $token = env('GITHUB_TOKEN');
+        $isGithub = $parts['host'] === 'github.com' && !isset($parts['port']);
+
+        return $token && $isGithub ? [(string) $token, ''] : null;
     }
 
     private function hasExplicitGitCredentials(?string $username, ?string $token): bool
