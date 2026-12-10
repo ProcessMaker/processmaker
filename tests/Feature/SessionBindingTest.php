@@ -48,6 +48,23 @@ class SessionBindingTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function testMissingUserAgentTerminatesSession(): void
+    {
+        User::factory()->create([
+            'username' => 'binding_user',
+            'password' => Hash::make('password'),
+            'status' => 'ACTIVE',
+        ]);
+
+        $this->withHeader('User-Agent', 'Mozilla/5.0 SessionBindingTest Original')
+            ->post('login', ['username' => 'binding_user', 'password' => 'password'])
+            ->assertSessionHasNoErrors();
+
+        $this->withHeader('User-Agent', '')
+            ->get('/tasks')
+            ->assertRedirect(route('login'));
+    }
+
     public function testDifferentIpWithSameUserAgentStillAllowsAccess(): void
     {
         User::factory()->create([

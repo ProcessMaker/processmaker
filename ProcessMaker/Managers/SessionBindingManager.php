@@ -62,10 +62,6 @@ class SessionBindingManager
         $storedAgent = trim((string) ($stored['user_agent'] ?? ''));
         $requestAgent = trim((string) $request->userAgent());
 
-        if ($storedAgent === '' || $requestAgent === '') {
-            return true;
-        }
-
         return hash_equals($storedAgent, $requestAgent);
     }
 
