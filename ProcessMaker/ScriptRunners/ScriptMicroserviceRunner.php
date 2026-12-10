@@ -12,6 +12,7 @@ use ProcessMaker\Jobs\ErrorHandling;
 use ProcessMaker\Models\EnvironmentVariable;
 use ProcessMaker\Models\Script;
 use ProcessMaker\Models\User;
+use ProcessMaker\Services\ScriptMicroserviceCallbackRegistry;
 use ProcessMaker\Services\ScriptMicroserviceService;
 use ProcessMaker\Services\SmartExtractConfiguration;
 use stdClass;
@@ -47,6 +48,14 @@ class ScriptMicroserviceRunner
             throw new ConfigurationException('No exists script executor for this language: ' . $this->language);
         }
         $metadata = array_merge($this->getMetadata($user), $metadata);
+        unset($metadata[ScriptMicroserviceCallbackRegistry::METADATA_KEY]);
+
+        $callbackRegistry = app(ScriptMicroserviceCallbackRegistry::class);
+        $callbackContext = $callbackRegistry->contextFromMetadata($metadata);
+        if ($callbackContext) {
+            $metadata[ScriptMicroserviceCallbackRegistry::METADATA_KEY] = $callbackRegistry->issue($callbackContext, $timeout);
+        }
+
         $environmentVariables = $this->getEnvironmentVariables($user);
 
         $payload = [

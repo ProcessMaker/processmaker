@@ -7,11 +7,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use ProcessMaker\Events\ScriptResponseEvent;
 use ProcessMaker\Jobs\CompleteActivity;
-use ProcessMaker\Models\Process as Definitions;
-use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
-use ProcessMaker\Models\Script;
 use ProcessMaker\Models\User;
+use ProcessMaker\Services\ScriptMicroserviceCallbackRegistry;
 use ProcessMaker\Services\ScriptMicroserviceService;
 use Tests\TestCase;
 
@@ -36,13 +34,9 @@ class ScriptMicroserviceServiceTest extends TestCase
         $request->merge([
             'status' => 'success',
             'output' => ['result' => 'test output'],
-            'metadata' => [
-                'nonce' => 'test-nonce',
-                'current_user' => $this->user->id,
-            ],
         ]);
 
-        $this->service->handle($request);
+        $this->service->handle($request, $this->previewContext());
 
         Event::assertDispatched(ScriptResponseEvent::class, function ($event) {
             return $event->userId === $this->user->id
@@ -59,10 +53,6 @@ class ScriptMicroserviceServiceTest extends TestCase
         $request = new Request();
         $request->merge([
             'status' => 'error',
-            'metadata' => [
-                'nonce' => 'test-nonce',
-                'current_user' => $this->user->id,
-            ],
             'exception' => 'TestException',
             'error_message' => 'Test error message',
             'error' => [
@@ -70,10 +60,10 @@ class ScriptMicroserviceServiceTest extends TestCase
                 'file' => 'Test error file',
                 'line' => 'Test line number',
                 'trace' => 'Test trace',
-            ]
+            ],
         ]);
 
-        $this->service->handle($request);
+        $this->service->handle($request, $this->previewContext());
 
         Event::assertDispatched(ScriptResponseEvent::class, function ($event) {
             return $event->userId === $this->user->id
@@ -89,69 +79,163 @@ class ScriptMicroserviceServiceTest extends TestCase
         });
     }
 
+    public function testHandlePreviewIgnoresUserAndNonceFromBody()
+    {
+        Event::fake();
+        $victim = User::factory()->create();
+
+        $request = new Request();
+        $request->merge([
+            'status' => 'success',
+            'output' => ['result' => 'test output'],
+            'metadata' => [
+                'nonce' => 'attacker-nonce',
+                'current_user' => $victim->id,
+            ],
+        ]);
+
+        $this->service->handle($request, $this->previewContext());
+
+        Event::assertDispatched(ScriptResponseEvent::class, function ($event) {
+            return $event->userId === $this->user->id && $event->nonce === 'test-nonce';
+        });
+        Event::assertNotDispatched(ScriptResponseEvent::class, function ($event) use ($victim) {
+            return $event->userId === $victim->id;
+        });
+    }
+
     public function testHandleScriptTaskSuccess()
     {
         Queue::fake();
-
-        $script = Script::factory()->create();
-        $definitions = Definitions::factory()->create();
-        $instance = ProcessRequest::factory()->create();
-        $token = ProcessRequestToken::factory()->create();
+        $token = $this->createScriptTaskToken();
 
         $request = new Request();
         $request->merge([
             'status' => 'success',
             'output' => ['result' => 'task output'],
-            'metadata' => [
-                'script_task' => [
-                    'script_id' => $script->id,
-                    'definition_id' => $definitions->id,
-                    'instance_id' => $instance->id,
-                    'token_id' => $token->id,
-                ],
-            ],
         ]);
 
-        $this->service->handle($request);
+        $this->service->handle($request, $this->scriptTaskContext($token));
 
-        $tenantPrefix = '';
-        if (app('currentTenant')) {
-            $tenantPrefix = 'tenant-' . app('currentTenant')->id . '-';
-        }
-
-        Queue::assertPushedOn($tenantPrefix . 'bpmn', CompleteActivity::class, function ($job) use ($definitions, $instance, $token) {
-            return $job->definitionsId === $definitions->id
-                && $job->instanceId === $instance->id
+        Queue::assertPushedOn($this->bpmnQueue(), CompleteActivity::class, function ($job) use ($token) {
+            return $job->definitionsId === $token->process_id
+                && $job->instanceId === $token->process_request_id
                 && $job->tokenId === $token->id
                 && $job->data === ['result' => 'task output'];
         });
     }
 
+    public function testHandleScriptTaskIgnoresIdsFromBody()
+    {
+        Queue::fake();
+        $token = $this->createScriptTaskToken();
+        $otherToken = $this->createScriptTaskToken();
+
+        $request = new Request();
+        $request->merge([
+            'status' => 'success',
+            'output' => ['approved' => true],
+            'metadata' => [
+                'script_task' => [
+                    'definition_id' => $otherToken->process_id,
+                    'instance_id' => $otherToken->process_request_id,
+                    'token_id' => $otherToken->id,
+                ],
+            ],
+        ]);
+
+        $this->service->handle($request, $this->scriptTaskContext($token));
+
+        Queue::assertPushed(CompleteActivity::class, 1);
+        Queue::assertPushed(CompleteActivity::class, fn ($job) => $job->tokenId === $token->id);
+    }
+
     public function testHandleScriptTaskError()
     {
         Queue::fake();
-
-        $script = Script::factory()->create();
-        $definitions = Definitions::factory()->create();
-        $instance = ProcessRequest::factory()->create();
-        $token = ProcessRequestToken::factory()->create();
+        $token = $this->createScriptTaskToken();
 
         $request = new Request();
         $request->merge([
             'status' => 'error',
             'output' => ['error' => 'Task failed'],
-            'metadata' => [
-                'script_task' => [
-                    'script_id' => $script->id,
-                    'definition_id' => $definitions->id,
-                    'instance_id' => $instance->id,
-                    'token_id' => $token->id,
-                ],
-            ],
         ]);
 
-        $this->service->handle($request);
+        $this->service->handle($request, $this->scriptTaskContext($token));
 
         Queue::assertNotPushed(CompleteActivity::class);
+    }
+
+    public function testHandleScriptTaskIgnoresNonScriptTaskToken()
+    {
+        Queue::fake();
+        $token = $this->createScriptTaskToken(['element_type' => 'task']);
+
+        $request = new Request();
+        $request->merge(['status' => 'success', 'output' => ['approved' => true]]);
+
+        $this->service->handle($request, $this->scriptTaskContext($token));
+
+        Queue::assertNotPushed(CompleteActivity::class);
+    }
+
+    public function testHandleScriptTaskIgnoresInactiveToken()
+    {
+        Queue::fake();
+        $token = $this->createScriptTaskToken(['status' => 'COMPLETED']);
+
+        $request = new Request();
+        $request->merge(['status' => 'success', 'output' => ['result' => 'late']]);
+
+        $this->service->handle($request, $this->scriptTaskContext($token));
+
+        Queue::assertNotPushed(CompleteActivity::class);
+    }
+
+    public function testHandleScriptTaskIgnoresMismatchedInstance()
+    {
+        Queue::fake();
+        $token = $this->createScriptTaskToken();
+        $context = $this->scriptTaskContext($token);
+        $context['instance_id'] = $token->process_request_id + 1000;
+
+        $request = new Request();
+        $request->merge(['status' => 'success', 'output' => ['result' => 'x']]);
+
+        $this->service->handle($request, $context);
+
+        Queue::assertNotPushed(CompleteActivity::class);
+    }
+
+    private function previewContext(): array
+    {
+        return [
+            'type' => ScriptMicroserviceCallbackRegistry::TYPE_PREVIEW,
+            'user_id' => $this->user->id,
+            'nonce' => 'test-nonce',
+        ];
+    }
+
+    private function scriptTaskContext(ProcessRequestToken $token): array
+    {
+        return [
+            'type' => ScriptMicroserviceCallbackRegistry::TYPE_SCRIPT_TASK,
+            'token_id' => $token->id,
+            'instance_id' => $token->process_request_id,
+            'definition_id' => $token->process_id,
+        ];
+    }
+
+    private function createScriptTaskToken(array $attributes = []): ProcessRequestToken
+    {
+        return ProcessRequestToken::factory()->create(array_merge([
+            'element_type' => 'scriptTask',
+            'status' => 'ACTIVE',
+        ], $attributes));
+    }
+
+    private function bpmnQueue(): string
+    {
+        return app('currentTenant') ? 'tenant-' . app('currentTenant')->id . '-bpmn' : 'bpmn';
     }
 }
