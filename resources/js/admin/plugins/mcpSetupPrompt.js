@@ -1,11 +1,15 @@
 /**
- * Builds the "Coding Agent Setup" prompt shown in the Create Plugin dialog.
+ * Builds the "Coding Agent Setup" prompt shown in the Create Plugin / Add Project dialogs.
  *
  * Pure functions, no Vue or DOM access, so the logic can be checked on its own.
  *
  * The prompt must never contain secrets: the Git token typed in the dialog is only used by
  * ProcessMaker to clone private repositories and is deliberately not an input here, and any
  * credentials embedded in the repository URL are stripped before it is used.
+ *
+ * Two workspace kinds:
+ * - withPlugin (default): full package-skeleton plugin (pm4-vue / migration)
+ * - platform only: MCP session on the instance, no package-skeleton / no plugin (pm4-classic)
  */
 
 /** MCP Studio serves the project instructions and the skills, so it is connected before anything else. */
@@ -20,7 +24,8 @@ export const MCP_ENDPOINT_PATHS = [
   "/mcp/flow-genies",
 ];
 
-export const MCP_PROFILE_VALUES = ["pm4", "migration"];
+/** Profiles accepted in the prompt Values block. `pm4` remains an alias for `pm4-vue`. */
+export const MCP_PROFILE_VALUES = ["pm4", "pm4-vue", "pm4-classic", "migration"];
 
 // Values are typed by the user and end up inside a prompt, so drop all whitespace
 // (URLs, branches and usernames never contain any) to keep each value on one line.
@@ -102,13 +107,45 @@ export function gitPlatformOf(repoUrl) {
 }
 
 /**
+ * Normalize PROFILE for the Values block and for withPlugin auto-detection.
+ * @param {string} profile
+ * @returns {"pm4-vue"|"pm4-classic"|"migration"}
+ */
+export function normalizeMcpProfile(profile) {
+  const value = String(profile ?? "").trim().toLowerCase();
+  if (value === "migration" || value === "pm3-pm4-migration-project") {
+    return "migration";
+  }
+  if (value === "pm4-classic" || value === "pm4-classic-project") {
+    return "pm4-classic";
+  }
+  return "pm4-vue";
+}
+
+/**
+ * @param {boolean|undefined|null} withPlugin
+ * @param {string} profile
+ * @returns {boolean}
+ */
+export function resolveWithPlugin(withPlugin, profile) {
+  if (withPlugin === false) {
+    return false;
+  }
+  if (withPlugin === true) {
+    return true;
+  }
+  return normalizeMcpProfile(profile) !== "pm4-classic";
+}
+
+/**
  * @param {object} options
  * @param {string} options.origin   ProcessMaker instance URL (window.location.origin)
  * @param {string} [options.repoUrl]
  * @param {string} [options.branch]
  * @param {string} [options.pluginMode] "create" (default): scaffold into an empty repository; "existing": clone one that already has the plugin
- * @param {string} [options.profile] "pm4" or "migration"
- * @param {string} [options.pluginName] Used for PLUGIN_NAME while repoUrl is empty or unusable
+ * @param {string} [options.profile] "pm4" | "pm4-vue" | "pm4-classic" | "migration"
+ * @param {string} [options.pluginName] Used for PLUGIN_NAME while repoUrl is empty (plugin flow only)
+ * @param {boolean} [options.withPlugin] false → platform-only (no GitHub / no skeleton / no plugin install)
  * @param {number|string} [options.designerProjectId] Designer Project id (skill pm4-project)
  * @param {string} [options.designerProjectTitle] Designer Project title (skill pm4-project)
  * @returns {string}
@@ -120,15 +157,15 @@ export function buildMcpSetupPrompt({
   pluginMode = "create",
   profile = "pm4",
   pluginName = "",
+  withPlugin,
   designerProjectId = "",
   designerProjectTitle = "",
 }) {
   const base = clean(origin).replace(/\/+$/, "");
-  const url = stripUrlUserInfo(repoUrl);
-  const repoName = isUsableRepoUrl(url) ? extractRepoName(url) : "";
-  const existing = pluginMode === "existing";
-  // The CLI that signs the user in depends on the host; an unknown one is asked, never guessed.
-  const platform = gitPlatformOf(url);
+  const includePlugin = resolveWithPlugin(withPlugin, profile);
+  const normalizedProfile = includePlugin
+    ? normalizeMcpProfile(profile === "pm4-classic" ? "pm4-vue" : profile)
+    : "pm4-classic";
 
   const projectId = String(designerProjectId ?? "").replace(/\D/g, "");
   const projectTitle = cleanLine(designerProjectTitle);
@@ -147,6 +184,50 @@ export function buildMcpSetupPrompt({
     ]
     : [];
 
+  const studioUrl = `${base}${MCP_STUDIO_PATH}`;
+
+  if (!includePlugin) {
+    return buildPlatformOnlyPrompt({
+      base,
+      studioUrl,
+      normalizedProfile,
+      projectValues,
+      projectRule,
+    });
+  }
+
+  return buildPluginPrompt({
+    base,
+    studioUrl,
+    repoUrl,
+    branch,
+    pluginMode,
+    pluginName,
+    normalizedProfile,
+    projectValues,
+    projectRule,
+  });
+}
+
+function buildPluginPrompt({
+  base,
+  studioUrl,
+  repoUrl,
+  branch,
+  pluginMode,
+  pluginName,
+  normalizedProfile,
+  projectValues,
+  projectRule,
+}) {
+  const url = stripUrlUserInfo(repoUrl);
+  const repoName = isUsableRepoUrl(url) ? extractRepoName(url) : "";
+  // Keep `pm4` in the Values block (alias for pm4-vue) so existing prompts and skills stay compatible.
+  const profileValue = normalizedProfile === "migration" ? "migration" : "pm4";
+  const existing = pluginMode === "existing";
+  // The CLI that signs the user in depends on the host; an unknown one is asked, never guessed.
+  const platform = gitPlatformOf(url);
+
   const values = [
     ["PM_BASE_URL", base],
     ["PLUGIN_REPO", url || "<ask me for the repository URL>"],
@@ -154,12 +235,10 @@ export function buildMcpSetupPrompt({
     ["PLUGIN_BRANCH", clean(branch) || "main"],
     ["GIT_PLATFORM", platform === "unknown" ? "<ask me which git provider hosts it>" : platform],
     ["PLUGIN_MODE", existing ? "existing" : "create"],
-    ["PROFILE", MCP_PROFILE_VALUES.includes(profile) ? profile : "pm4"],
+    ["PROFILE", profileValue],
     ...projectValues,
   ];
   const width = Math.max(...values.map(([name]) => name.length));
-
-  const studioUrl = `${base}${MCP_STUDIO_PATH}`;
 
   return [
     "Set up a ProcessMaker plugin workspace for this instance.",
@@ -223,5 +302,70 @@ export function buildMcpSetupPrompt({
         "  enter PLUGIN_REPO and PLUGIN_BRANCH (plus a read-only username and token if the repository is private),",
         "  and click Save.",
       ]),
+  ].join("\n");
+}
+
+function buildPlatformOnlyPrompt({
+  base,
+  studioUrl,
+  normalizedProfile,
+  projectValues,
+  projectRule,
+}) {
+  const values = [
+    ["PM_BASE_URL", base],
+    ["PROFILE", normalizedProfile],
+    ...projectValues,
+  ];
+  const width = Math.max(...values.map(([name]) => name.length));
+
+  return [
+    "Set up a ProcessMaker platform-only session for this instance (no project plugin, no package-skeleton).",
+    "",
+    "Values:",
+    ...values.map(([name, value]) => `  ${name.padEnd(width)} = ${value}`.trimEnd()),
+    "",
+    ...projectRule,
+    "This prompt is safe to run again: skip every step that is already done.",
+    "",
+    "Do NOT run composer create-project, do NOT download package-skeleton, do NOT create a plugin folder,",
+    "and do NOT open Admin > Plugins. All processes, screens and scripts are created on the ProcessMaker",
+    "instance with the regular product capabilities through MCP.",
+    "",
+    "Step 1. Skills and project instructions come from the MCP Studio server, so connect it first:",
+    `  ${studioUrl}`,
+    "If your tools do not include `get-skill-install-plan`, it is not connected yet. Then:",
+    `  a. Add it as a remote HTTP MCP server named ${MCP_STUDIO_SERVER_NAME}.`,
+    `     Claude Code: \`claude mcp add --transport http ${MCP_STUDIO_SERVER_NAME} ${studioUrl}\``,
+    "     Cursor, VS Code, OpenCode: write the matching project config file (.cursor/mcp.json, .vscode/mcp.json,",
+    "     opencode.json).",
+    `     Codex: \`codex mcp add ${MCP_STUDIO_SERVER_NAME} --url ${studioUrl}\`, then`,
+    `     \`codex mcp login ${MCP_STUDIO_SERVER_NAME}\`.`,
+    "  b. Tell me to authorize it with OAuth (no token is needed) and to restart or reload this agent in this same",
+    "     folder. Then ask me to paste this prompt again, and stop.",
+    "",
+    "Step 2. Call get-project-context with project_type pm4-classic-project. Treat its content as the project",
+    "instructions. Then call get-skill-install-plan with that project_type (or profile pm4-classic) and my",
+    "platform (for example darwin-arm64 or linux-amd64). For every file in the plan, write its `content`, or download",
+    "its `download_url` with a plain HTTP GET and no Authorization header, to `<target>/<path>` under .agents/skills.",
+    "Check each sha256, set the executable bit when `executable` is true, and record each `lock_entry` in",
+    "pm-skills-lock.json ({\"version\": 1, \"skills\": [lock entries]}). Do not install pm4-plugin-setup for this flow —",
+    "that skill only scaffolds installable plugins.",
+    "",
+    "Step 3. Call get-mcp-guidance, then create or edit assets with the ProcessMaker MCP tools (processes,",
+    "screens, scripts, …). Use standard Screen Builder controls only (no Vue Component Editor / package SFCs).",
+    "When PM_DESIGNER_PROJECT_ID or PM_DESIGNER_PROJECT_TITLE is present, link every new asset (resolve the id from",
+    "the title via API when the id line is empty).",
+    "",
+    "Other MCP endpoints (authorize them with OAuth in my IDE; no token is needed):",
+    ...MCP_ENDPOINT_PATHS.filter((path) => path !== MCP_STUDIO_PATH).map((path) => `  - ${base}${path}`),
+    "",
+    "Rules:",
+    "- Never download or scaffold processmaker/package-skeleton in this flow.",
+    "- Never ask me to paste a git token or an API token in this chat.",
+    "  Tell me to add my ProcessMaker API token to .env as PM_SYNC_TOKEN myself if I will use the upsert-* CLI scripts.",
+    "- Never delete skills that are not listed in pm-skills-lock.json.",
+    "- Do not invent MCP tool names; discover them from the connected servers.",
+    "- When you are done, summarize what passed. Do not tell me to open Admin > Plugins.",
   ].join("\n");
 }

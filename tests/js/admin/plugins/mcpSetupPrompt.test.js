@@ -41,6 +41,58 @@ describe("buildMcpSetupPrompt", () => {
     expect(valueOf(prompt, "PM_DESIGNER_PROJECT_ID")).toBe("42");
     expect(valueOf(buildMcpSetupPrompt({ origin, designerProjectId: 7 }), "PM_DESIGNER_PROJECT_ID")).toBe("7");
   });
+
+  it("builds a platform-only prompt without skeleton, GitHub, or plugin install steps", () => {
+    const prompt = buildMcpSetupPrompt({
+      origin,
+      withPlugin: false,
+      pluginName: "billing",
+      designerProjectTitle: "Billing",
+      designerProjectId: 9,
+      // Must be ignored when withPlugin is false.
+      repoUrl: "https://github.com/org/billing.git",
+      branch: "main",
+      username: "bot",
+    });
+    expect(prompt).toContain("platform-only");
+    expect(prompt).toContain("no package-skeleton");
+    expect(prompt).toMatch(/Do NOT run composer create-project/i);
+    expect(prompt).toMatch(/Do not install\s+pm4-plugin-setup/i);
+    expect(prompt).not.toContain('skills ["pm4-plugin-setup"]');
+    expect(prompt).not.toContain("scaffolds the plugin from package-skeleton");
+    expect(lineFor(prompt, "PLUGIN_REPO")).toBeUndefined();
+    expect(lineFor(prompt, "PLUGIN_NAME")).toBeUndefined();
+    expect(lineFor(prompt, "WORKSPACE_NAME")).toBeUndefined();
+    expect(prompt).not.toContain("github.com");
+    expect(prompt).toMatch(/Do not tell me to open Admin > Plugins/i);
+    expect(prompt).not.toContain("enter PLUGIN_REPO and PLUGIN_BRANCH");
+    expect(valueOf(prompt, "PROFILE")).toBe("pm4-classic");
+    expect(valueOf(prompt, "PM_DESIGNER_PROJECT_ID")).toBe("9");
+    expect(prompt).toContain("standard Screen Builder controls");
+    expect(prompt).toContain("pm4-classic-project");
+    expect(prompt).toContain("plain HTTP GET and no Authorization header");
+    expect(prompt).toContain('{"version": 1, "skills": [lock entries]}');
+    expect(prompt).toContain("resolve the id from");
+  });
+
+  it("tells the agent to resolve an empty designer project id from the title", () => {
+    const prompt = buildMcpSetupPrompt({
+      origin,
+      withPlugin: false,
+      designerProjectTitle: "Billing",
+    });
+    expect(lineFor(prompt, "PM_DESIGNER_PROJECT_ID").trim()).toBe("PM_DESIGNER_PROJECT_ID    =");
+    expect(valueOf(prompt, "PM_DESIGNER_PROJECT_TITLE")).toBe("Billing");
+    expect(prompt).toContain("resolve from title via API when the id is empty");
+    expect(prompt).toContain("resolve the id from");
+    expect(prompt).toContain("when the id line is empty");
+  });
+
+  it("treats profile pm4-classic as platform-only when withPlugin is omitted", () => {
+    const prompt = buildMcpSetupPrompt({ origin, profile: "pm4-classic", pluginName: "x" });
+    expect(lineFor(prompt, "PLUGIN_REPO")).toBeUndefined();
+    expect(valueOf(prompt, "PROFILE")).toBe("pm4-classic");
+  });
 });
 
 describe("buildMcpSetupPrompt git authentication", () => {
