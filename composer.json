@@ -1,6 +1,6 @@
 {
     "name": "processmaker/processmaker",
-    "version": "2026.17.4",
+    "version": "2026.17.6",
     "description": "BPM PHP Software",
     "keywords": [
         "php bpm processmaker"
@@ -73,7 +73,7 @@
         "spatie/laravel-ignition": "^2.12",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-multitenancy": "^4.0.9",
-        "spomky-labs/otphp": "^11.4.3",
+        "spomky-labs/otphp": "^11.5.2",
         "swagger-api/swagger-ui": "^5.32.3",
         "symfony/dependency-injection": "^8.1",
         "symfony/expression-language": "^8.1.9",
@@ -121,7 +121,7 @@
             "Gmail"
         ],
         "processmaker": {
-            "build": "d22f462e",
+            "build": "2e828150",
             "cicd-enabled": true,
             "custom": {
                 "package-ellucian-ethos": "1.19.12",
@@ -167,7 +167,7 @@
                 "package-advanced-user-manager": "1.13.5",
                 "package-ai": "1.16.31",
                 "package-analytics-reporting": "1.11.6",
-                "package-auth": "1.24.21",
+                "package-auth": "1.24.22",
                 "package-collections": "2.27.17",
                 "package-comments": "1.16.6",
                 "package-conversational-forms": "1.15.3",
@@ -184,7 +184,7 @@
                 "package-product-analytics": "1.5.12",
                 "package-projects": "1.12.13",
                 "package-rpa": "1.1.3",
-                "package-savedsearch": "1.43.26",
+                "package-savedsearch": "1.43.27",
                 "package-slideshow": "1.4.3",
                 "package-smart-extract": "1.0.5",
                 "package-signature": "1.15.7",

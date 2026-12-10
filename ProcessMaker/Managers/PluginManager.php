@@ -10,10 +10,10 @@ use ProcessMaker\Events\PluginLog;
 use ProcessMaker\Exception\PluginFilesystemException;
 use ProcessMaker\Exception\PluginGitException;
 use ProcessMaker\Exception\PluginInstallException;
-use ProcessMaker\Exception\PluginValidationException;
 use ProcessMaker\Exception\PluginNotFoundException;
 use ProcessMaker\Exception\PluginReinstallException;
 use ProcessMaker\Exception\PluginToggleException;
+use ProcessMaker\Exception\PluginValidationException;
 use ProcessMaker\Models\Plugin;
 use ProcessMaker\Services\PluginRuntimeReload;
 use ProcessMaker\Services\PluginRuntimeSupervisorRestart;
@@ -41,6 +41,8 @@ class PluginManager
     private ?string $incompleteInstallPath = null;
 
     private const HTTPS_SCHEME_PREFIX = 'https://';
+
+    private const GIT_DIR_SUFFIX = '/.git';
 
     /**
      * Install a plugin from a GitHub repository or local path.
@@ -245,7 +247,7 @@ class PluginManager
     ): void {
         $pluginPath = $this->resolveInstalledPluginPath($pluginName);
 
-        if (!is_dir($pluginPath . '/.git')) {
+        if (!is_dir($pluginPath . self::GIT_DIR_SUFFIX)) {
             throw PluginReinstallException::notGitRepositoryFromRemote($pluginName);
         }
 
@@ -710,19 +712,6 @@ class PluginManager
         $this->refreshRuntimeAfterPluginChange($repoName, $userId);
     }
 
-    private function shouldPublishTenantPluginAssets(): bool
-    {
-        if (!config('app.multitenancy')) {
-            return false;
-        }
-
-        if (!filter_var(config('plugin_manager.tenant_plugin_assets_enabled', true), FILTER_VALIDATE_BOOL)) {
-            return false;
-        }
-
-        return PluginVendorAssets::currentTenantId() !== null;
-    }
-
     /**
      * Copy the plugin's public/ assets onto the current tenant's public disk.
      * Failures are logged and do not fail the install.
@@ -878,7 +867,7 @@ class PluginManager
     private function resetOriginWithoutCredentials(string $pluginPath, ?string $url): void
     {
         // Without its own .git, git would walk up the tree and rewrite the remote of the enclosing repository.
-        if (!is_dir($pluginPath . '/.git')) {
+        if (!is_dir($pluginPath . self::GIT_DIR_SUFFIX)) {
             return;
         }
 
@@ -1005,7 +994,7 @@ class PluginManager
      */
     protected function isEmptyGitRepository(string $pluginPath): bool
     {
-        if (!is_dir($pluginPath . '/.git')) {
+        if (!is_dir($pluginPath . self::GIT_DIR_SUFFIX)) {
             return false;
         }
 
@@ -1018,7 +1007,7 @@ class PluginManager
      */
     protected function hasOnlyPlaceholderFiles(string $pluginPath): bool
     {
-        if (!is_dir($pluginPath . '/.git')) {
+        if (!is_dir($pluginPath . self::GIT_DIR_SUFFIX)) {
             return false;
         }
 
@@ -1028,17 +1017,16 @@ class PluginManager
         }
 
         $files = array_filter(array_map('trim', explode("\n", $result->output())));
-        if ($files === []) {
-            return false;
-        }
+        $hasOnlyPlaceholders = $files !== [];
 
         foreach ($files as $file) {
-            if (!preg_match('/^(README|LICENSE|LICENCE|COPYING|\.gitignore|\.gitattributes)(\.[A-Za-z]+)?$/i', $file)) {
-                return false;
+            if (!preg_match('/^(README|LICENSE|LICENCE|COPYING|\.gitignore|\.gitattributes)(\.[A-Z]+)?$/i', $file)) {
+                $hasOnlyPlaceholders = false;
+                break;
             }
         }
 
-        return true;
+        return $hasOnlyPlaceholders;
     }
 
     /**
