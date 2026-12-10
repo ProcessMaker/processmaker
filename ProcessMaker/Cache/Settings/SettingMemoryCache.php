@@ -69,8 +69,7 @@ class SettingMemoryCache
      */
     public static function sentinel(): object
     {
-        return self::$sentinel ??= new class
-        {
+        return self::$sentinel ??= new class {
         };
     }
 

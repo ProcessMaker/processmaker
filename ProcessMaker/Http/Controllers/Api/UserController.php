@@ -16,6 +16,7 @@ use ProcessMaker\Events\UserRestored;
 use ProcessMaker\Events\UserUpdated;
 use ProcessMaker\Exception\ReferentialIntegrityException;
 use ProcessMaker\Filters\SaveSession;
+use ProcessMaker\Http\Controllers\Auth\TwoFactorAuthController;
 use ProcessMaker\Http\Controllers\Controller;
 use ProcessMaker\Http\Resources\ApiCollection;
 use ProcessMaker\Http\Resources\Users as UserResource;
@@ -83,7 +84,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users",
@@ -189,7 +190,7 @@ class UserController extends Controller
      * Display a listing of users and their task counts.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users_task_count",
@@ -343,7 +344,7 @@ class UserController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  id  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Post(
      *     path="/users",
@@ -398,7 +399,7 @@ class UserController extends Controller
      * Display the specified resource.
      *
      * @param  Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}",
@@ -435,7 +436,7 @@ class UserController extends Controller
      * Return the user's pinned nodes.
      *
      * @param  User $user
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}/get_pinned_controls",
@@ -514,61 +515,20 @@ class UserController extends Controller
         $isLdapUser = isset($user->meta?->authenticationType)
             && $user->meta->authenticationType === 'ldap';
         $user->fill($fields);
-        $contactError = $this->validateContactUpdate($user, $fields, $original['email'], $isLdapUser);
-        if ($contactError !== null) {
-            return $contactError;
+
+        $authenticatedUser = Auth::user();
+        $validationResponse = $this->resolveUserUpdateValidationResponse(
+            $authenticatedUser,
+            $user,
+            $fields,
+            $original,
+            $isLdapUser
+        );
+        if ($validationResponse !== null) {
+            return $validationResponse;
         }
 
-        if (Auth::user()->is_administrator && $request->has('is_administrator')) {
-            // user must be an admin to make another user an admin
-            $user->is_administrator = $request->get('is_administrator');
-        }
-
-        if (empty($fields['meta'])) {
-            $user->meta = null;
-        }
-
-        try {
-            $user->saveOrFail();
-        } catch (\Exception $e) {
-            $slackExceptionClass = 'ProcessMaker\Packages\Connectors\Slack\Exceptions\SlackConfigurationException';
-
-            if (class_exists($slackExceptionClass) && $e instanceof $slackExceptionClass) {
-                return response([
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
-
-            throw $e;
-        }
-
-        return $this->completeUpdate($user, $request, $original);
-    }
-
-    private function completeUpdate(User $user, Request $request, array $original): Response
-    {
-        $changes = $user->getChanges();
-
-        //Call new Event to store User Changes into LOG
-        UserUpdated::dispatch($user, $changes, $original);
-        try {
-            if ($request->has('avatar')) {
-                $this->uploadAvatar($user, $request);
-            }
-        } catch (\Exception $e) {
-            return response([
-                'message' => 'Error uploading avatar',
-                'errors' => [
-                    'avatar' => [
-                        $e->getMessage(),
-                    ],
-                ],
-            ], 422);
-        }
-
-        RecommendationEngine::handleUserSettingChanges($user, $original);
-
-        return response([], 204);
+        return $this->completeUserUpdate($user, $request, $fields, $original);
     }
 
     private function prepareUpdateFields(User $user, Request $request): array
@@ -704,6 +664,127 @@ class UserController extends Controller
         $fields['meta'] = $meta ?: null;
 
         return $fields;
+    }
+
+    private function resolveUserUpdateValidationResponse(
+        User $authenticatedUser,
+        User $user,
+        array $fields,
+        array $original,
+        bool $isLdapUser
+    ) {
+        $response = $this->selfServiceTwoFactorSensitiveUpdateBlocked(
+            $authenticatedUser,
+            $user,
+            $fields,
+            $original
+        );
+        if ($response !== null) {
+            return $response;
+        }
+
+        return $this->validateContactUpdate($user, $fields, $original['email'], $isLdapUser);
+    }
+
+    private function selfServiceTwoFactorSensitiveUpdateBlocked(
+        User $authenticatedUser,
+        User $user,
+        array $fields,
+        array $original
+    ) {
+        if ($authenticatedUser->id !== $user->id || !$this->touchesTwoFactorDestinations($fields, $original)) {
+            return null;
+        }
+
+        $twoFa = new TwoFactorAuthentication();
+        if (!$twoFa->selfServiceUpdateRequiresTwoFactorCompletion($authenticatedUser)) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => __('Two-factor authentication must be completed before updating 2FA preferences.'),
+        ], 422);
+    }
+
+    private function touchesTwoFactorDestinations(array $fields, array $original): bool
+    {
+        if ($this->preferences2faChanged($fields, $original)) {
+            return true;
+        }
+
+        if (array_key_exists('cell', $fields) && ($fields['cell'] ?? null) !== ($original['cell'] ?? null)) {
+            return true;
+        }
+
+        return array_key_exists('email', $fields)
+            && ($fields['email'] ?? null) !== ($original['email'] ?? null);
+    }
+
+    private function preferences2faChanged(array $fields, array $original): bool
+    {
+        if (!array_key_exists('preferences_2fa', $fields)) {
+            return false;
+        }
+
+        $normalize = static function ($value): array {
+            $items = is_array($value) ? $value : [];
+
+            sort($items);
+
+            return array_values($items);
+        };
+
+        return $normalize($fields['preferences_2fa'] ?? null)
+            !== $normalize($original['preferences_2fa'] ?? null);
+    }
+
+    private function completeUserUpdate(User $user, Request $request, array $fields, array $original)
+    {
+        if (Auth::user()->is_administrator && $request->has('is_administrator')) {
+            // user must be an admin to make another user an admin
+            $user->is_administrator = $request->get('is_administrator');
+        }
+
+        if (empty($fields['meta'])) {
+            $user->meta = null;
+        }
+
+        try {
+            $user->saveOrFail();
+        } catch (\Exception $e) {
+            $slackExceptionClass = 'ProcessMaker\Packages\Connectors\Slack\Exceptions\SlackConfigurationException';
+
+            if (class_exists($slackExceptionClass) && $e instanceof $slackExceptionClass) {
+                return response([
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+
+            throw $e;
+        }
+
+        $changes = $user->getChanges();
+
+        //Call new Event to store User Changes into LOG
+        UserUpdated::dispatch($user, $changes, $original);
+        try {
+            if ($request->has('avatar')) {
+                $this->uploadAvatar($user, $request);
+            }
+        } catch (\Exception $e) {
+            return response([
+                'message' => 'Error uploading avatar',
+                'errors' => [
+                    'avatar' => [
+                        $e->getMessage(),
+                    ],
+                ],
+            ], 422);
+        }
+
+        RecommendationEngine::handleUserSettingChanges($user, $original);
+
+        return response([], 204);
     }
 
     /**
@@ -1104,7 +1185,7 @@ class UserController extends Controller
      * Get filter configuration.
      *
      * @param string $name
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/get_filter_configuration/{name}",
@@ -1139,7 +1220,7 @@ class UserController extends Controller
      *
      * @param string $name
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/store_filter_configuration/{name}",
