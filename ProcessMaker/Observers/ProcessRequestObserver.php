@@ -79,14 +79,16 @@ class ProcessRequestObserver
         }
         // If request is a subprocess, inherit the case number from the parent
         if ($request->parent_request_id) {
-            $request->case_number = ProcessRequest::whereId($request->parent_request_id)
+            $parent = ProcessRequest::whereId($request->parent_request_id)
                 ->select('case_number')
-                ->first()
-                ->case_number;
+                ->first();
 
-            $request->save();
+            if ($parent !== null) {
+                $request->case_number = $parent->case_number;
+                $request->save();
 
-            return;
+                return;
+            }
         }
         // If request is not a subprocess and not a system process, generate a case number
         $request->case_number = CaseNumber::generate($request->id);
