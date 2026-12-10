@@ -13,6 +13,8 @@ use ProcessMaker\Events\ScriptExecutorDeleted;
 use ProcessMaker\Events\ScriptExecutorUpdated;
 use ProcessMaker\Facades\Docker;
 use ProcessMaker\Http\Controllers\Controller;
+use ProcessMaker\Http\Requests\StoreScriptExecutorRequest;
+use ProcessMaker\Http\Requests\UpdateScriptExecutorRequest;
 use ProcessMaker\Http\Resources\ApiCollection;
 use ProcessMaker\Jobs\BuildScriptExecutor;
 use ProcessMaker\Models\Script;
@@ -112,10 +114,10 @@ class ScriptExecutorController extends Controller
      *     ),
      * )
      */
-    public function store(Request $request, ScriptMicroserviceService $service)
+    public function store(StoreScriptExecutorRequest $request, ScriptMicroserviceService $service)
     {
+        dd($request->all());
         $this->checkAuth($request);
-        $request->validate(ScriptExecutor::rules(), ScriptExecutor::messages());
 
         $scriptExecutor = ScriptExecutor::create(
             $request->only((new ScriptExecutor())->getFillable())
@@ -178,10 +180,9 @@ class ScriptExecutorController extends Controller
      * )
      * )
      */
-    public function update(Request $request, ScriptExecutor $scriptExecutor, ScriptMicroserviceService $service)
+    public function update(UpdateScriptExecutorRequest $request, ScriptExecutor $scriptExecutor, ScriptMicroserviceService $service)
     {
         $this->checkAuth($request);
-        $request->validate(ScriptExecutor::rules($scriptExecutor), ScriptExecutor::messages());
 
         $original = $scriptExecutor->getAttributes();
 

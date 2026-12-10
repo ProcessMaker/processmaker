@@ -146,15 +146,15 @@
       <div v-if="script_microservice_enabled">
         <b-form-group
           required
-          :label="$t('Custom Image')"
-          :state="!getError('version')"
-          :invalid-feedback="getError('version') || ''"
+          :label="$t('Base Image')"
+          :state="!getError('base_image_version')"
+          :invalid-feedback="getError('base_image_version') || ''"
         >
           <b-form-select
-            v-model="formData.version"
+            v-model="formData.base_image_version"
             required
             :options="customImagesSelect"
-            name="version"
+            name="base_image_version"
             :disabled="formData.type !== 'custom'"
           />
         </b-form-group>

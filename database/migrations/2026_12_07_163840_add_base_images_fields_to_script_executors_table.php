@@ -12,10 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('script_executors', function (Blueprint $table) {
-            $table->string('version')->nullable()->after('type');
+            $table->string('base_image')->nullable()->after('type');
+            $table->string('base_image_version')->nullable()->after('base_image');
         });
         Schema::table('script_executor_versions', function (Blueprint $table) {
-            $table->string('version')->nullable()->after('type');
+            $table->string('base_image')->nullable()->after('type');
+            $table->string('base_image_version')->nullable()->after('base_image');
         });
     }
 
@@ -25,10 +27,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('script_executors', function (Blueprint $table) {
-            $table->dropColumn('version');
+            $table->dropColumn('base_image');
+            $table->dropColumn('base_image_version');
         });
         Schema::table('script_executor_versions', function (Blueprint $table) {
-            $table->dropColumn('version');
+            $table->dropColumn('base_image');
+            $table->dropColumn('base_image_version');
         });
     }
 };
