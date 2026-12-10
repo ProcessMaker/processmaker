@@ -6,11 +6,13 @@ use Carbon\Carbon;
 use Database\Seeders\PermissionSeeder;
 use Facades\ProcessMaker\RollbackProcessRequest;
 use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group as TestGroup;
+use ProcessMaker\Filters\TaskSavedSearchFilter;
 use ProcessMaker\Facades\WorkflowManager;
 use ProcessMaker\Http\Controllers\Api\TaskController;
 use ProcessMaker\Models\Group;
@@ -2093,6 +2095,84 @@ class TasksTest extends TestCase
 
         $this->assertContains($selfServiceTask->id, $returnedIds);
         $this->assertNotContains($regularTask->id, $returnedIds);
+    }
+
+    public function testSavedSearchSelfServiceColumnFilterKeepsTaskVisibilityAndPmql(): void
+    {
+        $admin = User::factory()->create(['is_administrator' => true]);
+        $viewer = User::factory()->create();
+        $process = Process::factory()->create();
+        $case = ProcessRequest::factory()->create(['process_id' => $process->id]);
+        $baseTask = [
+            'process_id' => $process->id,
+            'process_request_id' => $case->id,
+            'element_type' => 'task',
+            'status' => 'ACTIVE',
+            'user_id' => null,
+            'is_self_service' => true,
+        ];
+        $eligible = ProcessRequestToken::factory()->create($baseTask + [
+            'self_service_groups' => ['users' => [$admin->id], 'groups' => []],
+        ]);
+        ProcessRequestToken::factory()->create($baseTask + [
+            'self_service_groups' => ['users' => [], 'groups' => []],
+        ]);
+        ProcessRequestToken::factory()->create(array_replace($baseTask, [
+            'status' => 'CLOSED',
+            'is_self_service' => false,
+        ]));
+
+        $filter = [
+            'subject' => ['type' => 'Status'],
+            'operator' => '=',
+            'value' => 'Self Service',
+        ];
+        $request = Request::create('/', 'GET', [
+            'pmql' => '(process_id = ' . $process->id . ')',
+            'advanced_filter' => json_encode([$filter]),
+        ]);
+        $request->attributes->set(TaskSavedSearchFilter::REQUEST_ATTRIBUTE, true);
+        $controller = app(TaskController::class);
+
+        $this->actingAs($admin, 'api');
+        $this->assertSame(2, $controller->index($request, true, $admin));
+
+        $queue = clone $request;
+        $queue->merge(['pmql' => $request->input('pmql') . ' AND (status = "Self Service")']);
+        $this->assertSame(1, $controller->index($queue, true, $admin));
+        $queue->merge(['advanced_filter' => '']);
+        $this->assertSame(1, $controller->index($queue, true, $admin));
+
+        $mixedFilter = array_replace($filter, ['operator' => 'in', 'value' => ['Self Service', 'Completed']]);
+        $request->merge(['advanced_filter' => json_encode([$mixedFilter, [
+            'subject' => ['type' => 'Field', 'value' => 'process_request_tokens.id'],
+            'operator' => '=',
+            'value' => $eligible->id,
+        ]])]);
+        $this->assertSame(1, $controller->index($request, true, $admin));
+
+        $request->merge(['advanced_filter' => json_encode([$filter])]);
+        $this->actingAs($viewer, 'api');
+        $this->assertSame(0, $controller->index($request, true, $viewer));
+    }
+
+    public function testIneligibleAdministratorCannotClaimASelfServiceTask(): void
+    {
+        $admin = User::factory()->create(['is_administrator' => true]);
+        $task = ProcessRequestToken::factory()->create([
+            'status' => 'ACTIVE',
+            'element_type' => 'task',
+            'is_self_service' => true,
+            'user_id' => null,
+            'self_service_groups' => ['users' => [], 'groups' => []],
+        ]);
+
+        $this->actingAs($admin, 'api')
+            ->putJson(route('api.tasks.update', $task), ['user_id' => $admin->id, 'is_self_service' => false])
+            ->assertForbidden();
+
+        $this->assertNull($task->fresh()->user_id);
+        $this->assertTrue((bool) $task->fresh()->is_self_service);
     }
 
     public function testGetScreenFields()

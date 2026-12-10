@@ -836,6 +836,21 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     }
 
     /**
+     * Apply a task Saved Search column filter using the displayed status.
+     */
+    public function valueAliasTaskSavedSearchStatus(string $value, object $expression): callable
+    {
+        if (strcasecmp($value, 'Self Service') !== 0) {
+            return $this->valueAliasStatus($value, $expression);
+        }
+
+        return static function ($query) {
+            $query->where('process_request_tokens.status', 'ACTIVE')
+                ->where('process_request_tokens.is_self_service', 1);
+        };
+    }
+
+    /**
      * PMQL value alias for request field
      *
      * @param string $value
@@ -1496,6 +1511,14 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
         Notification::send($notifiables, new ActivityActivatedNotification($this));
     }
 
+    public function canBeClaimedBy(User $user): bool
+    {
+        return $this->is_self_service
+            && $this->status === 'ACTIVE'
+            && $this->user_id === null
+            && $user->availableSelfServiceTasksQuery()->whereKey($this->id)->exists();
+    }
+
     /**
      * Reassign task
      *
@@ -1509,6 +1532,10 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
         $reassingAction = false;
         if ($this->is_self_service && $toUserId == $requestingUser->id && !$this->user_id) {
             // Claim task
+            if (!$this->canBeClaimedBy($requestingUser)) {
+                throw new AuthorizationException();
+            }
+
             $this->is_self_service = 0;
             $this->user_id = $toUserId;
             $this->persistUserData($toUserId);
