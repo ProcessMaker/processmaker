@@ -1,6 +1,7 @@
 import AddToProjectModal from "./AddToProjectModal";
 import BasicSearch from "./BasicSearch";
 import CategorySelect from "./CategorySelect";
+import CategoriesListing from "../../processes/categories/components/CategoriesListing.vue";
 import ChangeLog from "./ChangeLog";
 import ColorSchemeSelector from "./ColorSchemeSelector";
 import Column from "./Column";
@@ -28,6 +29,9 @@ import Required from "./Required";
 import SelectTemplateModal from "../templates/SelectTemplateModal.vue";
 import SelectUserGroup from "./SelectUserGroup";
 import SidebarButton from "./SidebarButton";
+import {
+  buildMcpSetupPrompt, extractRepoName, gitHostOf, gitPlatformOf, stripUrlUserInfo,
+} from "../../admin/plugins/mcpSetupPrompt";
 import SidebarNav from "./SidebarNav";
 import SliderWithInput from "./SliderWithInput";
 import DownloadSvgButton from "./DownloadSvgButton.vue";
@@ -133,4 +137,10 @@ export {
   Recommendations,
   ProgressLoader,
   AddToBundle,
+  buildMcpSetupPrompt,
+  extractRepoName,
+  gitHostOf,
+  gitPlatformOf,
+  stripUrlUserInfo,
+  CategoriesListing,
 };
