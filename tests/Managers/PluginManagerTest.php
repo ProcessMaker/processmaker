@@ -5,6 +5,7 @@ namespace Tests\Managers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ProcessMaker\Events\PluginLog;
 use ProcessMaker\Managers\PluginManager;
 use ProcessMaker\Services\PluginRuntimeReload;
@@ -130,6 +131,7 @@ class PluginManagerTest extends TestCase
         );
 
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -166,8 +168,9 @@ class PluginManagerTest extends TestCase
             ], JSON_PRETTY_PRINT)
         );
 
-        Process::fake([
-            '*' => Process::result("develop\n", 0),
+        $this->fakeGit([
+            'git rev-parse --absolute-git-dir' => $this->cloneAt($pluginPath),
+            'git rev-parse --abbrev-ref HEAD' => Process::result("develop\n"),
         ]);
 
         Event::fake([PluginLog::class]);
@@ -202,6 +205,7 @@ class PluginManagerTest extends TestCase
         );
 
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -242,6 +246,7 @@ class PluginManagerTest extends TestCase
 
         // Fake Process to return successful results
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -287,6 +292,7 @@ class PluginManagerTest extends TestCase
 
         // Fake Process to return successful results
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -307,7 +313,10 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/empty-remote-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git rev-parse --verify HEAD' => Process::result('', 'fatal: Needed a single revision', 128)]);
+        $this->fakeGit([
+            'git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir),
+            'git rev-parse --verify HEAD' => Process::result('', 'fatal: Needed a single revision', 128),
+        ]);
         Event::fake([PluginLog::class]);
 
         try {
@@ -329,7 +338,7 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/readme-only-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git ls-files' => Process::result("README.md\nLICENSE\n.gitignore\n", '', 0)]);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir), 'git ls-files' => Process::result("README.md\nLICENSE\n.gitignore\n", '', 0)]);
         Event::fake([PluginLog::class]);
 
         $this->expectException(RuntimeException::class);
@@ -345,7 +354,7 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/no-composer-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git ls-files' => Process::result("README.md\nsrc/Plugin.php\n", '', 0)]);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir), 'git ls-files' => Process::result("README.md\nsrc/Plugin.php\n", '', 0)]);
         Event::fake([PluginLog::class]);
 
         $this->expectException(RuntimeException::class);
@@ -760,10 +769,285 @@ class PluginManagerTest extends TestCase
 
         $method->invoke($manager, $authUrl, $dest, 'repo', null, $canonical);
 
+        // The credential left the URL: it is sent as a header scoped to the origin, through the environment.
         Process::assertRan(fn ($process) => is_array($process->command)
-            && $process->command === ['git', 'clone', $authUrl, $dest]);
+            && $process->command === ['git', 'clone', $canonical, $dest]
+            && ($process->environment['GIT_CONFIG_KEY_0'] ?? null) === 'http.https://github.com/.extraHeader'
+            && ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === 'Authorization: Basic ' . base64_encode('ghp_xxx:'));
         Process::assertRan(fn ($process) => is_array($process->command)
             && $process->command === ['git', 'remote', 'set-url', 'origin', $canonical]);
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 'ghp_xxx'));
+    }
+
+    public function testInstallWithUiCredentialsKeepsTheTokenOutOfEveryCommandLine(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/new-private-plugin';
+        $this->tempPluginDir = $pluginPath;
+        $this->assertDirectoryDoesNotExist($pluginPath);
+
+        $this->fakeGit();
+        Event::fake([PluginLog::class]);
+
+        try {
+            (new PluginManager())->install(
+                'https://gitlab.example.com:8443/acme/new-private-plugin.git',
+                'develop',
+                null,
+                1,
+                'deploy',
+                's3cret-token',
+            );
+        } catch (RuntimeException) {
+            // The fake clone leaves no plugin to validate: only how git was called matters here.
+        }
+
+        $clone = ['git', 'clone', 'https://gitlab.example.com:8443/acme/new-private-plugin.git', $pluginPath];
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, $clone)
+            && ($process->environment['GIT_CONFIG_COUNT'] ?? null) === '1'
+            && ($process->environment['GIT_CONFIG_KEY_0'] ?? null) === 'http.https://gitlab.example.com:8443/.extraHeader'
+            && ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === 'Authorization: Basic ' . base64_encode('deploy:s3cret-token')
+            && ($process->environment['GIT_TERMINAL_PROMPT'] ?? null) === '0');
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 's3cret-token')
+            || $this->commandContains($process, base64_encode('deploy:s3cret-token')));
+    }
+
+    public function testUpdatingAnExistingCloneAuthenticatesFetchAndPullWithoutWritingTheTokenToTheRemote(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/plugin-private-update';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath, 0755, true);
+        file_put_contents($pluginPath . '/composer.json', json_encode([
+            'name' => 'processmaker/plugin-private-update',
+            'autoload' => ['psr-4' => ['ProcessMaker\\Plugins\\PrivateUpdate\\' => 'src/']],
+        ]));
+
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($pluginPath)]);
+        Event::fake([PluginLog::class]);
+
+        (new PluginManager())->install(
+            'https://github.com/acme/plugin-private-update.git',
+            'develop',
+            null,
+            1,
+            'deploy',
+            's3cret-token',
+        );
+
+        $header = 'Authorization: Basic ' . base64_encode('deploy:s3cret-token');
+        $authenticated = fn ($process) => ($process->environment['GIT_CONFIG_VALUE_0'] ?? null) === $header;
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'fetch', '--all', '--tags']) && $authenticated($process));
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'pull', 'origin', 'develop']) && $authenticated($process));
+        // Local-only commands need no credential.
+        Process::assertRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'checkout', 'develop'])
+            && !isset($process->environment['GIT_CONFIG_VALUE_0']));
+        // Nothing is ever written into the remote URL, not even temporarily.
+        Process::assertNotRan(fn ($process) => $this->commandContains($process, 's3cret-token'));
+        Process::assertNotRan(fn ($process) => is_array($process->command)
+            && array_slice($process->command, 0, 4) === ['git', 'remote', 'set-url', 'origin']
+            && str_contains((string) end($process->command), '@'));
+    }
+
+    public function testUpdateRepointsOriginBeforeAnyNetworkCommandSoAStoredTokenIsNeverUsed(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/plugin-legacy-origin';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath . '/.git', 0755, true);
+        file_put_contents($pluginPath . '/composer.json', json_encode([
+            'name' => 'processmaker/plugin-legacy-origin',
+            'autoload' => ['psr-4' => ['ProcessMaker\\Plugins\\LegacyOrigin\\' => 'src/']],
+        ]));
+
+        // An older version left a token in the remote, and the repository has since moved to another host.
+        $commands = [];
+        $clone = $this->cloneAt($pluginPath);
+        Process::fake(function ($process) use (&$commands, $clone) {
+            $command = is_array($process->command) ? implode(' ', $process->command) : (string) $process->command;
+            $commands[] = $command;
+
+            if ($command === 'git rev-parse --absolute-git-dir') {
+                return $clone;
+            }
+
+            return Process::result(
+                $command === 'git remote get-url origin' ? "https://deploy:old-token@old.example.com/acme/plugin-legacy-origin.git\n" : '',
+                exitCode: 0
+            );
+        });
+        Event::fake([PluginLog::class]);
+
+        (new PluginManager())->install(
+            'https://github.com/acme/plugin-legacy-origin.git',
+            'develop',
+            null,
+            1,
+            'deploy',
+            'new-token',
+        );
+
+        $repoint = array_search('git remote set-url origin https://github.com/acme/plugin-legacy-origin.git', $commands, true);
+        $this->assertNotFalse($repoint, 'origin was never rewritten');
+        $this->assertLessThan(array_search('git fetch --all --tags', $commands, true), $repoint);
+        $this->assertLessThan(array_search('git pull origin develop', $commands, true), $repoint);
+        $this->assertStringNotContainsString('old-token', implode("\n", $commands));
+    }
+
+    /**
+     * Git searches upwards for a repository, so in a folder that is not its own clone the update would change
+     * another repository, such as ProcessMaker's, and send it the plugin's credential.
+     */
+    #[DataProvider('foldersThatCannotBeUpdated')]
+    public function testUpdateStopsBeforeTouchingAnyRepositoryAndKeepsTheFolder(
+        ?string $dotGit,
+        ?string $gitAnswer,
+        string $gitError,
+        string $expectedMessage
+    ): void {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/plugin-not-updatable';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath, 0755, true);
+        file_put_contents($pluginPath . '/keep.txt', 'user files');
+        if ($dotGit === 'directory') {
+            mkdir($pluginPath . '/.git');
+        } elseif ($dotGit === 'file') {
+            file_put_contents($pluginPath . '/.git', "gitdir: /srv/main/.git/worktrees/plugin\n");
+        }
+
+        $answer = $gitAnswer === null
+            ? Process::result('', $gitError, 128)
+            : Process::result($gitAnswer . "\n", '', 0);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $answer]);
+        Event::fake([PluginLog::class]);
+
+        try {
+            (new PluginManager())->install('https://github.com/acme/plugin-not-updatable.git', 'develop', null, 1, 'deploy', 'new-token');
+            $this->fail('The update was expected to fail.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString($expectedMessage, $exception->getMessage());
+        }
+
+        foreach (['git fetch', 'git checkout', 'git pull', 'git remote'] as $command) {
+            Process::assertNotRan(fn ($process) => $this->commandContains($process, $command));
+        }
+        $this->assertFileExists($pluginPath . '/keep.txt');
+    }
+
+    public static function foldersThatCannotBeUpdated(): array
+    {
+        return [
+            'installed from a zip' => [null, '/core/.git', '', 'is not a git clone'],
+            'linked worktree or submodule' => ['file', '/srv/main/.git/worktrees/plugin', '', 'is a file or a link'],
+            'git picks another repository' => ['directory', '/core/.git', '', 'but /core/.git'],
+            'git refuses the repository' => ['directory', null, 'fatal: detected dubious ownership', 'detected dubious ownership'],
+        ];
+    }
+
+    public function testGitAuthEnvironmentUsesGithubTokenOnlyForGithubDotCom(): void
+    {
+        $this->withGithubTokenEnv('gha_token', function () {
+            $github = $this->gitAuthEnvironment('https://github.com/org/repo.git');
+            $this->assertSame('http.https://github.com/.extraHeader', $github['GIT_CONFIG_KEY_0']);
+            $this->assertSame('Authorization: Basic ' . base64_encode('gha_token:'), $github['GIT_CONFIG_VALUE_0']);
+
+            // The server token must never be sent to another host, nor to a look-alike.
+            foreach (['https://gitlab.com/org/repo.git', 'https://github.com.evil.test/org/repo.git', 'https://github.com:8443/org/repo.git'] as $other) {
+                $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment($other), $other);
+            }
+
+            // Credentials typed for this install win over the server's token.
+            $explicit = $this->gitAuthEnvironment('https://github.com/org/repo.git', 'deploy', 'typed');
+            $this->assertSame('Authorization: Basic ' . base64_encode('deploy:typed'), $explicit['GIT_CONFIG_VALUE_0']);
+        });
+    }
+
+    public function testGitAuthEnvironmentWithoutCredentialsOnlyDisablesPrompts(): void
+    {
+        $this->withGithubTokenEnv(null, function () {
+            $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment('https://github.com/org/repo.git'));
+            $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment('https://github.com/org/repo.git', '', ''));
+        });
+    }
+
+    public function testGitAuthEnvironmentIgnoresNonHttpsUrls(): void
+    {
+        $this->withGithubTokenEnv('gha_token', function () {
+            foreach (['git@github.com:org/repo.git', 'ssh://git@github.com/org/repo.git', '/srv/plugins/repo'] as $url) {
+                $this->assertSame(['GIT_TERMINAL_PROMPT' => '0'], $this->gitAuthEnvironment($url, 'deploy', 'typed'), $url);
+            }
+        });
+    }
+
+    public function testGitAuthEnvironmentReadsAUserinfoPastedInTheUrlButTheCleanUrlDropsIt(): void
+    {
+        $manager = new PluginManager();
+        $method = new \ReflectionMethod($manager, 'splitGitAuthentication');
+        $method->setAccessible(true);
+
+        [$url, $environment] = $method->invoke($manager, 'https://someone:p%40ss@git.example.com/org/repo.git');
+
+        $this->assertSame('https://git.example.com/org/repo.git', $url);
+        $this->assertSame('Authorization: Basic ' . base64_encode('someone:p@ss'), $environment['GIT_CONFIG_VALUE_0']);
+        $this->assertStringNotContainsString('p%40ss', json_encode([$url]));
+    }
+
+    public function testRedactHttpUserInfoFromStringAlsoRedactsAuthorizationHeaders(): void
+    {
+        $dirty = 'fatal: unable to access: Authorization: Basic ZGVwbG95OnMzY3JldA== and Authorization: Bearer abc.def';
+
+        $clean = PluginManager::redactHttpUserInfoFromString($dirty);
+
+        $this->assertStringNotContainsString('ZGVwbG95', $clean);
+        $this->assertStringNotContainsString('abc.def', $clean);
+        $this->assertStringContainsString('Authorization: Basic [redacted]', $clean);
+        $this->assertStringContainsString('Authorization: Bearer [redacted]', $clean);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function gitAuthEnvironment(string $url, ?string $username = null, ?string $token = null): array
+    {
+        $manager = new PluginManager();
+        $method = new \ReflectionMethod($manager, 'gitAuthEnvironment');
+        $method->setAccessible(true);
+
+        return $method->invoke($manager, $url, $username, $token);
+    }
+
+    private function withGithubTokenEnv(?string $token, callable $callback): void
+    {
+        $previous = [getenv('GITHUB_TOKEN'), $_ENV['GITHUB_TOKEN'] ?? null, $_SERVER['GITHUB_TOKEN'] ?? null];
+        $apply = static function (?string $value) {
+            if ($value === null || $value === '') {
+                putenv('GITHUB_TOKEN');
+                unset($_ENV['GITHUB_TOKEN'], $_SERVER['GITHUB_TOKEN']);
+
+                return;
+            }
+            putenv('GITHUB_TOKEN=' . $value);
+            $_ENV['GITHUB_TOKEN'] = $_SERVER['GITHUB_TOKEN'] = $value;
+        };
+
+        $apply($token);
+        try {
+            $callback();
+        } finally {
+            $apply($previous[0] === false ? null : $previous[0]);
+        }
+    }
+
+    private function commandContains($process, string $needle): bool
+    {
+        $command = is_array($process->command) ? implode(' ', $process->command) : (string) $process->command;
+
+        return str_contains($command, $needle);
     }
 
     private function assertProcessRanCommand(string $artisanCommand): void
@@ -837,6 +1121,18 @@ class PluginManagerTest extends TestCase
 
             return $configFile === null || str_contains($command, (string) $configFile);
         });
+    }
+
+    /**
+     * Makes the folder pass for a clone, and returns what git answers when asked where its repository is.
+     */
+    private function cloneAt(string $path)
+    {
+        if (!is_dir($path . '/.git')) {
+            mkdir($path . '/.git', 0755, true);
+        }
+
+        return Process::result($path . "/.git\n");
     }
 
     private function processRunsGitCommand($process, array $expectedCommand): bool

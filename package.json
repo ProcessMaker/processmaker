@@ -147,7 +147,9 @@
         "testMatch": [
             "**/tests/js/SubmissionDataFilter.test.js",
             "**/tests/js/SubmitMethod.test.js",
-            "**/tests/js/admin/plugins/mcpSetupPrompt.test.js"
+            "**/tests/js/admin/plugins/mcpSetupPrompt.test.js",
+            "**/tests/js/admin/plugins/gitPlatform.test.js",
+            "**/tests/js/admin/plugins/installButtons.test.js"
         ],
         "moduleNameMapper": {
             "@pmjs(.*)$": "<rootDir>/resources/js/$1"

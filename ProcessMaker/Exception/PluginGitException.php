@@ -16,6 +16,11 @@ class PluginGitException extends RuntimeException
         return new self('Failed to clone repository: ' . $stderr);
     }
 
+    public static function failedToReadRepository(string $pluginName, string $stderr): self
+    {
+        return new self("Git cannot read the repository of plugin {$pluginName}: {$stderr}");
+    }
+
     public static function failedToFetchRepository(string $stderr): self
     {
         return new self('Failed to fetch repository: ' . $stderr);

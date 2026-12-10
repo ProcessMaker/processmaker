@@ -29,7 +29,9 @@ import Required from "./Required";
 import SelectTemplateModal from "../templates/SelectTemplateModal.vue";
 import SelectUserGroup from "./SelectUserGroup";
 import SidebarButton from "./SidebarButton";
-import { buildMcpSetupPrompt, extractRepoName, stripUrlUserInfo } from "../../admin/plugins/mcpSetupPrompt";
+import {
+  buildMcpSetupPrompt, extractRepoName, gitHostOf, gitPlatformOf, stripUrlUserInfo,
+} from "../../admin/plugins/mcpSetupPrompt";
 import SidebarNav from "./SidebarNav";
 import SliderWithInput from "./SliderWithInput";
 import DownloadSvgButton from "./DownloadSvgButton.vue";
@@ -137,6 +139,8 @@ export {
   AddToBundle,
   buildMcpSetupPrompt,
   extractRepoName,
+  gitHostOf,
+  gitPlatformOf,
   stripUrlUserInfo,
   CategoriesListing,
 };

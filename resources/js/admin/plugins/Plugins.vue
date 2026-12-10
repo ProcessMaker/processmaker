@@ -214,6 +214,13 @@
                 )
               }}
             </small>
+            <small class="tw-block tw-text-gray-500 tw-mt-1" data-cy="plugin-git-auth-client-hint">
+              {{
+                $t(
+                  "Your agent signs in to your git provider on your own computer (gh, glab, Git Credential Manager or SSH). That token is never shared with the agent."
+                )
+              }}
+            </small>
           </div>
 
           <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mb-3">
@@ -686,6 +693,7 @@ import DataLoading from "../../components/common/DataLoading.vue";
 import debounce from "lodash/debounce";
 import PluginOutput from "./components/PluginOutput.vue";
 import { buildMcpSetupPrompt } from "./mcpSetupPrompt";
+import { lockFormButtons, unlockFormButtons } from "./installButtons";
 
 const props = defineProps({
   permission: {
@@ -1129,7 +1137,6 @@ const mcpPrompt = computed(() => {
     origin: window.location.origin,
     repoUrl: plugin.url,
     branch: plugin.branch,
-    username: plugin.gitUsername,
     profile: mcpProfile.value,
   });
 });
@@ -1338,6 +1345,7 @@ const save = () => {
       disabled.value = false;
       isRunning.value = false;
       isDone.value = true;
+      unlockFormButtons(customModalButtons.value);
       errors.value = _.get(error, "response.data.errors", {});
       const message = _.get(error, "response.data.message");
       if (message) {
@@ -1368,6 +1376,7 @@ const onPluginJobError = () => {
   isRunning.value = false;
   isDone.value = true;
   disabled.value = false;
+  unlockFormButtons(customModalButtons.value);
   stopServerRestartPolling();
 };
 
@@ -1695,9 +1704,8 @@ const doDelete = (item) => {
 };
 
 watch(isRunning, (val) => {
-  if (val && customModalButtons.value.length >= 2) {
-    customModalButtons.value[0].disabled = true;
-    customModalButtons.value[1].disabled = true;
+  if (val) {
+    lockFormButtons(customModalButtons.value);
   }
 });
 
