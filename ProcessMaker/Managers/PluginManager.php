@@ -838,6 +838,12 @@ class PluginManager
         ?string $canonicalRepoUrl = null,
         ?array $gitEnv = null,
     ): void {
+        if (!$this->isGitWorkTreeRoot($pluginPath)) {
+            $exception = PluginInstallException::pluginDirectoryIsNotGitClone($repoName);
+            $this->logError($exception->getMessage(), $repoName, $userId);
+            throw $exception;
+        }
+
         $this->logRunning('Plugin directory exists, fetching from remote...', $repoName, $userId);
         $gitEnv ??= ['GIT_TERMINAL_PROMPT' => '0'];
 
@@ -862,15 +868,22 @@ class PluginManager
     }
 
     /**
+     * Whether the folder is the top of its own git repository. Git searches upwards, so in any other folder (no
+     * .git, or a broken one) it would act on ProcessMaker's repository and send it the plugin's credential.
+     */
+    private function isGitWorkTreeRoot(string $path): bool
+    {
+        // Empty at the top of a work tree, "../" steps when git found a repository further up.
+        $process = Process::path($path)->timeout(60)->run(['git', 'rev-parse', '--show-cdup']);
+
+        return $process->successful() && trim($process->output()) === '';
+    }
+
+    /**
      * Set origin to the given URL (or keep the current one) with any user:token@ removed.
      */
     private function resetOriginWithoutCredentials(string $pluginPath, ?string $url): void
     {
-        // Without its own .git, git would walk up the tree and rewrite the remote of the enclosing repository.
-        if (!is_dir($pluginPath . self::GIT_DIR_SUFFIX)) {
-            return;
-        }
-
         if ($url === null) {
             $current = Process::path($pluginPath)->timeout(60)->run(['git', 'remote', 'get-url', 'origin']);
             $url = $current->successful() ? trim($current->output()) : '';

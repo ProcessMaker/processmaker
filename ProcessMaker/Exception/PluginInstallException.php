@@ -51,4 +51,12 @@ class PluginInstallException extends RuntimeException
     {
         return new self(PluginManager::EMPTY_REPOSITORY_MESSAGE);
     }
+
+    public static function pluginDirectoryIsNotGitClone(string $pluginName): self
+    {
+        return new self(
+            "The folder of plugin {$pluginName} already exists and is not a git clone (installed from a ZIP file "
+            . 'or a local folder). Uninstall it before installing it from a repository.'
+        );
+    }
 }

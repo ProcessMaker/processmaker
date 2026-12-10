@@ -166,9 +166,7 @@ class PluginManagerTest extends TestCase
             ], JSON_PRETTY_PRINT)
         );
 
-        Process::fake([
-            '*' => Process::result("develop\n", 0),
-        ]);
+        $this->fakeGit(['git rev-parse --abbrev-ref HEAD' => Process::result("develop\n")]);
 
         Event::fake([PluginLog::class]);
 
@@ -881,6 +879,43 @@ class PluginManagerTest extends TestCase
         $this->assertLessThan(array_search('git fetch --all --tags', $commands, true), $repoint);
         $this->assertLessThan(array_search('git pull origin develop', $commands, true), $repoint);
         $this->assertStringNotContainsString('old-token', implode("\n", $commands));
+    }
+
+    /**
+     * Git searches upwards for a repository, so in a folder that is not a clone every command would act on
+     * ProcessMaker's own repository, and send it the plugin's credential.
+     */
+    public function testInstallOverAFolderThatIsNotACloneRunsNoOtherGitCommandAndKeepsTheFolder(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $answers = [
+            'plugin-from-zip' => Process::result("../../../\n", '', 0), // git found a repository further up
+            'plugin-no-repository' => Process::result('', 'fatal: not a git repository', 128),
+        ];
+
+        foreach ($answers as $name => $answer) {
+            $pluginPath = $this->pluginsDir . '/' . $name;
+            $this->tempPluginDir = $pluginPath;
+            mkdir($pluginPath, 0755, true);
+            file_put_contents($pluginPath . '/keep.txt', 'user files');
+
+            $this->fakeGit(['git rev-parse --show-cdup' => $answer]);
+            Event::fake([PluginLog::class]);
+
+            try {
+                (new PluginManager())->install("https://github.com/acme/{$name}.git", 'develop', null, 1, 'deploy', 'new-token');
+                $this->fail("Installing over {$name} was expected to fail.");
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString('is not a git clone', $exception->getMessage());
+            }
+
+            foreach (['git fetch', 'git checkout', 'git pull', 'git remote'] as $command) {
+                Process::assertNotRan(fn ($process) => $this->commandContains($process, $command));
+            }
+            $this->assertFileExists($pluginPath . '/keep.txt');
+            $this->deleteDirectory($pluginPath);
+        }
     }
 
     public function testGitAuthEnvironmentUsesGithubTokenOnlyForGithubDotCom(): void
