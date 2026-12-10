@@ -842,6 +842,47 @@ class PluginManagerTest extends TestCase
             && str_contains((string) end($process->command), '@'));
     }
 
+    public function testUpdateRepointsOriginBeforeAnyNetworkCommandSoAStoredTokenIsNeverUsed(): void
+    {
+        $this->setUpTestPluginManager();
+
+        $pluginPath = $this->pluginsDir . '/plugin-legacy-origin';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath . '/.git', 0755, true);
+        file_put_contents($pluginPath . '/composer.json', json_encode([
+            'name' => 'processmaker/plugin-legacy-origin',
+            'autoload' => ['psr-4' => ['ProcessMaker\\Plugins\\LegacyOrigin\\' => 'src/']],
+        ]));
+
+        // An older version left a token in the remote, and the repository has since moved to another host.
+        $commands = [];
+        Process::fake(function ($process) use (&$commands) {
+            $command = is_array($process->command) ? implode(' ', $process->command) : (string) $process->command;
+            $commands[] = $command;
+
+            return Process::result(
+                $command === 'git remote get-url origin' ? "https://deploy:old-token@old.example.com/acme/plugin-legacy-origin.git\n" : '',
+                exitCode: 0
+            );
+        });
+        Event::fake([PluginLog::class]);
+
+        (new PluginManager())->install(
+            'https://github.com/acme/plugin-legacy-origin.git',
+            'develop',
+            null,
+            1,
+            'deploy',
+            'new-token',
+        );
+
+        $repoint = array_search('git remote set-url origin https://github.com/acme/plugin-legacy-origin.git', $commands, true);
+        $this->assertNotFalse($repoint, 'origin was never rewritten');
+        $this->assertLessThan(array_search('git fetch --all --tags', $commands, true), $repoint);
+        $this->assertLessThan(array_search('git pull origin develop', $commands, true), $repoint);
+        $this->assertStringNotContainsString('old-token', implode("\n", $commands));
+    }
+
     public function testGitAuthEnvironmentUsesGithubTokenOnlyForGithubDotCom(): void
     {
         $this->withGithubTokenEnv('gha_token', function () {

@@ -852,45 +852,45 @@ class PluginManager
         $this->logRunning('Plugin directory exists, fetching from remote...', $repoName, $userId);
         $gitEnv ??= ['GIT_TERMINAL_PROMPT' => '0'];
 
-        $restoreOriginUrl = $canonicalRepoUrl !== null
-            ? $this->stripEmbeddedCredentialsFromHttpUrl($canonicalRepoUrl)
-            : null;
+        // Before any network command: point origin at the URL for this update, without credentials. Otherwise fetch
+        // and pull would use whatever an older version left there, a token or another host.
+        $this->resetOriginWithoutCredentials($pluginPath, $canonicalRepoUrl);
 
-        $previousOriginProcess = Process::path($pluginPath)->timeout(60)->run([
-            'git', 'remote', 'get-url', 'origin',
-        ]);
-        $previousOrigin = $previousOriginProcess->successful()
-            ? trim($previousOriginProcess->output())
-            : '';
+        $this->fetchRepository($pluginPath, $repoName, $userId, $gitEnv);
 
-        try {
-            $this->fetchRepository($pluginPath, $repoName, $userId, $gitEnv);
+        if ($tag) {
+            $this->logRunning("Checking out tag: {$tag}", $repoName, $userId);
+            $this->checkoutTag($pluginPath, $tag, $repoName, $userId);
 
-            if ($tag) {
-                $this->logRunning("Checking out tag: {$tag}", $repoName, $userId);
-                $this->checkoutTag($pluginPath, $tag, $repoName, $userId);
+            return;
+        }
 
-                return;
-            }
+        $branchToCheckout = $branch ?? $this->resolveRemoteDefaultBranch($pluginPath, $repoName, $userId);
+        $this->logRunning("Checking out branch: {$branchToCheckout}", $repoName, $userId);
+        $this->checkoutBranch($pluginPath, $branchToCheckout, $repoName, $userId);
+        $this->logRunning("Pulling latest changes for branch {$branchToCheckout}...", $repoName, $userId);
+        $this->pullRepository($pluginPath, $repoName, $userId, $branchToCheckout, $gitEnv);
+    }
 
-            $branchToCheckout = $branch ?? $this->resolveRemoteDefaultBranch($pluginPath, $repoName, $userId);
-            $this->logRunning("Checking out branch: {$branchToCheckout}", $repoName, $userId);
-            $this->checkoutBranch($pluginPath, $branchToCheckout, $repoName, $userId);
-            $this->logRunning("Pulling latest changes for branch {$branchToCheckout}...", $repoName, $userId);
-            $this->pullRepository($pluginPath, $repoName, $userId, $branchToCheckout, $gitEnv);
-        } finally {
-            // The credential is never written to .git/config any more. Restoring the clean origin still heals a
-            // plugin that an older version left with a token in its remote URL.
-            $cleanOrigin = $restoreOriginUrl ?? '';
-            if ($cleanOrigin === '' && $previousOrigin !== '') {
-                $cleanOrigin = $this->stripEmbeddedCredentialsFromHttpUrl($previousOrigin);
-            }
+    /**
+     * Set origin to the given URL (or keep the current one) with any user:token@ removed.
+     */
+    private function resetOriginWithoutCredentials(string $pluginPath, ?string $url): void
+    {
+        // Without its own .git, git would walk up the tree and rewrite the remote of the enclosing repository.
+        if (!is_dir($pluginPath . '/.git')) {
+            return;
+        }
 
-            if ($cleanOrigin !== '' && is_dir($pluginPath . '/.git')) {
-                Process::path($pluginPath)->timeout(60)->run([
-                    'git', 'remote', 'set-url', 'origin', $cleanOrigin,
-                ]);
-            }
+        if ($url === null) {
+            $current = Process::path($pluginPath)->timeout(60)->run(['git', 'remote', 'get-url', 'origin']);
+            $url = $current->successful() ? trim($current->output()) : '';
+        }
+
+        if ($url !== '') {
+            Process::path($pluginPath)->timeout(60)->run([
+                'git', 'remote', 'set-url', 'origin', $this->stripEmbeddedCredentialsFromHttpUrl($url),
+            ]);
         }
     }
 
