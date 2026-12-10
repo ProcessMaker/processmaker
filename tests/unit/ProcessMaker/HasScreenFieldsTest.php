@@ -1,11 +1,39 @@
 <?php
 
+use Illuminate\Support\Facades\Log;
 use ProcessMaker\Cache\Screens\ScreenCacheFactory;
 use ProcessMaker\Models\Screen;
 use Tests\TestCase;
 
 class HasScreenFieldsTest extends TestCase
 {
+    public function testNestedScreensDoNotHideOtherScreenFields()
+    {
+        $empty = Screen::factory()->create(['config' => [['items' => []]]]);
+        $child = Screen::factory()->create(['config' => [['items' => [
+            ['component' => 'FormInput', 'config' => ['name' => 'child_input']],
+        ]]]]);
+        $missingId = 2147483647;
+        $parent = Screen::factory()->create(['config' => [['items' => [
+            ['component' => 'FormNestedScreen', 'config' => []],
+            ['component' => 'FormInput', 'config' => ['name' => 'first_input']],
+            ['component' => 'FormNestedScreen', 'config' => ['screen' => null]],
+            ['component' => 'FormNestedScreen', 'config' => ['screen' => '']],
+            ['component' => 'FormNestedScreen', 'config' => ['screen' => $missingId]],
+            ['component' => 'FormNestedScreen', 'config' => ['screen' => $empty->id]],
+            ['component' => 'FormNestedScreen', 'config' => ['screen' => $child->id]],
+            ['component' => 'FormInput', 'config' => ['name' => 'last_input']],
+        ]]]]);
+
+        Log::spy();
+
+        $this->assertSame(['first_input', 'child_input', 'last_input'], $parent->fields->pluck('field')->all());
+        Log::shouldHaveReceived('warning')->once()->with(
+            'Nested Screen reference could not be resolved while retrieving screen fields',
+            ['screen_id' => $parent->id, 'nested_screen_id' => $missingId]
+        );
+    }
+
     public function testLoadScreenFields()
     {
         $screenCache = ScreenCacheFactory::getScreenCache();
