@@ -838,10 +838,10 @@ class PluginManager
         ?string $canonicalRepoUrl = null,
         ?array $gitEnv = null,
     ): void {
-        if (!$this->isGitWorkTreeRoot($pluginPath)) {
-            $exception = PluginInstallException::pluginDirectoryIsNotGitClone($repoName);
-            $this->logError($exception->getMessage(), $repoName, $userId);
-            throw $exception;
+        $problem = $this->findGitCloneProblem($pluginPath, $repoName);
+        if ($problem !== null) {
+            $this->logError($problem->getMessage(), $repoName, $userId);
+            throw $problem;
         }
 
         $this->logRunning('Plugin directory exists, fetching from remote...', $repoName, $userId);
@@ -868,15 +868,35 @@ class PluginManager
     }
 
     /**
-     * Whether the folder is the top of its own git repository. Git searches upwards, so in any other folder (no
-     * .git, or a broken one) it would act on ProcessMaker's repository and send it the plugin's credential.
+     * Why the folder cannot be updated as a git clone, or null when git works on the folder's own repository.
+     * Anywhere else, fetch, pull and "remote set-url" would change another repository and send it the plugin's
+     * credential.
      */
-    private function isGitWorkTreeRoot(string $path): bool
+    private function findGitCloneProblem(string $pluginPath, string $repoName): ?RuntimeException
     {
-        // Empty at the top of a work tree, "../" steps when git found a repository further up.
-        $process = Process::path($path)->timeout(60)->run(['git', 'rev-parse', '--show-cdup']);
+        $gitDir = $pluginPath . self::GIT_DIR_SUFFIX;
 
-        return $process->successful() && trim($process->output()) === '';
+        // A .git file or link (linked worktree, submodule) points to a repository, and remotes, kept elsewhere.
+        if (!is_dir($gitDir) || is_link($gitDir)) {
+            return file_exists($gitDir)
+                ? PluginInstallException::pluginRepositoryIsKeptElsewhere($repoName)
+                : PluginInstallException::pluginDirectoryIsNotGitClone($repoName);
+        }
+
+        // Git can still pick another one: it searches upwards past a damaged .git, and GIT_DIR overrides it.
+        $process = Process::path($pluginPath)->timeout(60)->run(['git', 'rev-parse', '--absolute-git-dir']);
+        $problem = null;
+
+        if (!$process->successful()) {
+            $problem = PluginGitException::failedToReadRepository(
+                $repoName,
+                self::redactHttpUserInfoFromString($process->errorOutput())
+            );
+        } elseif (realpath(trim($process->output())) !== realpath($gitDir)) {
+            $problem = PluginInstallException::gitUsesAnotherRepository($repoName, trim($process->output()));
+        }
+
+        return $problem;
     }
 
     /**

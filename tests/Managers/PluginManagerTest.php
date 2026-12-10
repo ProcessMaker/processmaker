@@ -5,6 +5,7 @@ namespace Tests\Managers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ProcessMaker\Events\PluginLog;
 use ProcessMaker\Managers\PluginManager;
 use ProcessMaker\Services\PluginRuntimeReload;
@@ -130,6 +131,7 @@ class PluginManagerTest extends TestCase
         );
 
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -166,7 +168,10 @@ class PluginManagerTest extends TestCase
             ], JSON_PRETTY_PRINT)
         );
 
-        $this->fakeGit(['git rev-parse --abbrev-ref HEAD' => Process::result("develop\n")]);
+        $this->fakeGit([
+            'git rev-parse --absolute-git-dir' => $this->cloneAt($pluginPath),
+            'git rev-parse --abbrev-ref HEAD' => Process::result("develop\n"),
+        ]);
 
         Event::fake([PluginLog::class]);
 
@@ -200,6 +205,7 @@ class PluginManagerTest extends TestCase
         );
 
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -240,6 +246,7 @@ class PluginManagerTest extends TestCase
 
         // Fake Process to return successful results
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -285,6 +292,7 @@ class PluginManagerTest extends TestCase
 
         // Fake Process to return successful results
         Process::fake([
+            '*--absolute-git-dir*' => $this->cloneAt($this->tempPluginDir),
             '*' => Process::result('', exitCode: 0),
         ]);
 
@@ -305,7 +313,10 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/empty-remote-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git rev-parse --verify HEAD' => Process::result('', 'fatal: Needed a single revision', 128)]);
+        $this->fakeGit([
+            'git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir),
+            'git rev-parse --verify HEAD' => Process::result('', 'fatal: Needed a single revision', 128),
+        ]);
         Event::fake([PluginLog::class]);
 
         try {
@@ -327,7 +338,7 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/readme-only-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git ls-files' => Process::result("README.md\nLICENSE\n.gitignore\n", '', 0)]);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir), 'git ls-files' => Process::result("README.md\nLICENSE\n.gitignore\n", '', 0)]);
         Event::fake([PluginLog::class]);
 
         $this->expectException(RuntimeException::class);
@@ -343,7 +354,7 @@ class PluginManagerTest extends TestCase
         $this->tempPluginDir = $this->pluginsDir . '/no-composer-plugin';
         mkdir($this->tempPluginDir . '/.git', 0755, true);
 
-        $this->fakeGit(['git ls-files' => Process::result("README.md\nsrc/Plugin.php\n", '', 0)]);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($this->tempPluginDir), 'git ls-files' => Process::result("README.md\nsrc/Plugin.php\n", '', 0)]);
         Event::fake([PluginLog::class]);
 
         $this->expectException(RuntimeException::class);
@@ -814,7 +825,7 @@ class PluginManagerTest extends TestCase
             'autoload' => ['psr-4' => ['ProcessMaker\\Plugins\\PrivateUpdate\\' => 'src/']],
         ]));
 
-        $this->fakeGit();
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $this->cloneAt($pluginPath)]);
         Event::fake([PluginLog::class]);
 
         (new PluginManager())->install(
@@ -854,9 +865,14 @@ class PluginManagerTest extends TestCase
 
         // An older version left a token in the remote, and the repository has since moved to another host.
         $commands = [];
-        Process::fake(function ($process) use (&$commands) {
+        $clone = $this->cloneAt($pluginPath);
+        Process::fake(function ($process) use (&$commands, $clone) {
             $command = is_array($process->command) ? implode(' ', $process->command) : (string) $process->command;
             $commands[] = $command;
+
+            if ($command === 'git rev-parse --absolute-git-dir') {
+                return $clone;
+            }
 
             return Process::result(
                 $command === 'git remote get-url origin' ? "https://deploy:old-token@old.example.com/acme/plugin-legacy-origin.git\n" : '',
@@ -882,40 +898,55 @@ class PluginManagerTest extends TestCase
     }
 
     /**
-     * Git searches upwards for a repository, so in a folder that is not a clone every command would act on
-     * ProcessMaker's own repository, and send it the plugin's credential.
+     * Git searches upwards for a repository, so in a folder that is not its own clone the update would change
+     * another repository, such as ProcessMaker's, and send it the plugin's credential.
      */
-    public function testInstallOverAFolderThatIsNotACloneRunsNoOtherGitCommandAndKeepsTheFolder(): void
-    {
+    #[DataProvider('foldersThatCannotBeUpdated')]
+    public function testUpdateStopsBeforeTouchingAnyRepositoryAndKeepsTheFolder(
+        ?string $dotGit,
+        ?string $gitAnswer,
+        string $gitError,
+        string $expectedMessage
+    ): void {
         $this->setUpTestPluginManager();
 
-        $answers = [
-            'plugin-from-zip' => Process::result("../../../\n", '', 0), // git found a repository further up
-            'plugin-no-repository' => Process::result('', 'fatal: not a git repository', 128),
-        ];
-
-        foreach ($answers as $name => $answer) {
-            $pluginPath = $this->pluginsDir . '/' . $name;
-            $this->tempPluginDir = $pluginPath;
-            mkdir($pluginPath, 0755, true);
-            file_put_contents($pluginPath . '/keep.txt', 'user files');
-
-            $this->fakeGit(['git rev-parse --show-cdup' => $answer]);
-            Event::fake([PluginLog::class]);
-
-            try {
-                (new PluginManager())->install("https://github.com/acme/{$name}.git", 'develop', null, 1, 'deploy', 'new-token');
-                $this->fail("Installing over {$name} was expected to fail.");
-            } catch (RuntimeException $exception) {
-                $this->assertStringContainsString('is not a git clone', $exception->getMessage());
-            }
-
-            foreach (['git fetch', 'git checkout', 'git pull', 'git remote'] as $command) {
-                Process::assertNotRan(fn ($process) => $this->commandContains($process, $command));
-            }
-            $this->assertFileExists($pluginPath . '/keep.txt');
-            $this->deleteDirectory($pluginPath);
+        $pluginPath = $this->pluginsDir . '/plugin-not-updatable';
+        $this->tempPluginDir = $pluginPath;
+        mkdir($pluginPath, 0755, true);
+        file_put_contents($pluginPath . '/keep.txt', 'user files');
+        if ($dotGit === 'directory') {
+            mkdir($pluginPath . '/.git');
+        } elseif ($dotGit === 'file') {
+            file_put_contents($pluginPath . '/.git', "gitdir: /srv/main/.git/worktrees/plugin\n");
         }
+
+        $answer = $gitAnswer === null
+            ? Process::result('', $gitError, 128)
+            : Process::result($gitAnswer . "\n", '', 0);
+        $this->fakeGit(['git rev-parse --absolute-git-dir' => $answer]);
+        Event::fake([PluginLog::class]);
+
+        try {
+            (new PluginManager())->install('https://github.com/acme/plugin-not-updatable.git', 'develop', null, 1, 'deploy', 'new-token');
+            $this->fail('The update was expected to fail.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString($expectedMessage, $exception->getMessage());
+        }
+
+        foreach (['git fetch', 'git checkout', 'git pull', 'git remote'] as $command) {
+            Process::assertNotRan(fn ($process) => $this->commandContains($process, $command));
+        }
+        $this->assertFileExists($pluginPath . '/keep.txt');
+    }
+
+    public static function foldersThatCannotBeUpdated(): array
+    {
+        return [
+            'installed from a zip' => [null, '/core/.git', '', 'is not a git clone'],
+            'linked worktree or submodule' => ['file', '/srv/main/.git/worktrees/plugin', '', 'is a file or a link'],
+            'git picks another repository' => ['directory', '/core/.git', '', 'but /core/.git'],
+            'git refuses the repository' => ['directory', null, 'fatal: detected dubious ownership', 'detected dubious ownership'],
+        ];
     }
 
     public function testGitAuthEnvironmentUsesGithubTokenOnlyForGithubDotCom(): void
@@ -1090,6 +1121,18 @@ class PluginManagerTest extends TestCase
 
             return $configFile === null || str_contains($command, (string) $configFile);
         });
+    }
+
+    /**
+     * Makes the folder pass for a clone, and returns what git answers when asked where its repository is.
+     */
+    private function cloneAt(string $path)
+    {
+        if (!is_dir($path . '/.git')) {
+            mkdir($path . '/.git', 0755, true);
+        }
+
+        return Process::result($path . "/.git\n");
     }
 
     private function processRunsGitCommand($process, array $expectedCommand): bool

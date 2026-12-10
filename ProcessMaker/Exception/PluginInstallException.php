@@ -59,4 +59,20 @@ class PluginInstallException extends RuntimeException
             . 'or a local folder). Uninstall it before installing it from a repository.'
         );
     }
+
+    public static function pluginRepositoryIsKeptElsewhere(string $pluginName): self
+    {
+        return new self(
+            "The .git of plugin {$pluginName} is a file or a link (a linked worktree or a submodule), so its "
+            . 'repository is shared with another folder. Update it with git where that repository lives.'
+        );
+    }
+
+    public static function gitUsesAnotherRepository(string $pluginName, string $gitDir): self
+    {
+        return new self(
+            "Git does not use the repository inside the folder of plugin {$pluginName}, but {$gitDir}. "
+            . 'Check that its .git folder is complete and readable, and that GIT_DIR is not set for ProcessMaker.'
+        );
+    }
 }
