@@ -1,4 +1,5 @@
 import { setupMain } from "../../next/setupMain";
+import initializeScreenCacheFromMeta from "../../next/initializeScreenCacheFromMeta";
 import monaco from "../../next/monaco";
 import modeler from "../../next/modeler";
 import "../../next/libraries/vueFormElements";
@@ -11,6 +12,7 @@ import("@processmaker/screen-builder/dist/vue-form-builder.css");
 import("@processmaker/vue-form-elements/dist/vue-form-elements.css");
 
 setupMain();
+initializeScreenCacheFromMeta();
 modeler();
 monaco();
 
