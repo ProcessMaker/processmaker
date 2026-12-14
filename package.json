@@ -163,6 +163,7 @@
         "node": ">=16"
     },
     "overrides": {
-        "webpack": "5.88.2"
+        "webpack": "5.88.2",
+        "source-map-js": ">=1.2.2"
     }
 }
