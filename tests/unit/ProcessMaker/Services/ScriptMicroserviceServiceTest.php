@@ -57,6 +57,7 @@ class ScriptMicroserviceServiceTest extends TestCase
             'description' => 'Test Description',
             'language' => 'php',
             'config' => '{"test": "config"}',
+            'base_image_version' => '1.0.0',
         ]);
 
         // Set uuid property (assuming it exists or can be set)
@@ -102,6 +103,7 @@ class ScriptMicroserviceServiceTest extends TestCase
             'description' => 'Updated Description',
             'language' => 'javascript',
             'config' => '{"updated": "config"}',
+            'base_image_version' => '1.0.0',
         ]);
 
         $scriptExecutor->uuid = 'test-executor-uuid';
@@ -145,6 +147,7 @@ class ScriptMicroserviceServiceTest extends TestCase
             'description' => 'New Description',
             'language' => 'php',
             'config' => '{"new": "config"}',
+            'base_image_version' => '1.0.0',
         ]);
 
         $scriptExecutor->uuid = 'test-executor-uuid';

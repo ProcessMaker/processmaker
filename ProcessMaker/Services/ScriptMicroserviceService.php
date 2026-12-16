@@ -85,7 +85,7 @@ class ScriptMicroserviceService
             'name' => $scriptExecutor->title,
             'description' => $scriptExecutor->description,
             'language' => strtolower($scriptExecutor->language),
-            'version' => $scriptExecutor->version,
+            'version' => $scriptExecutor->base_image_version,
             'config' => $scriptExecutor->config,
         ];
         Log::debug('Payload: ', $payload);
