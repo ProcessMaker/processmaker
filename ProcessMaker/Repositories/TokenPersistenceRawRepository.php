@@ -93,8 +93,12 @@ class TokenPersistenceRawRepository
 
         $instance->data = $mergedData;
         $instance->execution_revision = $newRevision;
-        // Raw UPDATE bypasses ProcessRequestObserver; keep case titles in sync (FOUR-34880).
-        $instance->refreshCaseTitleFromData();
+
+        // Raw UPDATE skips Eloquent save(); fire saving while dirty so observers
+        // (case title, packages) run as they would on saveOrFail().
+        if ($instance->dispatchSavingForRawPersist() === false) {
+            return;
+        }
 
         $payload = [
             'data' => json_encode($mergedData),
@@ -113,8 +117,8 @@ class TokenPersistenceRawRepository
         DB::transaction(function () use ($instance, $payload): void {
             $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
             $instance->syncChanges();
-            $instance->propagateCaseTitleToChildRequests();
-            $this->syncSearchIndexAfterRawPersist($instance);
+            // updated/saved: core + package observers (acol_transcripts, cancel, etc.) and Scout.
+            $instance->dispatchUpdatedAndSavedForRawPersist();
         });
     }
 

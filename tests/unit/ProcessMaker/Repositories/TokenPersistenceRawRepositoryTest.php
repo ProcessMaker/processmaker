@@ -229,6 +229,56 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertSame('Case for <b>Acme Corp</b>', $child->case_title_formatted);
     }
 
+    public function testPersistInstanceUpdatedDispatchesEloquentSavingUpdatedAndSavedEvents(): void
+    {
+        $request = ProcessRequest::factory()->create([
+            'data' => ['existing' => 'value'],
+            'execution_revision' => 0,
+        ]);
+        $request->loadProcessRequestInstance();
+        $request->getDataStore()->putData('new_key', 'new_value');
+
+        $savingIds = [];
+        $updatedIds = [];
+        $savedIds = [];
+        ProcessRequest::saving(static function (ProcessRequest $model) use (&$savingIds): void {
+            $savingIds[] = (int) $model->id;
+        });
+        ProcessRequest::updated(static function (ProcessRequest $model) use (&$updatedIds): void {
+            $updatedIds[] = (int) $model->id;
+        });
+        ProcessRequest::saved(static function (ProcessRequest $model) use (&$savedIds): void {
+            $savedIds[] = (int) $model->id;
+        });
+
+        app(TokenPersistenceRawRepository::class)->persistInstanceUpdated($request);
+
+        $requestId = (int) $request->id;
+        $this->assertSame([$requestId], $savingIds);
+        $this->assertSame([$requestId], $updatedIds);
+        $this->assertSame([$requestId], $savedIds);
+    }
+
+    public function testPersistInstanceUpdatedAbortsWhenSavingListenerReturnsFalse(): void
+    {
+        $request = ProcessRequest::factory()->create([
+            'data' => ['existing' => 'value'],
+            'execution_revision' => 4,
+        ]);
+        $request->loadProcessRequestInstance();
+        $request->getDataStore()->putData('new_key', 'new_value');
+
+        ProcessRequest::saving(static function (): bool {
+            return false;
+        });
+
+        app(TokenPersistenceRawRepository::class)->persistInstanceUpdated($request);
+
+        $request->refresh();
+        $this->assertSame(4, (int) $request->execution_revision);
+        $this->assertArrayNotHasKey('new_key', $request->data);
+    }
+
     public function testRefreshCaseTitleFromDataIgnoresMissingParent(): void
     {
         $request = ProcessRequest::factory()->create([
