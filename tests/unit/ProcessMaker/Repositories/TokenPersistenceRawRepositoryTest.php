@@ -291,6 +291,7 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         ProcessRequest::saving(static function (ProcessRequest $model): void {
             $data = is_array($model->data) ? $model->data : [];
             $data['from_saving'] = 'yes';
+            $data['meta'] = new \stdClass();
             $model->data = $data;
         });
 
@@ -309,6 +310,12 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertNotNull($updatedAtSeen);
         $this->assertTrue($updatedAtSeen->greaterThanOrEqualTo($before));
         $this->assertTrue($request->updated_at->greaterThanOrEqualTo($before));
+
+        $row = DB::selectOne(
+            'SELECT JSON_TYPE(JSON_EXTRACT(data, \'$.meta\')) AS meta_type FROM process_requests WHERE id = ?',
+            [$request->id]
+        );
+        $this->assertSame('OBJECT', $row->meta_type);
     }
 
     public function testRefreshCaseTitleFromDataIgnoresMissingParent(): void

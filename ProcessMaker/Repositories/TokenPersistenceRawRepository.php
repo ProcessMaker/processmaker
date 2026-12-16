@@ -100,17 +100,18 @@ class TokenPersistenceRawRepository
             return;
         }
 
-        // Rebuild payload after saving so listener mutations (e.g. data) are persisted.
-        $dataToPersist = $instance->data;
-        if (!is_array($dataToPersist)) {
-            $dataToPersist = [];
+        // Rebuild payload after saving so listener mutations are persisted.
+        // Use the casted attribute string (same as saveOrFail) to keep JSON object shapes.
+        $dataAttribute = $instance->getAttributes()['data'] ?? null;
+        if (!is_string($dataAttribute)) {
+            $dataAttribute = json_encode(is_array($instance->data) ? $instance->data : []);
         }
 
         $updatedAt = Carbon::now();
         $instance->updated_at = $updatedAt;
 
         $payload = [
-            'data' => json_encode($dataToPersist),
+            'data' => $dataAttribute,
             'execution_revision' => $instance->execution_revision,
             'case_title' => $instance->case_title,
             'case_title_formatted' => $instance->case_title_formatted,
