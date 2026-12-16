@@ -12,7 +12,7 @@ use ProcessMaker\Mcp\Http\McpProbeController;
 use Tests\TestCase;
 
 /**
- * Core owns the OAuth discovery for MCP servers, not the servers themselves (they ship with the MCP Studio plugin).
+ * Core owns the OAuth discovery for MCP servers, not the servers themselves (they ship with the PM Studio MCP plugin).
  * A stub server stands in for them here, so these tests do not depend on any plugin being installed.
  */
 class McpOAuthTest extends TestCase

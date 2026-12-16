@@ -12,7 +12,7 @@
  * - platform only: MCP session on the instance, no package-skeleton / no plugin (pm4-classic)
  */
 
-/** MCP Studio serves the project instructions and the skills, so it is connected before anything else. */
+/** PM Studio MCP serves the project instructions and the skills, so it is connected before anything else. */
 export const MCP_STUDIO_PATH = "/mcp/mcp-studio";
 export const MCP_STUDIO_SERVER_NAME = "processmaker-mcp-studio";
 
@@ -254,7 +254,7 @@ function buildPluginPrompt({
     "or azure.",
     "If one is missing, show me the install command for my OS and wait for my confirmation before running it.",
     "",
-    "Step 2. Skills and project instructions come from the MCP Studio server, so connect it first:",
+    "Step 2. Skills and project instructions come from the PM Studio MCP server, so connect it first:",
     `  ${studioUrl}`,
     "If your tools do not include `get-skill-install-plan`, it is not connected yet. Then:",
     `  a. Add it as a remote HTTP MCP server named ${MCP_STUDIO_SERVER_NAME}.`,
@@ -332,7 +332,7 @@ function buildPlatformOnlyPrompt({
     "and do NOT open Admin > Plugins. All processes, screens and scripts are created on the ProcessMaker",
     "instance with the regular product capabilities through MCP.",
     "",
-    "Step 1. Skills and project instructions come from the MCP Studio server, so connect it first:",
+    "Step 1. Skills and project instructions come from the PM Studio MCP server, so connect it first:",
     `  ${studioUrl}`,
     "If your tools do not include `get-skill-install-plan`, it is not connected yet. Then:",
     `  a. Add it as a remote HTTP MCP server named ${MCP_STUDIO_SERVER_NAME}.`,
