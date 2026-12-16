@@ -12,6 +12,7 @@ use ProcessMaker\Events\ScriptExecutorCreated;
 use ProcessMaker\Events\ScriptExecutorDeleted;
 use ProcessMaker\Events\ScriptExecutorUpdated;
 use ProcessMaker\Facades\Docker;
+use ProcessMaker\Helpers\ScriptMicroserviceDockerfileHelper;
 use ProcessMaker\Http\Controllers\Controller;
 use ProcessMaker\Http\Requests\StoreScriptExecutorRequest;
 use ProcessMaker\Http\Requests\UpdateScriptExecutorRequest;
@@ -427,9 +428,11 @@ class ScriptExecutorController extends Controller
         $images = $service->getCustomImages($language);
 
         foreach ($images as $image) {
+            $version = Str::afterLast($image['image'], ':');
             $result[] = [
-                'value' => Str::afterLast($image['image'], ':'),
+                'value' => $version,
                 'text' => Str::afterLast($image['image'], '/'),
+                'initDockerFile' => ScriptMicroserviceDockerfileHelper::get($language, $version),
             ];
         }
 
