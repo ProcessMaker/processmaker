@@ -279,6 +279,38 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertArrayNotHasKey('new_key', $request->data);
     }
 
+    public function testPersistInstanceUpdatedPersistsDataMutatedDuringSaving(): void
+    {
+        $request = ProcessRequest::factory()->create([
+            'data' => ['existing' => 'value'],
+            'execution_revision' => 0,
+        ]);
+        $request->loadProcessRequestInstance();
+        $request->getDataStore()->putData('new_key', 'new_value');
+
+        ProcessRequest::saving(static function (ProcessRequest $model): void {
+            $data = is_array($model->data) ? $model->data : [];
+            $data['from_saving'] = 'yes';
+            $model->data = $data;
+        });
+
+        $updatedAtSeen = null;
+        ProcessRequest::saved(static function (ProcessRequest $model) use (&$updatedAtSeen): void {
+            $updatedAtSeen = $model->updated_at;
+        });
+
+        $before = $request->updated_at;
+
+        app(TokenPersistenceRawRepository::class)->persistInstanceUpdated($request);
+
+        $request->refresh();
+        $this->assertSame('yes', $request->data['from_saving'] ?? null);
+        $this->assertSame('new_value', $request->data['new_key'] ?? null);
+        $this->assertNotNull($updatedAtSeen);
+        $this->assertTrue($updatedAtSeen->greaterThanOrEqualTo($before));
+        $this->assertTrue($request->updated_at->greaterThanOrEqualTo($before));
+    }
+
     public function testRefreshCaseTitleFromDataIgnoresMissingParent(): void
     {
         $request = ProcessRequest::factory()->create([
