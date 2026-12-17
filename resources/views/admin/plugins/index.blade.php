@@ -16,7 +16,11 @@
 @endsection
 @section('content')
     <div id="plugins" class="px-3">
-        <plugins data-permission='@json(\Auth::user()->hasPermissionsFor('plugins'))'></plugins>
+        <plugins
+            data-permission='@json(\Auth::user()->hasPermissionsFor('plugins'))'
+            :mcp-studio-enabled='@json($mcpStudioEnabled)'
+            :migration-enabled='@json($migrationEnabled)'
+        ></plugins>
     </div>
 @endsection
 
