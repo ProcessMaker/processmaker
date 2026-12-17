@@ -213,11 +213,17 @@
             <small class="tw-block tw-text-gray-500 tw-mt-2">
               {{
                 $t(
-                  "The token is only used by ProcessMaker to clone private repositories. It is never included in the copied prompt."
+                  mcpStudioEnabled
+                    ? "The token is only used by ProcessMaker to clone private repositories. It is never included in the copied prompt."
+                    : "The token is only used by ProcessMaker to clone private repositories."
                 )
               }}
             </small>
-            <small class="tw-block tw-text-gray-500 tw-mt-1" data-cy="plugin-git-auth-client-hint">
+            <small
+              v-if="mcpStudioEnabled"
+              class="tw-block tw-text-gray-500 tw-mt-1"
+              data-cy="plugin-git-auth-client-hint"
+            >
               {{
                 $t(
                   "Your agent signs in to your git provider on your own computer (gh, glab, Git Credential Manager or SSH). That token is never shared with the agent."
@@ -293,7 +299,9 @@
             <i class="fas fa-info-circle tw-mr-1" aria-hidden="true" />
             {{
               $t(
-                "New plugin? Use an empty repository (no README), copy the prompt and let your agent push the skeleton first, then save."
+                mcpStudioEnabled
+                  ? "New plugin? Use an empty repository (no README), copy the prompt and let your agent push the skeleton first, then save."
+                  : "The repository must already contain the plugin code (a composer.json) before you save."
               )
             }}
           </p>

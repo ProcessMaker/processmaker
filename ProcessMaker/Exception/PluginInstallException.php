@@ -49,7 +49,7 @@ class PluginInstallException extends RuntimeException
 
     public static function emptyRepository(): self
     {
-        return new self(PluginManager::EMPTY_REPOSITORY_MESSAGE);
+        return new self(PluginManager::emptyRepositoryMessage());
     }
 
     public static function pluginDirectoryIsNotGitClone(string $pluginName): self

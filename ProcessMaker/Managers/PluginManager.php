@@ -35,6 +35,23 @@ class PluginManager
         . 'coding agent do it), then install again.';
 
     /**
+     * Same situation when PM Studio MCP is off (PM_STUDIO_MCP_ENABLED): the dialog has no "Copy prompt" control.
+     */
+    public const EMPTY_REPOSITORY_MESSAGE_WITHOUT_STUDIO = 'The repository has no plugin code yet (there is no '
+        . 'composer.json). Push the plugin code to it first, then install again.';
+
+    /**
+     * The empty repository message that matches what the Create Plugin dialog offers. The config key is absent when
+     * the PM Studio MCP package is not installed, which reads as off.
+     */
+    public static function emptyRepositoryMessage(): string
+    {
+        return filter_var(config('mcp-studio.enabled', false), FILTER_VALIDATE_BOOLEAN)
+            ? self::EMPTY_REPOSITORY_MESSAGE
+            : self::EMPTY_REPOSITORY_MESSAGE_WITHOUT_STUDIO;
+    }
+
+    /**
      * Plugin directory created by the current install attempt.
      * Removed if that attempt fails before setup finishes.
      */
@@ -218,7 +235,7 @@ class PluginManager
 
         // An empty remote has no branch or tag to check out: report that instead of a git checkout error.
         if (($branch || $tag) && $this->isEmptyGitRepository($pluginPath)) {
-            $this->logError(self::EMPTY_REPOSITORY_MESSAGE, $repoName, $userId);
+            $this->logError(self::emptyRepositoryMessage(), $repoName, $userId);
             throw PluginInstallException::emptyRepository();
         }
 
@@ -1075,7 +1092,7 @@ class PluginManager
 
         if (!file_exists($composerJsonPath)) {
             if ($this->isEmptyGitRepository($pluginPath) || $this->hasOnlyPlaceholderFiles($pluginPath)) {
-                $this->logError(self::EMPTY_REPOSITORY_MESSAGE, $repoName, $userId);
+                $this->logError(self::emptyRepositoryMessage(), $repoName, $userId);
                 throw PluginInstallException::emptyRepository();
             }
 

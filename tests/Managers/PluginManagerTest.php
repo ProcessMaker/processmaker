@@ -323,7 +323,7 @@ class PluginManagerTest extends TestCase
             (new PluginManager())->install('https://github.com/acme/empty-remote-plugin.git', null, null, 1);
             $this->fail('Install of an empty repository was expected to fail.');
         } catch (RuntimeException $exception) {
-            $this->assertSame(PluginManager::EMPTY_REPOSITORY_MESSAGE, $exception->getMessage());
+            $this->assertSame(PluginManager::emptyRepositoryMessage(), $exception->getMessage());
         }
 
         Event::assertDispatched(PluginLog::class, function (PluginLog $event) {
@@ -388,7 +388,7 @@ class PluginManagerTest extends TestCase
             (new PluginManager())->install('https://github.com/acme/fresh-empty-plugin.git', 'develop', null, 1);
             $this->fail('Install of an empty repository was expected to fail.');
         } catch (RuntimeException $exception) {
-            $this->assertSame(PluginManager::EMPTY_REPOSITORY_MESSAGE, $exception->getMessage());
+            $this->assertSame(PluginManager::emptyRepositoryMessage(), $exception->getMessage());
         }
 
         Process::assertNotRan(fn ($process) => $this->processRunsGitCommand($process, ['git', 'checkout', 'develop']));
