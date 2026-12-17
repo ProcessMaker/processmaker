@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace ProcessMaker\Repositories;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Laravel\Scout\ModelObserver;
-use Laravel\Scout\Searchable;
 use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
 use ProcessMaker\Models\ScheduledTask;
@@ -58,7 +55,7 @@ class TokenPersistenceRawRepository
      */
     public function saveClosedToken(ProcessRequestToken $token): void
     {
-        $this->updateToken($token, [
+        $persisted = $this->updateToken($token, [
             'status',
             'element_id',
             'element_type',
@@ -69,7 +66,9 @@ class TokenPersistenceRawRepository
             'token_properties',
         ]);
 
-        $this->deleteScheduledTasksForToken($token);
+        if ($persisted) {
+            $this->deleteScheduledTasksForToken($token);
+        }
     }
 
     /**
@@ -135,28 +134,49 @@ class TokenPersistenceRawRepository
     /**
      * @param list<string> $fields
      */
-    private function updateToken(ProcessRequestToken $token, array $fields): void
+    private function updateToken(ProcessRequestToken $token, array $fields): bool
     {
+        $tokenId = (int) $token->getKey();
+        if ($tokenId <= 0) {
+            $token->saveOrFail();
+
+            return true;
+        }
+
+        // Raw UPDATE skips Eloquent save(); fire saving while dirty so observers
+        // (version_id, completed_at_ms, packages) run as they would on saveOrFail().
+        if ($token->dispatchSavingForRawPersist() === false) {
+            return false;
+        }
+
+        $fieldsToPersist = $fields;
+        foreach (['version_id', 'version_type', 'completed_at_ms'] as $observerField) {
+            if (
+                !in_array($observerField, $fieldsToPersist, true)
+                && array_key_exists($observerField, $token->getDirty())
+            ) {
+                $fieldsToPersist[] = $observerField;
+            }
+        }
+
+        $updatedAt = Carbon::now();
+        $token->updated_at = $updatedAt;
+
         $payload = [];
-        foreach ($fields as $field) {
+        foreach ($fieldsToPersist as $field) {
             if (!array_key_exists($field, $token->getAttributes())) {
                 continue;
             }
             $payload[$field] = $this->serializeColumnValue($token->getAttributes()[$field]);
         }
-
-        $payload['updated_at'] = Carbon::now();
-
-        $tokenId = (int) $token->getKey();
-        if ($tokenId <= 0) {
-            $token->saveOrFail();
-
-            return;
-        }
+        $payload['updated_at'] = $updatedAt;
 
         $this->runUpdate('process_request_tokens', $tokenId, $payload);
         $token->syncChanges();
-        $this->syncSearchIndexAfterRawPersist($token);
+        // updated/saved: core + package observers and Scout.
+        $token->dispatchUpdatedAndSavedForRawPersist();
+
+        return true;
     }
 
     /**
@@ -183,18 +203,6 @@ class TokenPersistenceRawRepository
         }
 
         return $value;
-    }
-
-    /**
-     * Raw UPDATE bypasses Eloquent save(); run Scout's saved handler on searchable models.
-     */
-    private function syncSearchIndexAfterRawPersist(Model $model): void
-    {
-        if (!in_array(Searchable::class, class_uses_recursive($model), true)) {
-            return;
-        }
-
-        (new ModelObserver)->saved($model);
     }
 
     private function deleteScheduledTasksForToken(ProcessRequestToken $token): void

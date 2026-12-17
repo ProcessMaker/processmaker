@@ -119,6 +119,83 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertSame('OBJECT', $row->props_type);
     }
 
+    public function testSaveCompletedTokenDispatchesEloquentSavingUpdatedAndSavedEvents(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+        ]);
+
+        $token->status = 'COMPLETED';
+        $token->completed_at = now();
+
+        $savingIds = [];
+        $updatedIds = [];
+        $savedIds = [];
+        ProcessRequestToken::saving(static function (ProcessRequestToken $model) use (&$savingIds): void {
+            $savingIds[] = (int) $model->id;
+        });
+        ProcessRequestToken::updated(static function (ProcessRequestToken $model) use (&$updatedIds): void {
+            $updatedIds[] = (int) $model->id;
+        });
+        ProcessRequestToken::saved(static function (ProcessRequestToken $model) use (&$savedIds): void {
+            $savedIds[] = (int) $model->id;
+        });
+
+        app(TokenPersistenceRawRepository::class)->saveCompletedToken($token);
+
+        $tokenId = (int) $token->id;
+        $this->assertSame([$tokenId], $savingIds);
+        $this->assertSame([$tokenId], $updatedIds);
+        $this->assertSame([$tokenId], $savedIds);
+    }
+
+    public function testSaveCompletedTokenPersistsCompletedAtMsFromSavingObserver(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+            'completed_at' => null,
+            'completed_at_ms' => null,
+        ]);
+
+        $token->status = 'COMPLETED';
+        $token->completed_at = now();
+
+        app(TokenPersistenceRawRepository::class)->saveCompletedToken($token);
+
+        $token->refresh();
+        $this->assertNotNull($token->completed_at_ms);
+    }
+
+    public function testUpdateTokenAbortsWhenSavingListenerReturnsFalse(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+            'element_name' => 'Original',
+        ]);
+
+        $token->status = 'CLOSED';
+        $token->element_name = 'Should Not Persist';
+
+        ProcessRequestToken::saving(static function (): bool {
+            return false;
+        });
+
+        app(TokenPersistenceRawRepository::class)->saveClosedToken($token);
+
+        $token->refresh();
+        $this->assertSame('ACTIVE', $token->status);
+        $this->assertSame('Original', $token->element_name);
+    }
+
     public function testSaveActivatedTokenPersistsSelfServiceGroupsAndTokenPropertiesAsJsonObjects(): void
     {
         $request = ProcessRequest::factory()->create();
