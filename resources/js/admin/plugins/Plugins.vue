@@ -133,7 +133,10 @@
       </template>
 
       <div class="tw-flex tw-flex-col md:tw-flex-row tw-gap-0 tw-px-1">
-        <div class="create-plugin-modal__form md:tw-pr-5 tw-min-w-0">
+        <div
+          class="create-plugin-modal__form md:tw-pr-5 tw-min-w-0"
+          :class="{ 'create-plugin-modal__form--full': !mcpStudioEnabled }"
+        >
           <required />
           <div class="tw-mb-3">
             <label for="plugin-url" class="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
@@ -308,11 +311,12 @@
         </div>
 
         <div
+          v-if="mcpStudioEnabled"
           class="tw-hidden md:tw-block tw-w-px tw-bg-gray-200 tw-self-stretch tw-mx-1"
           aria-hidden="true"
         />
 
-        <div class="create-plugin-modal__mcp md:tw-pl-5 tw-pt-6 md:tw-pt-0 tw-min-w-0 tw-flex tw-flex-col">
+        <div v-if="mcpStudioEnabled" class="create-plugin-modal__mcp md:tw-pl-5 tw-pt-6 md:tw-pt-0 tw-min-w-0 tw-flex tw-flex-col">
           <div class="tw-flex tw-flex-col tw-h-full tw-justify-top tw-py-2 tw-items-stretch">
             <p class="tw-text-xs tw-font-semibold tw-tracking-wide tw-uppercase tw-text-blue-600 tw-mb-2">
               {{ $t("MCP setup") }}
@@ -700,6 +704,16 @@ const props = defineProps({
     type: [Boolean, Object, Array],
     default: false,
   },
+  // PM_STUDIO_MCP_ENABLED: without it the MCP setup prompt is not offered at all.
+  mcpStudioEnabled: {
+    type: Boolean,
+    default: false,
+  },
+  // PM3_TO_PM4_MIGRATION_ENABLED: adds the PM3 migration project type to the MCP setup prompt.
+  migrationEnabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const instance = getCurrentInstance();
@@ -729,10 +743,10 @@ const plugin = reactive({
 });
 
 const showMcpPrompt = ref(false);
-const MCP_PROFILES = [
+const MCP_PROFILES = computed(() => [
   { value: "pm4", label: "PM4 only" },
-  { value: "migration", label: "PM3 → PM4 migration" },
-];
+  ...(props.migrationEnabled ? [{ value: "migration", label: "PM3 → PM4 migration" }] : []),
+]);
 const mcpProfile = ref("pm4");
 // The MCP servers ship with the PM Studio MCP plugin. null until the plugin list has loaded, so the notice
 // does not flash while the page is still fetching.
@@ -1794,6 +1808,13 @@ onUnmounted(() => {
   #createPlugin .create-plugin-modal__mcp {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  /* Without PM Studio MCP there is no second column, so the form takes the whole dialog. */
+  #createPlugin .create-plugin-modal__form--full {
+    flex: 1 1 100%;
+    max-width: 100%;
+    padding-right: 0;
   }
 }
 
