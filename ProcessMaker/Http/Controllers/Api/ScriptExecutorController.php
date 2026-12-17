@@ -432,7 +432,7 @@ class ScriptExecutorController extends Controller
             $result[] = [
                 'value' => $version,
                 'text' => Str::afterLast($image['image'], '/'),
-                'initDockerFile' => ScriptMicroserviceDockerfileHelper::get($language, $version),
+                'initDockerFile' => $image['dockerfile'] ? $image['dockerfile'] : ScriptExecutor::initDockerfile($language),
             ];
         }
 

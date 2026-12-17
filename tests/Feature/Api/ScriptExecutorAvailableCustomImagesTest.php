@@ -25,9 +25,9 @@ class ScriptExecutorAvailableCustomImagesTest extends TestCase
     {
         $service = Mockery::mock(ScriptMicroserviceService::class);
         $service->shouldReceive('getCustomImages')->with('php')->once()->andReturn([
-            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2'],
-            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2-8.3'],
-            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2-8.5'],
+            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2', 'dockerfile' => null],
+            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2-8.3', 'dockerfile' => "FROM php:8.3-cli-alpine\n"],
+            ['image' => 'registry.test/processmaker/executor-php:v2026.12.2-8.5', 'dockerfile' => "FROM php:8.5-cli-alpine\n"],
         ]);
         $this->app->instance(ScriptMicroserviceService::class, $service);
 
