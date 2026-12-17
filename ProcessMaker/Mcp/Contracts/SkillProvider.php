@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ProcessMaker\Mcp\Contracts;
 
 /**
- * A package that ships ProcessMaker skills (for example MCP Studio) registers one of these so the skills show
+ * A package that ships ProcessMaker skills (for example PM Studio MCP) registers one of these so the skills show
  * up in `get-mcp-guidance` next to the skills admins write in Settings.
  *
  * Only the catalog travels through core: the skill bodies stay on the provider's own MCP server, which the

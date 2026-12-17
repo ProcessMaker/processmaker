@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Mcp;
 
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Log;
 use ProcessMaker\Mcp\Contracts\SkillProvider;
 use ProcessMaker\Mcp\McpGuidance;
 use ProcessMaker\Models\Setting;
+use ReflectionProperty;
 use RuntimeException;
 use Tests\Feature\Shared\RequestHelper;
 use Tests\TestCase;
@@ -13,6 +15,23 @@ use Tests\TestCase;
 class McpGuidanceSkillProviderTest extends TestCase
 {
     use RequestHelper;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->forgetInstalledSkillProviders();
+    }
+
+    /**
+     * Installed packages tag their own providers on boot; each test starts with only the ones it registers.
+     */
+    private function forgetInstalledSkillProviders(): void
+    {
+        $property = new ReflectionProperty(Container::class, 'tags');
+        $tags = $property->getValue($this->app);
+        unset($tags[McpGuidance::PROVIDER_TAG]);
+        $property->setValue($this->app, $tags);
+    }
 
     private function provider(array $entries): SkillProvider
     {

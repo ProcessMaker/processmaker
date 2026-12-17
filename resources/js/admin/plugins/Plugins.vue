@@ -474,7 +474,7 @@
               role="alert"
               data-cy="mcp-studio-required"
             >
-              {{ $t("MCP servers come from the MCP Studio plugin. Install and enable it to use this prompt.") }}
+              {{ $t("MCP servers come from the PM Studio MCP plugin. Install and enable it to use this prompt.") }}
             </p>
 
             <div class="tw-flex tw-flex-col sm:tw-flex-row tw-gap-2 tw-mt-4">
@@ -734,7 +734,7 @@ const MCP_PROFILES = [
   { value: "migration", label: "PM3 → PM4 migration" },
 ];
 const mcpProfile = ref("pm4");
-// The MCP servers ship with the MCP Studio plugin. null until the plugin list has loaded, so the notice
+// The MCP servers ship with the PM Studio MCP plugin. null until the plugin list has loaded, so the notice
 // does not flash while the page is still fetching.
 const MCP_STUDIO_PLUGIN_NAME = "mcp-studio";
 const mcpStudioAvailable = ref(null);
