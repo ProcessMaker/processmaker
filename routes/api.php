@@ -321,6 +321,7 @@ Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->p
     // Rebuild Script Executors
     Route::get('script-executors', [ScriptExecutorController::class, 'index'])->name('script-executors.index');
     Route::get('script-executors/available-languages', [ScriptExecutorController::class, 'availableLanguages'])->name('script-executors.available-languages');
+    Route::get('script-executors/available-custom-images/{language}', [ScriptExecutorController::class, 'availableCustomImages'])->name('script-executors.available-custom-images');
     Route::put('script-executors/{script_executor}', [ScriptExecutorController::class, 'update'])->name('script-executors.update');
     Route::post('script-executors', [ScriptExecutorController::class, 'store'])->name('script-executors.store');
     Route::post('script-executors/cancel', [ScriptExecutorController::class, 'cancel'])->name('script-executors.cancel');
