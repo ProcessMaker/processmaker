@@ -1,4 +1,5 @@
 import {
+  createDebouncedPrompt,
   createPromptLoader,
   promptErrorMessage,
   PROMPTS_RENDER_URL,
@@ -67,6 +68,57 @@ describe("promptsApi", () => {
 
     await expect(first).resolves.toBeNull();
     await expect(second).resolves.toEqual({ content: "PROMPT" });
+  });
+
+  describe("createDebouncedPrompt", () => {
+    const idle = { content: "", error: "", loading: false };
+    const loading = { content: "", error: "", loading: true };
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it("drops the prompt at once and requests only the last change", async () => {
+      const onChange = jest.fn();
+      const prompt = createDebouncedPrompt(onChange);
+
+      prompt.request({ branch: "a" });
+      jest.advanceTimersByTime(299);
+      prompt.request({ branch: "b" });
+      expect(onChange).toHaveBeenLastCalledWith(loading);
+      expect(post).not.toHaveBeenCalled();
+
+      await jest.advanceTimersByTimeAsync(300);
+
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(post.mock.calls[0][1]).toEqual({ branch: "b" });
+      expect(onChange).toHaveBeenLastCalledWith({ content: "PROMPT", error: "", loading: false });
+    });
+
+    it("sends nothing and keeps no prompt without a payload", async () => {
+      const onChange = jest.fn();
+      const prompt = createDebouncedPrompt(onChange);
+
+      prompt.request({ branch: "a" });
+      prompt.request(null);
+      await jest.advanceTimersByTimeAsync(1000);
+
+      expect(post).not.toHaveBeenCalled();
+      expect(onChange).toHaveBeenLastCalledWith(idle);
+    });
+
+    it("reports a failure and leaves nothing to copy", async () => {
+      post.mockRejectedValue(failure(404));
+      const onChange = jest.fn();
+
+      createDebouncedPrompt(onChange).request({});
+      await jest.advanceTimersByTimeAsync(300);
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        content: "",
+        error: "Enable or update PM Studio MCP to use this prompt.",
+        loading: false,
+      });
+    });
   });
 
   it("drops the answer of a cancelled request and reports errors", async () => {

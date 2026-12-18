@@ -1,6 +1,7 @@
 /**
  * Client for the PM Studio MCP prompt templates. The prompt text lives in mcp-studio, never here.
  */
+import debounce from "lodash/debounce";
 import { stripUrlUserInfo } from "../admin/plugins/mcpSetupPrompt";
 
 export const PROMPTS_RENDER_URL = "mcp-studio/prompts/render";
@@ -81,6 +82,35 @@ export function createPromptLoader() {
       }
 
       return requestId === current ? result : null;
+    },
+  };
+}
+
+/**
+ * Prompt of a form that changes while the user types. The previous prompt is dropped on every change,
+ * so there is never one to copy that does not match the form.
+ *
+ * @param {(state: {content: string, error: string, loading: boolean}) => void} onChange
+ * @param {number} [delay] milliseconds without changes before the request is sent
+ * @returns {{ request: (payload: ?object) => void }} a null payload only drops the current prompt
+ */
+export function createDebouncedPrompt(onChange, delay = 300) {
+  const loader = createPromptLoader();
+  const send = debounce(async (payload) => {
+    const result = await loader.load(payload);
+    if (result) {
+      onChange({ content: result.content || "", error: result.error || "", loading: false });
+    }
+  }, delay);
+
+  return {
+    request(payload) {
+      loader.cancel();
+      send.cancel();
+      onChange({ content: "", error: "", loading: Boolean(payload) });
+      if (payload) {
+        send(payload);
+      }
     },
   };
 }
