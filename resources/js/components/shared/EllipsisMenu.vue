@@ -81,12 +81,14 @@
           />
         </b-input-group>
       </div>
-      <div v-for="action in filterActions" :key="action.value">
+      <div
+        v-for="(action, actionIndex) in filterActions"
+        :key="action.value && action.value !== 'divider' ? action.value : `action-${actionIndex}`"
+      >
         <div v-if="action.value !== 'edit-launchpad' || isProcessesCatalogueInUrl()">
           <b-dropdown-divider v-if="action.value == 'divider'"/>
           <ellipsis-menu-dropdown-item
             v-else
-            :key="action.value"
             :action="action"
             :data="data"
             :mcp-menu-value="aiStudioMcpMenuValue"

@@ -5,15 +5,35 @@
 /** @type {AiStudioMcpBootstrap[]} */
 const bootstraps = [];
 
+let hasRunBootstraps = false;
+
+function runBootstrap(fn) {
+  try {
+    fn({
+      registerBootstrap: registerAiStudioMcpUiBootstrap,
+      isAvailable: isMcpStudioAvailable,
+    });
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error("AI Studio MCP bootstrap failed", error);
+  }
+}
+
 /**
- * MCP Studio plugin (or tests) can register extra UI before listings mount.
+ * MCP Studio plugin (or tests) can register extra UI. Callbacks registered after the
+ * initial bootstrap pass (e.g. deferred GlobalScripts plugins) run immediately.
  *
  * @param {AiStudioMcpBootstrap} fn
  */
 export function registerAiStudioMcpUiBootstrap(fn) {
-  if (typeof fn === "function") {
-    bootstraps.push(fn);
+  if (typeof fn !== "function") {
+    return;
   }
+  if (hasRunBootstraps) {
+    runBootstrap(fn);
+    return;
+  }
+  bootstraps.push(fn);
 }
 
 export function isMcpStudioAvailable() {
@@ -46,16 +66,6 @@ export function installAiStudioMcpUi(processMaker) {
 }
 
 export function runAiStudioMcpUiBootstraps() {
-  const api = {
-    registerBootstrap: registerAiStudioMcpUiBootstrap,
-    isAvailable: isMcpStudioAvailable,
-  };
-  bootstraps.forEach((fn) => {
-    try {
-      fn(api);
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error("AI Studio MCP bootstrap failed", error);
-    }
-  });
+  hasRunBootstraps = true;
+  bootstraps.splice(0).forEach(runBootstrap);
 }

@@ -42,6 +42,14 @@ describe("buildMcpSetupPrompt", () => {
     expect(valueOf(buildMcpSetupPrompt({ origin, designerProjectId: 7 }), "PM_DESIGNER_PROJECT_ID")).toBe("7");
   });
 
+  it("keeps the migration profile when the plugin flow is requested", () => {
+    const prompt = buildMcpSetupPrompt({
+      origin, profile: "migration", withPlugin: true, pluginName: "legacy",
+    });
+    expect(valueOf(prompt, "PROFILE")).toBe("migration");
+    expect(valueOf(prompt, "PLUGIN_NAME")).toBe("legacy");
+  });
+
   it("builds a platform-only prompt without skeleton, GitHub, or plugin install steps", () => {
     const prompt = buildMcpSetupPrompt({
       origin,

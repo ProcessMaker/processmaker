@@ -105,13 +105,29 @@ export function moveMenuActionAfterAnchor(actions, actionValue, anchorValue) {
   return list;
 }
 
+const LEGACY_BUNDLE_INSERT_INDEX = 7;
+
+function insertBundleAction(actions, bundleAction, index) {
+  if (!bundleAction || actions.some((action) => action.value === "add-to-bundle")) {
+    return actions;
+  }
+  return actions.toSpliced(index, 0, bundleAction);
+}
+
 /**
  * Process listing: Configure → AI Studio MCP → Add to Bundle (matches Screen listing).
+ * Without MCP, the legacy order is kept (Add to Bundle at index 7, no reordering).
  * @param {object[]} processActions
  * @param {object} [bundleAction]
  * @returns {object[]}
  */
 export function buildProcessListingMenuActions(processActions, bundleAction = ADD_TO_BUNDLE_ACTION) {
+  if (!Array.isArray(processActions)) {
+    return processActions;
+  }
+  if (!isMcpStudioAvailable()) {
+    return insertBundleAction(processActions, bundleAction, LEGACY_BUNDLE_INSERT_INDEX);
+  }
   let actions = moveMenuActionAfterAnchor(
     processActions,
     "edit-item",
@@ -128,12 +144,9 @@ export function buildProcessListingMenuActions(processActions, bundleAction = AD
       AI_STUDIO_MCP_MENU_VALUE,
     );
   }
-  if (!bundleAction || actions.some((action) => action.value === "add-to-bundle")) {
-    return actions;
-  }
   const projectIndex = actions.findIndex(
     (action) => action.value === "add-to-project",
   );
-  const insertBundleAt = projectIndex >= 0 ? projectIndex + 1 : 7;
-  return actions.toSpliced(insertBundleAt, 0, bundleAction);
+  const insertBundleAt = projectIndex >= 0 ? projectIndex + 1 : LEGACY_BUNDLE_INSERT_INDEX;
+  return insertBundleAction(actions, bundleAction, insertBundleAt);
 }

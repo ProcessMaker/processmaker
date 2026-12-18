@@ -737,6 +737,7 @@ export default {
       if (!this.canGenerate) {
         return;
       }
+      this.stopVoiceInput();
       this.generatedPrompt = this.buildPromptText();
       this.modalPhase = "preview";
       this.promptCopied = false;
@@ -772,7 +773,9 @@ export default {
         return studioPrompt;
       }
 
-      const withPlugin = this.setupProfile === "pm4";
+      // Migration also runs in a plugin workspace; only pm4-classic is platform-only.
+      const withPlugin = this.setupProfile !== "pm4-classic";
+      const hasRepoFields = this.setupWithVuePlugin;
       const setupPrompt = buildMcpSetupPrompt({
         origin: this.origin,
         profile: this.setupProfile,
@@ -781,8 +784,8 @@ export default {
           || this.assetContext.assetName,
         withPlugin,
         pluginName: withPlugin ? this.effectivePluginName : "",
-        repoUrl: withPlugin ? this.pluginRepositoryUrl.trim() : "",
-        branch: withPlugin ? this.pluginBranch.trim() : "",
+        repoUrl: hasRepoFields ? this.pluginRepositoryUrl.trim() : "",
+        branch: hasRepoFields ? this.pluginBranch.trim() : "",
         pluginMode: "create",
       });
 

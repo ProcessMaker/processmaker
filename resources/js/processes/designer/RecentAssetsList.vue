@@ -259,33 +259,25 @@ export default {
      * get assets actions
      */
     getActions(data) {
-      let actions = [];
       switch (data.asset_type) {
         case "Process":
-          actions = this.addBundleAction(this.processActions, 7);
-          break;
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(this.processActions, 7));
         case "Screen":
-          actions = this.addBundleAction(
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(
             this.screenActions.filter((object) => object.value !== "duplicate-item"),
             3,
-          );
-          break;
+          ));
         case "Script":
-          actions = this.addBundleAction(this.scriptActions, 3);
-          break;
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(this.scriptActions, 3));
         case "Data Source":
-          actions = this.addBundleAction(this.dataSourceActions, 2);
-          break;
+          return this.addBundleAction(this.dataSourceActions, 2);
         case "Decision Table":
-          actions = this.addBundleAction(this.decisionTableActions, 2);
-          break;
+          return this.addBundleAction(this.decisionTableActions, 2);
         case "Flow Genie":
-          actions = this.addBundleAction(this.flowGenieActions, 2);
-          break;
+          return this.addBundleAction(this.flowGenieActions, 2);
         default:
-          actions = [];
+          return [];
       }
-      return augmentActionsWithAiStudioMcp(actions);
     },
     /**
      * get asset menu divider
