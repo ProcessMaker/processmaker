@@ -59,6 +59,10 @@
         :asset-id="processId"
         :current-user-id="currentUserId"
       />
+      <ai-studio-mcp-modal
+        ref="aiStudioMcpModal"
+        :context="aiStudioMcpContext"
+      />
     </b-card>
   </b-container>
 </template>
@@ -69,6 +73,9 @@ import CreateTemplateModal from "../../../components/templates/CreateTemplateMod
 import CreatePmBlockModal from "../../../components/pm-blocks/CreatePmBlockModal.vue";
 import autosaveMixins from "../../../modules/autosave/mixins";
 import AssetRedirectMixin from "../../../components/shared/AssetRedirectMixin";
+import aiStudioMcpMixin from "../../../mcp/aiStudioMcpMixin";
+import { AI_STUDIO_MCP_MENU_ACTION } from "../../../mcp/ellipsisMenuAiStudioMcp";
+import { isMcpStudioAvailable } from "../../../mcp/aiStudioMcpRegistry";
 
 const asVueComponent = (component) => {
   if (!component || typeof component === "function" || Object.isExtensible(component)) {
@@ -85,7 +92,7 @@ export default {
     CreateTemplateModal,
     CreatePmBlockModal,
   },
-  mixins: [...autosaveMixins, AssetRedirectMixin],
+  mixins: [...autosaveMixins, AssetRedirectMixin, aiStudioMcpMixin],
   props: {
     showToolbar: {
       type: Boolean,
@@ -197,8 +204,28 @@ export default {
     });
     // Display version indicator.
     this.setVersionIndicator();
+    this.registerAiStudioMcpMenuAction();
   },
   methods: {
+    registerAiStudioMcpMenuAction() {
+      if (!isMcpStudioAvailable() || !this.$refs.modeler?.registerMenuAction) {
+        return;
+      }
+      this.$refs.modeler.registerMenuAction({
+        ...AI_STUDIO_MCP_MENU_ACTION,
+        content: this.$t(AI_STUDIO_MCP_MENU_ACTION.content),
+        handler: () => this.openAiStudioMcp(),
+      });
+    },
+    openAiStudioMcp() {
+      this.onAiStudioMcpSelected(
+        {
+          id: this.processId,
+          name: this.processName,
+        },
+        { assetType: "process" },
+      );
+    },
     updateBpmnValidations() {
       const { warnings } = this;
       if (warnings instanceof Array) {

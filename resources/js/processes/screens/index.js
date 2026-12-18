@@ -1,4 +1,5 @@
 import Vue from "vue";
+import "../../mcp/bootstrapAiStudioMcpUi";
 import ScreenListing from "./components/ScreenListing";
 import CreateScreenModal from "./components/CreateScreenModal";
 import CategorySelect from "../categories/components/CategorySelect";

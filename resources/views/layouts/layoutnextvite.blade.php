@@ -139,6 +139,8 @@
 <script>
   window.temporal = window.temporal || {};
   window.temporal.packages = @json(\App::make(ProcessMaker\Managers\PackageManager::class)->listPackages());
+  window.temporal.mcpStudioAvailable = @json(\ProcessMaker\Mcp\McpStudioAvailability::isAvailable());
+  window.temporal.pm3ToPm4MigrationEnabled = @json(\ProcessMaker\Mcp\McpStudioAvailability::isMigrationEnabled());
   window.packages = window.temporal.packages;
 </script>
 

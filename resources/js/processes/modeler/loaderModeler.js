@@ -6,6 +6,7 @@ import "../../next/libraries/modelerInspector";
 import * as ScreenBuilder from "@processmaker/screen-builder";
 import * as ModelerLib from "@processmaker/modeler";
 import VueFormElementsPlugin from "@processmaker/vue-form-elements";
+import "../../mcp/bootstrapAiStudioMcpUi";
 
 import("@processmaker/screen-builder/dist/vue-form-builder.css");
 import("@processmaker/vue-form-elements/dist/vue-form-elements.css");
