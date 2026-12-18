@@ -266,14 +266,23 @@
         </div>
       </div>
 
-      <span v-if="!embedded" class="ai-studio-mcp-compose__cancel">
-        <button type="button" class="btn btn-link btn-sm text-muted" @click="$emit('close')">
-          {{ $t("Cancel") }}
-        </button>
-      </span>
     </div>
 
-    <div v-else class="ai-studio-mcp-preview">
+    <div
+      v-if="!embedded && modalPhase === 'compose'"
+      class="ai-studio-mcp-compose__footer"
+    >
+      <button
+        type="button"
+        class="ai-studio-mcp-compose__cancel-btn"
+        data-cy="ai-studio-mcp-cancel"
+        @click="$emit('close')"
+      >
+        {{ $t("Cancel") }}
+      </button>
+    </div>
+
+    <div v-if="modalPhase === 'preview'" class="ai-studio-mcp-preview">
         <h2 class="ai-studio-mcp-compose__headline">
           {{ $t("Edit your prompt") }}
         </h2>
@@ -1178,10 +1187,39 @@ export default {
   margin-bottom: 0.5rem;
 }
 
-.ai-studio-mcp-compose__cancel {
-  display: block;
-  text-align: center;
-  margin-top: 1.5rem;
+.ai-studio-mcp-compose__footer {
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #e8ecf2;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ai-studio-mcp-compose__cancel-btn {
+  margin: 0;
+  padding: 0.5rem 1.15rem;
+  border: 1px solid #d0d7e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #556271;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+
+  &:hover {
+    background: #f4f6f9;
+    border-color: #b8c4d4;
+    color: #42526e;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(21, 114, 194, 0.25);
+  }
 }
 
 .ai-studio-mcp-preview__lede {

@@ -102,7 +102,7 @@ export default {
 }
 
 .ai-studio-mcp-modal__body {
-  padding: 1.85rem 2rem 1.6rem;
+  padding: 1.85rem 2rem 1.75rem;
   background: linear-gradient(180deg, #fbfcfe 0%, #fff 120px);
 }
 </style>
