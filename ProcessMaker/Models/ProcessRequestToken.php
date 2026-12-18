@@ -999,10 +999,13 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     /**
      * Fire Eloquent "updated"/"saved" after raw SQL persistence and syncChanges().
      * Also runs Searchable/Scout listeners registered on saved.
+     * Pass $wasUpdated = false for clean saves: Eloquent fires only "saved" when nothing changed.
      */
-    public function dispatchUpdatedAndSavedForRawPersist(): void
+    public function dispatchUpdatedAndSavedForRawPersist(bool $wasUpdated = true): void
     {
-        $this->fireModelEvent('updated', false);
+        if ($wasUpdated) {
+            $this->fireModelEvent('updated', false);
+        }
         $this->fireModelEvent('saved', false);
     }
 

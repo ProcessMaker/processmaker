@@ -152,6 +152,94 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertSame([$tokenId], $savedIds);
     }
 
+    public function testCleanTokenPersistFiresOnlySavedAndKeepsUpdatedAt(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+            'updated_at' => now()->subDay(),
+        ]);
+        $token->refresh();
+        $originalUpdatedAt = $token->updated_at;
+
+        $updatedCount = 0;
+        $savedCount = 0;
+        ProcessRequestToken::updated(static function () use (&$updatedCount): void {
+            $updatedCount++;
+        });
+        ProcessRequestToken::saved(static function () use (&$savedCount): void {
+            $savedCount++;
+        });
+
+        app(TokenPersistenceRawRepository::class)->saveCompletedToken($token);
+
+        $this->assertSame(0, $updatedCount);
+        $this->assertSame(1, $savedCount);
+        $this->assertFalse($token->isDirty('updated_at'));
+
+        $token->refresh();
+        $this->assertTrue($token->updated_at->equalTo($originalUpdatedAt));
+    }
+
+    public function testCompleteThenCloseSameTokenKeepsCompletedAtMs(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+            'completed_at' => null,
+            'completed_at_ms' => null,
+        ]);
+        $repository = app(TokenPersistenceRawRepository::class);
+
+        $this->travelTo(now()->startOfSecond());
+        $token->status = 'COMPLETED';
+        $token->completed_at = now();
+        $repository->saveCompletedToken($token);
+        $completedAtMs = DB::selectOne('SELECT completed_at_ms FROM process_request_tokens WHERE id = ?', [$token->id])->completed_at_ms;
+        $this->assertNotNull($completedAtMs);
+        $this->assertFalse($token->isDirty('completed_at'));
+
+        $this->travel(5)->seconds();
+        $token->status = 'CLOSED';
+        $repository->saveClosedToken($token);
+
+        $row = DB::selectOne('SELECT status, completed_at_ms FROM process_request_tokens WHERE id = ?', [$token->id]);
+        $this->assertSame('CLOSED', $row->status);
+        $this->assertSame($completedAtMs, $row->completed_at_ms);
+    }
+
+    public function testRawTokenPersistKeepsUnwrittenColumnsDirty(): void
+    {
+        $request = ProcessRequest::factory()->create();
+        $token = ProcessRequestToken::factory()->create([
+            'process_request_id' => $request->id,
+            'process_id' => $request->process_id,
+            'status' => 'ACTIVE',
+            'element_name' => 'Original',
+        ]);
+
+        $token->status = 'COMPLETED';
+        $token->completed_at = now();
+        // element_name is not part of the completed raw payload.
+        $token->element_name = 'Pending Eloquent Save';
+
+        app(TokenPersistenceRawRepository::class)->saveCompletedToken($token);
+
+        $this->assertFalse($token->isDirty('status'));
+        $this->assertTrue($token->isDirty('element_name'));
+
+        $token->save();
+        $this->assertDatabaseHas('process_request_tokens', [
+            'id' => $token->id,
+            'status' => 'COMPLETED',
+            'element_name' => 'Pending Eloquent Save',
+        ]);
+    }
+
     public function testSaveCompletedTokenPersistsCompletedAtMsFromSavingObserver(): void
     {
         $request = ProcessRequest::factory()->create();
@@ -334,6 +422,28 @@ class TokenPersistenceRawRepositoryTest extends TestCase
         $this->assertSame([$requestId], $savingIds);
         $this->assertSame([$requestId], $updatedIds);
         $this->assertSame([$requestId], $savedIds);
+    }
+
+    public function testPersistInstanceUpdatedMarksWrittenColumnsAsPersisted(): void
+    {
+        $request = ProcessRequest::factory()->create([
+            'data' => ['existing' => 'value'],
+            'execution_revision' => 0,
+        ]);
+        $request->loadProcessRequestInstance();
+        $request->getDataStore()->putData('new_key', 'new_value');
+
+        $repository = app(TokenPersistenceRawRepository::class);
+        $repository->persistInstanceUpdated($request);
+
+        $this->assertFalse($request->isDirty('data'));
+        $this->assertFalse($request->isDirty('execution_revision'));
+
+        $repository->persistInstanceUpdated($request);
+
+        $request->refresh();
+        $this->assertSame(2, (int) $request->execution_revision);
+        $this->assertSame('new_value', $request->data['new_key']);
     }
 
     public function testPersistInstanceUpdatedAbortsWhenSavingListenerReturnsFalse(): void
