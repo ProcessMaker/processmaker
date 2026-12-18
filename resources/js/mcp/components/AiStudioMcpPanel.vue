@@ -346,7 +346,7 @@ import {
   createSpeechRecognition,
   isSpeechRecognitionSupported,
 } from "../../shared/speechRecognition";
-import { extractRepoName, stripUrlUserInfo } from "../../admin/plugins/mcpSetupPrompt";
+import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
 import { createPromptLoader, variantForProfile } from "../promptsApi";
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";

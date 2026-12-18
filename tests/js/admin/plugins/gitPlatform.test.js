@@ -1,4 +1,6 @@
-import { gitHostOf, gitPlatformOf } from "../../../../resources/js/admin/plugins/mcpSetupPrompt";
+import {
+  extractRepoName, gitHostOf, gitPlatformOf, stripUrlUserInfo,
+} from "../../../../resources/js/mcp/repoUrl";
 
 describe("gitHostOf", () => {
   it.each([
@@ -39,5 +41,25 @@ describe("gitPlatformOf", () => {
     ["", "unknown"],
   ])("classifies %s as %s", (url, platform) => {
     expect(gitPlatformOf(url)).toBe(platform);
+  });
+});
+
+describe("stripUrlUserInfo", () => {
+  it.each([
+    "https://user:secret@github.com/org/x.git",
+    "https://ghp_token123@github.com/org/x.git",
+    " https://user:secret@github.com/org/x.git\n",
+  ])("drops the credentials of %j", (url) => {
+    expect(stripUrlUserInfo(url)).toBe("https://github.com/org/x.git");
+  });
+});
+
+describe("extractRepoName", () => {
+  it.each([
+    ["https://github.com/org/x.git", "x"],
+    ["https://github.com/org/x/", "x"],
+    ["", ""],
+  ])("reads the name of %j", (url, name) => {
+    expect(extractRepoName(url)).toBe(name);
   });
 });

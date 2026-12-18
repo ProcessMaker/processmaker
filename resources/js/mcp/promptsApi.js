@@ -2,7 +2,7 @@
  * Client for the PM Studio MCP prompt templates. The prompt text lives in mcp-studio, never here.
  */
 import debounce from "lodash/debounce";
-import { stripUrlUserInfo } from "../admin/plugins/mcpSetupPrompt";
+import { stripUrlUserInfo } from "./repoUrl";
 
 export const PROMPTS_RENDER_URL = "mcp-studio/prompts/render";
 
