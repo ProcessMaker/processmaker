@@ -31,14 +31,12 @@ final class McpStudioAvailability
 
     public static function isAvailable(): bool
     {
-        if (!self::isEnabled()) {
-            return false;
-        }
+        return self::isEnabled()
+            && (app()->providerIsLoaded(self::MCP_STUDIO_PACKAGE_PROVIDER) || self::isPluginInstalled());
+    }
 
-        if (app()->providerIsLoaded(self::MCP_STUDIO_PACKAGE_PROVIDER)) {
-            return true;
-        }
-
+    private static function isPluginInstalled(): bool
+    {
         if (class_exists(PluginManager::class)) {
             foreach (app(PluginManager::class)->list() as $plugin) {
                 if (($plugin['name'] ?? '') === self::PLUGIN_DIRECTORY
