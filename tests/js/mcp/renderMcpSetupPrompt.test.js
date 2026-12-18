@@ -67,6 +67,16 @@ describe("buildSetupPromptPayload", () => {
 
     expect(JSON.stringify(payload)).not.toContain("ghp_secret");
   });
+
+  it.each([
+    "https://user:ghp_secret@github.com/org/x.git",
+    "https://ghp_secret@github.com/org/x.git",
+  ])("strips userinfo from repo_url %s", (repoUrl) => {
+    const payload = buildSetupPromptPayload({ origin, profile: "pm4", withPlugin: true, repoUrl });
+
+    expect(payload.repo_url).toBe("https://github.com/org/x.git");
+    expect(JSON.stringify(payload)).not.toContain("ghp_secret");
+  });
 });
 
 describe("renderMcpSetupPrompt", () => {
@@ -77,6 +87,15 @@ describe("renderMcpSetupPrompt", () => {
 
     await expect(renderMcpSetupPrompt(options, client)).resolves.toBe("RENDERED");
     expect(client.post).toHaveBeenCalledWith(PROMPT_RENDER_PATH, buildSetupPromptPayload(options));
+  });
+
+  it("redacts URL userinfo from the rendered content", async () => {
+    const content = "PLUGIN_REPO=https://user:ghp_secret@github.com/org/x.git\n\nclone https://ghp_secret@gitlab.com/o/r";
+    const client = { post: jest.fn().mockResolvedValue({ data: { content } }) };
+
+    await expect(renderMcpSetupPrompt(options, client)).resolves.toBe(
+      "PLUGIN_REPO=https://github.com/org/x.git\n\nclone https://gitlab.com/o/r",
+    );
   });
 
   it("falls back to the local builder when the endpoint fails", async () => {

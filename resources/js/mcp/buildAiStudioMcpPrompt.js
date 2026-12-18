@@ -11,6 +11,18 @@ const PROCESS_STRATEGY_LABELS = {
 };
 
 /**
+ * @param {string[]} attachmentNames
+ * @returns {string[]} Empty when there are no attachments, otherwise a single line
+ */
+export function buildAttachmentLines(attachmentNames = []) {
+  const attachments = (attachmentNames || []).map((name) => cleanLine(name)).filter(Boolean);
+
+  return attachments.length
+    ? [`Attachments (attach them again in this session): ${attachments.join(", ")}`]
+    : [];
+}
+
+/**
  * Asset context and user request appended after the setup prompt rendered by mcp-studio.
  * @param {object} options
  * @param {string} options.assetType
@@ -29,7 +41,6 @@ export function buildAssetRequestBlock({
   attachmentNames = [],
   processStrategy = "",
 }) {
-  const attachments = (attachmentNames || []).map((name) => cleanLine(name)).filter(Boolean);
   const strategyLabel = PROCESS_STRATEGY_LABELS[processStrategy] || "";
 
   return [
@@ -37,9 +48,7 @@ export function buildAssetRequestBlock({
     `Asset ID: ${assetId}`,
     `Asset name: ${cleanLine(assetName)}`,
     ...(strategyLabel ? [`Process strategy: ${strategyLabel}`] : []),
-    ...(attachments.length
-      ? [`Attachments (attach them again in this session): ${attachments.join(", ")}`]
-      : []),
+    ...buildAttachmentLines(attachmentNames),
     "",
     String(userRequest ?? "").trim(),
   ].join("\n");

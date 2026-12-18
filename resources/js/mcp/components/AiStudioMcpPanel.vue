@@ -332,6 +332,7 @@ import {
 } from "../../admin/plugins/mcpSetupPrompt";
 import {
   buildAssetRequestBlock,
+  buildAttachmentLines,
   PROCESS_STRATEGY,
 } from "../buildAiStudioMcpPrompt";
 import { renderMcpSetupPrompt } from "../renderMcpSetupPrompt";
@@ -389,6 +390,7 @@ export default {
       generatedPrompt: "",
       promptCopied: false,
       isGeneratingPrompt: false,
+      promptRequestId: 0,
       isListening: false,
       voiceBaseText: "",
       speechRecognition: null,
@@ -556,6 +558,8 @@ export default {
     },
     resetForm() {
       this.stopVoiceInput();
+      this.promptRequestId += 1;
+      this.isGeneratingPrompt = false;
       this.userRequest = "";
       this.attachmentFileList = [];
       this.processStrategy = PROCESS_STRATEGY.CREATE_INDEPENDENT;
@@ -742,12 +746,21 @@ export default {
         return;
       }
       this.stopVoiceInput();
+      this.promptRequestId += 1;
+      const requestId = this.promptRequestId;
       this.isGeneratingPrompt = true;
+      let prompt;
       try {
-        this.generatedPrompt = await this.buildPromptText();
+        prompt = await this.buildPromptText();
       } finally {
-        this.isGeneratingPrompt = false;
+        if (requestId === this.promptRequestId) {
+          this.isGeneratingPrompt = false;
+        }
       }
+      if (requestId !== this.promptRequestId) {
+        return;
+      }
+      this.generatedPrompt = prompt;
       this.modalPhase = "preview";
       this.promptCopied = false;
       this.$nextTick(() => this.focusPromptEditor({ selectAll: true }));
@@ -781,7 +794,12 @@ export default {
         pluginMode: "create",
       });
 
-      return `${setupPrompt.trimEnd()}\n\n${this.userRequest.trim()}`;
+      const requestBlock = [
+        ...buildAttachmentLines(this.attachmentNames),
+        this.userRequest.trim(),
+      ].join("\n\n");
+
+      return `${setupPrompt.trimEnd()}\n\n${requestBlock}`;
     },
     async buildAssetPromptText() {
       // Without a project id the title is only the category name, so it is not a Designer Project.

@@ -1,5 +1,6 @@
 import {
   buildAssetRequestBlock,
+  buildAttachmentLines,
   PROCESS_STRATEGY,
 } from "../../../resources/js/mcp/buildAiStudioMcpPrompt";
 
@@ -36,5 +37,18 @@ describe("buildAssetRequestBlock", () => {
     expect(block).not.toContain("Process strategy");
     expect(block).not.toContain("Attachments");
     expect(block.endsWith("\n\nAdd manager approval")).toBe(true);
+  });
+});
+
+describe("buildAttachmentLines", () => {
+  it("lists cleaned attachment names on a single line", () => {
+    expect(buildAttachmentLines(["sow.pdf", "  notes \n v2.docx ", ""])).toEqual([
+      "Attachments (attach them again in this session): sow.pdf, notes v2.docx",
+    ]);
+  });
+
+  it("returns no lines without attachments", () => {
+    expect(buildAttachmentLines([])).toEqual([]);
+    expect(buildAttachmentLines(null)).toEqual([]);
   });
 });
