@@ -55,6 +55,11 @@ export default {
               case 'add-to-project':
                 this.showAddToProjectModal(data.title || data.name, data.id);
                 break;
+              case 'ai-studio-mcp':
+                if (typeof this.onAiStudioMcpSelected === 'function') {
+                  this.onAiStudioMcpSelected(data, { assetType: 'script' });
+                }
+                break;
             }
         },
     },

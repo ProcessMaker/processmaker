@@ -57,6 +57,11 @@ export default {
               case 'create-template':
                 this.showCreateTemplateModal(data.title, data.id, data.type);
                 break;
+              case 'ai-studio-mcp':
+                if (typeof this.onAiStudioMcpSelected === 'function') {
+                  this.onAiStudioMcpSelected(data, { assetType: 'screen' });
+                }
+                break;
             }
           } else {
               switch (actionType) {

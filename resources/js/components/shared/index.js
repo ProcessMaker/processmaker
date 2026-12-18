@@ -67,6 +67,13 @@ import TaskTooltip from "../../tasks/components/TaskTooltip.vue";
 import Recommendations from "../../components/Recommendations.vue"
 import ProgressLoader from "../common/ProgressLoader.vue";
 import AddToBundle from "./AddToBundle.vue";
+import AiStudioMcpModal from "../../mcp/components/AiStudioMcpModal.vue";
+import aiStudioMcpMixin from "../../mcp/aiStudioMcpMixin";
+import {
+  augmentActionsWithAiStudioMcp,
+  AI_STUDIO_MCP_MENU_VALUE,
+} from "../../mcp/ellipsisMenuAiStudioMcp";
+import { bootstrapAiStudioMcpUi } from "../../mcp/bootstrapAiStudioMcpUi";
 
 export * from "../../../jscomposition/base/table/index";
 export * from "../../../jscomposition/system/index";
@@ -137,6 +144,11 @@ export {
   Recommendations,
   ProgressLoader,
   AddToBundle,
+  AiStudioMcpModal,
+  aiStudioMcpMixin,
+  augmentActionsWithAiStudioMcp,
+  AI_STUDIO_MCP_MENU_VALUE,
+  bootstrapAiStudioMcpUi,
   buildMcpSetupPrompt,
   extractRepoName,
   gitHostOf,

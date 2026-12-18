@@ -34,38 +34,37 @@
       </span>
     </template>
     <div v-if="divider === true">
-      <b-dropdown-item
-        v-for="action in filterAboveDivider"
-        :key="action.value"
-        :href="action.link ? itemLink(action, data) : null"
-        class="ellipsis-dropdown-item mx-auto"
-        :data-test="action.dataTest"
-        @click="!action.link ? onClick(action, data) : null"
-      >
-        <div class="ellipsis-dropdown-content">
-          <i
-            class="pr-1 fa-fw"
-            :class="action.icon"
-          />
-          <span>{{ $t(action.content) }}</span>
-        </div>
-      </b-dropdown-item>
+      <template v-for="(action, actionIndex) in filterAboveDivider">
+        <b-dropdown-divider
+          v-if="action.value === 'divider'"
+          :key="`above-divider-${actionIndex}`"
+        />
+        <ellipsis-menu-dropdown-item
+          v-else
+          :key="action.value || `above-${actionIndex}`"
+          :action="action"
+          :data="data"
+          :mcp-menu-value="aiStudioMcpMenuValue"
+          :resolve-link="itemLink"
+          @select="onClick"
+        />
+      </template>
       <b-dropdown-divider />
-      <b-dropdown-item
-        v-for="action in filterBelowDivider"
-        :key="action.value"
-        :href="action.link ? itemLink(action, data) : null"
-        class="ellipsis-dropdown-item mx-auto"
-        @click="!action.link ? onClick(action, data) : null"
-      >
-        <div class="ellipsis-dropdown-content">
-          <i
-            class="pr-1 fa-fw"
-            :class="action.icon"
-          />
-          <span>{{ $t(action.content) }}</span>
-        </div>
-      </b-dropdown-item>
+      <template v-for="(action, actionIndex) in filterBelowDivider">
+        <b-dropdown-divider
+          v-if="action.value === 'divider'"
+          :key="`below-divider-${actionIndex}`"
+        />
+        <ellipsis-menu-dropdown-item
+          v-else
+          :key="action.value || `below-${actionIndex}`"
+          :action="action"
+          :data="data"
+          :mcp-menu-value="aiStudioMcpMenuValue"
+          :resolve-link="itemLink"
+          @select="onClick"
+        />
+      </template>
     </div>
     <div v-else>
       <div>
@@ -82,27 +81,20 @@
           />
         </b-input-group>
       </div>
-      <div v-for="action in filterActions" :key="action.value">
+      <div
+        v-for="(action, actionIndex) in filterActions"
+        :key="action.value && action.value !== 'divider' ? action.value : `action-${actionIndex}`"
+      >
         <div v-if="action.value !== 'edit-launchpad' || isProcessesCatalogueInUrl()">
           <b-dropdown-divider v-if="action.value == 'divider'"/>
-          <b-dropdown-item
+          <ellipsis-menu-dropdown-item
             v-else
-            :key="action.value"
-            :href="action.link ? itemLink(action, data) : null"
-            class="ellipsis-dropdown-item mx-auto"
-            @click="!action.link ? onClick(action, data) : null"
-            :data-test="action.dataTest"
-          >
-            <div class="ellipsis-dropdown-content">
-              <i
-                v-if="!action.image"
-                class="pr-1 fa-fw"
-                :class="action.icon"
-              />
-              <img v-if="action.image" :src="action.image" :alt="$t('Priority')">
-              <span>{{ $t(action.content) }}</span>
-            </div>
-          </b-dropdown-item>
+            :action="action"
+            :data="data"
+            :mcp-menu-value="aiStudioMcpMenuValue"
+            :resolve-link="itemLink"
+            @select="onClick"
+          />
         </div>
       </div>
     </div>
@@ -111,11 +103,16 @@
 
 <script>
 import { Parser } from "expr-eval";
-import Mustache from 'mustache';
+import Mustache from "mustache";
+import { AI_STUDIO_MCP_MENU_VALUE } from "../../mcp/ellipsisMenuAiStudioMcp";
+import EllipsisMenuDropdownItem from "./EllipsisMenuDropdownItem.vue";
 import PmqlInput from "./PmqlInput.vue";
 
 export default {
-  components: { PmqlInput },
+  components: {
+    EllipsisMenuDropdownItem,
+    PmqlInput,
+  },
   filters: { },
   mixins: [],
   props: [
@@ -139,6 +136,7 @@ export default {
     return {
       active: false,
       lastProgress: 0,
+      aiStudioMcpMenuValue: AI_STUDIO_MCP_MENU_VALUE,
     };
   },
   computed: {
@@ -272,20 +270,6 @@ export default {
 
 <style lang="scss" scoped>
 @import "../../../sass/colors";
-
-.ellipsis-dropdown-main {
-}
-
-.ellipsis-dropdown-item {
-    border-radius: 4px;
-    width: 95%;
-}
-
-.ellipsis-dropdown-content {
-    color: #42526E;
-    font-size: 14px;
-    margin-left: -15px;
-}
 
 .ellipsis-menu-icon.no-padding {
   padding: 0 !important;

@@ -149,7 +149,8 @@
             "**/tests/js/SubmitMethod.test.js",
             "**/tests/js/admin/plugins/mcpSetupPrompt.test.js",
             "**/tests/js/admin/plugins/gitPlatform.test.js",
-            "**/tests/js/admin/plugins/installButtons.test.js"
+            "**/tests/js/admin/plugins/installButtons.test.js",
+            "**/tests/js/mcp/aiStudioMcpRegistry.test.js"
         ],
         "moduleNameMapper": {
             "@pmjs(.*)$": "<rootDir>/resources/js/$1"
