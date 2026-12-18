@@ -162,12 +162,21 @@ class TokenPersistenceRawRepository
             }
         }
 
-        if (!$token->isDirty($fieldsToPersist)) {
+        if ($token->isDirty($fieldsToPersist)) {
+            $this->writeToken($token, $tokenId, $fieldsToPersist, $useTransaction);
+        } else {
+            // Clean save: Eloquent skips the UPDATE and fires only "saved".
             $token->dispatchUpdatedAndSavedForRawPersist(false);
-
-            return true;
         }
 
+        return true;
+    }
+
+    /**
+     * @param list<string> $fieldsToPersist
+     */
+    private function writeToken(ProcessRequestToken $token, int $tokenId, array $fieldsToPersist, bool $useTransaction): void
+    {
         $updatedAt = Carbon::now();
         $token->updated_at = $updatedAt;
 
@@ -189,8 +198,6 @@ class TokenPersistenceRawRepository
         };
 
         $useTransaction ? DB::transaction($persist) : $persist();
-
-        return true;
     }
 
     /**
