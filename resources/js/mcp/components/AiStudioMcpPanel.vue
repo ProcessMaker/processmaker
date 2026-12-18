@@ -404,7 +404,7 @@ export default {
       }
       if (
         this.isCreateProjectMode
-        && profile === "pm4"
+        && profile !== "pm4-classic"
         && !this.pluginNameTouched
       ) {
         this.pluginName = this.suggestedPluginName;
@@ -499,11 +499,11 @@ export default {
       }
       return this.$t("Describe your request, then review and copy the prompt.");
     },
-    setupWithVuePlugin() {
-      return this.setupProfile === "pm4";
+    setupUsesPluginWorkspace() {
+      return this.setupProfile !== "pm4-classic";
     },
     showPluginFields() {
-      return this.isCreateProjectMode && this.setupWithVuePlugin && this.modalPhase === "compose";
+      return this.isCreateProjectMode && this.setupUsesPluginWorkspace && this.modalPhase === "compose";
     },
     suggestedPluginName() {
       return slugifyPluginName(
@@ -773,9 +773,7 @@ export default {
         return studioPrompt;
       }
 
-      // Migration also runs in a plugin workspace; only pm4-classic is platform-only.
-      const withPlugin = this.setupProfile !== "pm4-classic";
-      const hasRepoFields = this.setupWithVuePlugin;
+      const withPlugin = this.setupUsesPluginWorkspace;
       const setupPrompt = buildMcpSetupPrompt({
         origin: this.origin,
         profile: this.setupProfile,
@@ -784,8 +782,8 @@ export default {
           || this.assetContext.assetName,
         withPlugin,
         pluginName: withPlugin ? this.effectivePluginName : "",
-        repoUrl: hasRepoFields ? this.pluginRepositoryUrl.trim() : "",
-        branch: hasRepoFields ? this.pluginBranch.trim() : "",
+        repoUrl: withPlugin ? this.pluginRepositoryUrl.trim() : "",
+        branch: withPlugin ? this.pluginBranch.trim() : "",
         pluginMode: "create",
       });
 
