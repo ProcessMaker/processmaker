@@ -1087,6 +1087,27 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     }
 
     /**
+     * Fire Eloquent "saving" for raw SQL persistence paths that skip save().
+     * Call while attributes are still dirty (e.g. before syncChanges).
+     *
+     * @return mixed False when a listener aborts the save, otherwise the dispatcher result.
+     */
+    public function dispatchSavingForRawPersist(): mixed
+    {
+        return $this->fireModelEvent('saving');
+    }
+
+    /**
+     * Fire Eloquent "updated"/"saved" after raw SQL persistence and syncChanges().
+     * Also runs Searchable/Scout listeners registered on saved.
+     */
+    public function dispatchUpdatedAndSavedForRawPersist(): void
+    {
+        $this->fireModelEvent('updated', false);
+        $this->fireModelEvent('saved', false);
+    }
+
+    /**
      * Copy this request's case title fields to child subprocess requests.
      */
     public function propagateCaseTitleToChildRequests(): void
