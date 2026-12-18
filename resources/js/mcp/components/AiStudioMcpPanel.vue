@@ -56,6 +56,7 @@
             v-model="userRequest"
             class="ai-studio-mcp-composer__input"
             rows="5"
+            maxlength="10000"
             :placeholder="$t('Send a message to AI Studio MCP')"
             data-cy="ai-studio-mcp-request"
             @focus="composerFocused = true"
@@ -80,6 +81,8 @@
             :class="{ 'is-ready': canGenerate, 'is-listening': isListening }"
             :title="composerSubmitTitle"
             data-cy="ai-studio-mcp-generate"
+            :disabled="promptLoading"
+            :aria-busy="promptLoading ? 'true' : 'false'"
             @click="onComposerSubmitClick"
           >
             <i :class="composerSubmitIconClass" />
@@ -94,6 +97,23 @@
           @change="onFilesSelected"
         >
       </div>
+
+      <p
+        v-if="promptLoading"
+        class="ai-studio-mcp-compose__hint"
+        role="status"
+        data-cy="ai-studio-mcp-loading"
+      >
+        {{ $t("Generating the prompt...") }}
+      </p>
+      <p
+        v-if="promptError"
+        class="text-danger small mb-2"
+        role="alert"
+        data-cy="ai-studio-mcp-error"
+      >
+        {{ $t(promptError) }}
+      </p>
 
       <p class="ai-studio-mcp-compose__hint">
         {{ $t("File names are included in the prompt. Attach the files again in your AI agent.") }}
@@ -326,18 +346,16 @@ import {
   createSpeechRecognition,
   isSpeechRecognitionSupported,
 } from "../../shared/speechRecognition";
-import {
-  buildMcpSetupPrompt,
-  extractRepoName,
-  stripUrlUserInfo,
-} from "../../admin/plugins/mcpSetupPrompt";
-import {
-  buildAiStudioMcpPrompt,
-  PROCESS_STRATEGY,
-} from "../buildAiStudioMcpPrompt";
+import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
+import { createPromptLoader, variantForProfile } from "../promptsApi";
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";
 import { AI_STUDIO_SPARKLES_ICON } from "../aiStudioMcpIcons";
+
+const PROCESS_STRATEGY = {
+  CREATE_INDEPENDENT: "create_independent",
+  UPDATE_EXISTING: "update_existing",
+};
 
 const PLUGIN_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
@@ -388,12 +406,18 @@ export default {
       modalPhase: "compose",
       generatedPrompt: "",
       promptCopied: false,
+      promptLoading: false,
+      promptError: "",
       isListening: false,
       voiceBaseText: "",
       speechRecognition: null,
     };
   },
   watch: {
+    // An answer for older values must never be shown.
+    promptInputs() {
+      this.discardPromptRequest();
+    },
     userRequest() {
       this.$nextTick(() => this.resizeComposer());
     },
@@ -460,6 +484,9 @@ export default {
         : [];
       const uploaded = this.attachmentFileList.map((file) => file.name);
       return [...wizardNames, ...uploaded];
+    },
+    promptInputs() {
+      return this.assetContext ? JSON.stringify(this.buildPromptPayload()) : "";
     },
     canGenerate() {
       return this.userRequest.trim().length > 0 && !!this.assetContext;
@@ -534,7 +561,11 @@ export default {
       return Boolean(repoName && repoName !== this.effectivePluginName);
     },
   },
+  created() {
+    this.promptLoader = createPromptLoader();
+  },
   beforeDestroy() {
+    this.discardPromptRequest();
     this.stopVoiceInput();
   },
   methods: {
@@ -551,6 +582,7 @@ export default {
       });
     },
     resetForm() {
+      this.discardPromptRequest();
       this.stopVoiceInput();
       this.userRequest = "";
       this.attachmentFileList = [];
@@ -733,12 +765,28 @@ export default {
         this.$refs.requestInput?.focus();
       });
     },
-    showPromptPreview() {
-      if (!this.canGenerate) {
+    discardPromptRequest() {
+      this.promptLoader.cancel();
+      this.promptLoading = false;
+      this.promptError = "";
+    },
+    async showPromptPreview() {
+      if (!this.canGenerate || this.promptLoading) {
         return;
       }
       this.stopVoiceInput();
-      this.generatedPrompt = this.buildPromptText();
+      this.discardPromptRequest();
+      this.promptLoading = true;
+      const result = await this.promptLoader.load(this.buildPromptPayload());
+      if (!result) {
+        return;
+      }
+      this.promptLoading = false;
+      if (result.error) {
+        this.promptError = result.error;
+        return;
+      }
+      this.generatedPrompt = result.content;
       this.modalPhase = "preview";
       this.promptCopied = false;
       this.$nextTick(() => this.focusPromptEditor({ selectAll: true }));
@@ -753,41 +801,41 @@ export default {
         el.setSelectionRange(0, el.value.length);
       }
     },
-    buildPromptText() {
-      const studioPrompt = buildAiStudioMcpPrompt({
-        origin: this.origin,
-        assetType: this.assetContext.assetType,
-        assetId: this.assetContext.assetId,
-        assetName: this.assetContext.assetName,
-        designerProjectTitle: this.assetContext.designerProjectTitle,
-        designerProjectId: this.assetContext.designerProjectId,
-        userRequest: this.userRequest,
-        attachmentNames: this.attachmentNames,
-        processStrategy: this.showProcessStrategy
+    /** Fields of the prompt request. Creating a project also asks for the workspace setup. */
+    buildPromptPayload() {
+      const context = this.assetContext;
+      const title = context.designerProjectTitle || (this.isCreateProjectMode ? context.assetName : "");
+      const payload = {
+        scenario: "request",
+        pm_base_url: this.origin,
+        asset_type: String(context.assetType || "").toLowerCase(),
+        asset_id: context.assetId,
+        asset_name: context.assetName,
+        designer_project_id: context.designerProjectId,
+        designer_project_title: title,
+        user_request: this.userRequest,
+        attachment_names: this.attachmentNames,
+        process_strategy: this.showProcessStrategy
           ? this.processStrategy
           : PROCESS_STRATEGY.CREATE_INDEPENDENT,
-        setupProfile: this.isCreateProjectMode ? this.setupProfile : "",
-      });
+      };
 
-      if (!this.isCreateProjectMode || !this.assetContext) {
-        return studioPrompt;
+      if (!this.isCreateProjectMode) {
+        return payload;
       }
 
-      const withPlugin = this.setupUsesPluginWorkspace;
-      const setupPrompt = buildMcpSetupPrompt({
-        origin: this.origin,
-        profile: this.setupProfile,
-        designerProjectId: this.assetContext.designerProjectId,
-        designerProjectTitle: this.assetContext.designerProjectTitle
-          || this.assetContext.assetName,
-        withPlugin,
-        pluginName: withPlugin ? this.effectivePluginName : "",
-        repoUrl: withPlugin ? this.pluginRepositoryUrl.trim() : "",
-        branch: withPlugin ? this.pluginBranch.trim() : "",
-        pluginMode: "create",
-      });
+      payload.variant = variantForProfile(this.setupProfile);
+      if (!this.setupUsesPluginWorkspace) {
+        return payload;
+      }
 
-      return `${studioPrompt}\n\n${"=".repeat(72)}\n\n${setupPrompt}`;
+      return {
+        ...payload,
+        plugin_name: this.effectivePluginName,
+        repo_url: stripUrlUserInfo(this.pluginRepositoryUrl),
+        branch: this.pluginBranch.trim(),
+        plugin_mode: "create",
+      };
     },
     copyPrompt() {
       const previewEl = this.$refs.promptEditor;

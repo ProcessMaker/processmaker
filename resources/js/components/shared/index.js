@@ -30,8 +30,8 @@ import SelectTemplateModal from "../templates/SelectTemplateModal.vue";
 import SelectUserGroup from "./SelectUserGroup";
 import SidebarButton from "./SidebarButton";
 import {
-  buildMcpSetupPrompt, extractRepoName, gitHostOf, gitPlatformOf, stripUrlUserInfo,
-} from "../../admin/plugins/mcpSetupPrompt";
+  extractRepoName, gitHostOf, gitPlatformOf, stripUrlUserInfo,
+} from "../../mcp/repoUrl";
 import SidebarNav from "./SidebarNav";
 import SliderWithInput from "./SliderWithInput";
 import DownloadSvgButton from "./DownloadSvgButton.vue";
@@ -149,7 +149,6 @@ export {
   augmentActionsWithAiStudioMcp,
   AI_STUDIO_MCP_MENU_VALUE,
   bootstrapAiStudioMcpUi,
-  buildMcpSetupPrompt,
   extractRepoName,
   gitHostOf,
   gitPlatformOf,
