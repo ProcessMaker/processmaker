@@ -31,7 +31,7 @@ class ForkingWorker extends Worker
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     protected function runJob($job, $connectionName, WorkerOptions $options)
     {
@@ -63,7 +63,7 @@ class ForkingWorker extends Worker
 
         $this->childPid = $pid;
 
-        pcntl_waitpid($pid, $status);
+        $status = ForkIsolation::waitForChild($pid);
 
         $this->childPid = null;
 
@@ -77,7 +77,7 @@ class ForkingWorker extends Worker
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     protected function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options)
     {
@@ -110,7 +110,7 @@ class ForkingWorker extends Worker
                 ));
 
                 if ($this->cache && ($job->payload()['countCrashesAsExceptions'] ?? false)) {
-                    $this->cache->forget('job-processing:'.$job->uuid());
+                    $this->cache->forget('job-processing:' . $job->uuid());
                 }
             }
 
@@ -138,13 +138,13 @@ class ForkingWorker extends Worker
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     public function kill($status = 0, $options = null, $reason = null, $connectionName = null, $queue = null)
     {
         if ($this->childPid) {
             posix_kill($this->childPid, SIGKILL);
-            pcntl_waitpid($this->childPid, $waitStatus);
+            ForkIsolation::waitForChild($this->childPid);
             $this->childPid = null;
         }
 
@@ -178,7 +178,7 @@ class ForkingWorker extends Worker
             'Queue worker child terminated while running job [%s] (status=%s).',
             $job->getJobId(),
             pcntl_wifsignaled($status)
-                ? 'signal:'.pcntl_wtermsig($status)
+                ? 'signal:' . pcntl_wtermsig($status)
                 : (string) pcntl_wexitstatus($status)
         ));
 
