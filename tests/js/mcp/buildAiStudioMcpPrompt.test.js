@@ -1,43 +1,40 @@
 import {
-  buildAiStudioMcpPrompt,
+  buildAssetRequestBlock,
   PROCESS_STRATEGY,
 } from "../../../resources/js/mcp/buildAiStudioMcpPrompt";
 
-describe("buildAiStudioMcpPrompt", () => {
+describe("buildAssetRequestBlock", () => {
   const baseInput = {
-    origin: "https://pm4.test",
     assetType: "Process",
     assetId: 123,
     assetName: "Purchase Approval",
-    designerProjectTitle: "Finance",
-    designerProjectId: 42,
     userRequest: "Add manager approval",
     attachmentNames: ["spec.json"],
     processStrategy: PROCESS_STRATEGY.UPDATE_EXISTING,
   };
 
-  it("includes asset context, request, attachments and strategy", () => {
-    const prompt = buildAiStudioMcpPrompt(baseInput);
-    expect(prompt).toContain("AI STUDIO MCP");
-    expect(prompt).toContain("Asset type: Process");
-    expect(prompt).toContain("Asset ID: 123");
-    expect(prompt).toContain("Asset name: Purchase Approval");
-    expect(prompt).toContain("Designer project: Finance");
-    expect(prompt).toContain("Designer project ID: 42");
-    expect(prompt).toContain("Add manager approval");
-    expect(prompt).toContain("spec.json");
-    expect(prompt).not.toContain("PLUGINS");
-    expect(prompt).toContain("Update Existing Process");
-    expect(prompt).toContain("https://pm4.test/mcp/mcp-studio");
+  it("includes asset context, strategy, attachments and ends with the request", () => {
+    expect(buildAssetRequestBlock(baseInput)).toBe([
+      "Asset type: Process",
+      "Asset ID: 123",
+      "Asset name: Purchase Approval",
+      "Process strategy: Update Existing Process",
+      "Attachments (attach them again in this session): spec.json",
+      "",
+      "Add manager approval",
+    ].join("\n"));
   });
 
-  it("defaults attachments to None and strategy to create independent", () => {
-    const prompt = buildAiStudioMcpPrompt({
+  it("omits strategy and attachments for screens and scripts without files", () => {
+    const block = buildAssetRequestBlock({
       ...baseInput,
+      assetType: "Screen",
       attachmentNames: [],
-      processStrategy: PROCESS_STRATEGY.CREATE_INDEPENDENT,
+      processStrategy: "",
     });
-    expect(prompt).toContain("ATTACHMENTS\nNone");
-    expect(prompt).toContain("Create Independent Process");
+
+    expect(block).not.toContain("Process strategy");
+    expect(block).not.toContain("Attachments");
+    expect(block.endsWith("\n\nAdd manager approval")).toBe(true);
   });
 });

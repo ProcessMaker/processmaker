@@ -705,6 +705,7 @@ import DataLoading from "../../components/common/DataLoading.vue";
 import debounce from "lodash/debounce";
 import PluginOutput from "./components/PluginOutput.vue";
 import { buildMcpSetupPrompt } from "./mcpSetupPrompt";
+import { renderMcpSetupPrompt } from "../../mcp/renderMcpSetupPrompt";
 import { lockFormButtons, unlockFormButtons } from "./installButtons";
 
 const props = defineProps({
@@ -1154,14 +1155,37 @@ const validatePluginForm = () => {
 };
 
 // The Git token (plugin.gitToken) is deliberately not passed: it must never reach the prompt.
-const mcpPrompt = computed(() => {
-  return buildMcpSetupPrompt({
-    origin: window.location.origin,
-    repoUrl: plugin.url,
-    branch: plugin.branch,
-    profile: mcpProfile.value,
-  });
+const mcpPromptOptions = () => ({
+  origin: window.location.origin,
+  repoUrl: plugin.url,
+  branch: plugin.branch,
+  profile: mcpProfile.value,
 });
+
+// Shown at once with the local builder, then replaced by the PM Studio MCP templates.
+const mcpPrompt = ref(buildMcpSetupPrompt(mcpPromptOptions()));
+let mcpPromptRequest = 0;
+
+const refreshMcpPrompt = debounce(async () => {
+  const options = mcpPromptOptions();
+  if (!props.mcpStudioEnabled) {
+    mcpPrompt.value = buildMcpSetupPrompt(options);
+    return;
+  }
+  const request = ++mcpPromptRequest;
+  const content = await renderMcpSetupPrompt(options);
+  if (request === mcpPromptRequest) {
+    mcpPrompt.value = content;
+  }
+}, 300);
+
+watch(
+  () => [plugin.url, plugin.branch, mcpProfile.value],
+  () => refreshMcpPrompt(),
+  { immediate: true },
+);
+
+onUnmounted(() => refreshMcpPrompt.cancel());
 
 const copyMcpPrompt = () => {
   const onSuccess = () => {
