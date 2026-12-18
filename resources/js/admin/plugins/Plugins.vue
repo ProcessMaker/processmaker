@@ -1047,7 +1047,8 @@ const fetch = () => {
     .get("/plugins", { baseURL: "/api/1.0/" })
     .then((response) => {
       const plugins = response.data.data || [];
-      mcpStudioAvailable.value = plugins.some(
+      // Core also reports PM Studio MCP as available when it is a Composer package, which this list omits.
+      mcpStudioAvailable.value = window.temporal?.mcpStudioAvailable === true || plugins.some(
         (item) => item.name === MCP_STUDIO_PLUGIN_NAME
           && (item.enabled === true || String(item.enabled).toLowerCase() === "enabled"),
       );
