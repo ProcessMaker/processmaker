@@ -144,6 +144,10 @@
         :asset-id="processId"
         :asset-name="assetName"
       />
+      <ai-studio-mcp-modal
+        ref="aiStudioMcpModal"
+        :context="aiStudioMcpContext"
+      />
       <pagination-table
         :meta="data.meta"
         data-cy="process-pagination"
@@ -178,6 +182,8 @@ import paginationTable from "../../components/shared/PaginationTable.vue";
 import FilterTableBodyMixin from "../../components/shared/FilterTableBodyMixin";
 import AddToBundle from "../../components/shared/AddToBundle.vue";
 import ProcessMixin from "./ProcessMixin";
+import aiStudioMcpMixin from "../../mcp/aiStudioMcpMixin";
+import { buildProcessListingMenuActions } from "../../mcp/ellipsisMenuAiStudioMcp";
 
 const uniqIdsMixin = createUniqIdsMixin();
 
@@ -191,7 +197,7 @@ export default {
     paginationTable,
     AddToBundle,
   },
-  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, processNavigationMixin, FilterTableBodyMixin, ProcessMixin],
+  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, processNavigationMixin, FilterTableBodyMixin, ProcessMixin, aiStudioMcpMixin],
   props: ["filter", "id", "status", "permission", "isDocumenterInstalled", "pmql", "processName", "currentUserId"],
   data() {
     return {
@@ -271,14 +277,8 @@ export default {
   },
   computed: {
     processActionsWithAddToBundle() {
-      return this.processActions.toSpliced(7, 0, {
-        value: "add-to-bundle",
-        content: "Add to Bundle",
-        icon: "fp-add-outlined",
-        permission: "admin",
-        emit_on_root: 'add-to-bundle',
-      });
-    }
+      return buildProcessListingMenuActions(this.processActions);
+    },
   },
 };
 </script>

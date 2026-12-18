@@ -87,6 +87,10 @@
       </filter-table>
 
       <add-to-project-modal id="add-to-project-modal" ref="add-to-project-modal"  assetType="screen" :assetId="screenId" :assetName="assetName" :assignedProjects="assignedProjects"/>
+      <ai-studio-mcp-modal
+        ref="aiStudioMcpModal"
+        :context="aiStudioMcpContext"
+      />
     </div>
     <pagination-table
       :meta="data.meta"
@@ -162,11 +166,13 @@ import AddToBundle from "../../../components/shared/AddToBundle.vue";
 
 import { createUniqIdsMixin } from "vue-uniq-ids";
 import AddToProjectModal from "../../../components/shared/AddToProjectModal.vue";
+import aiStudioMcpMixin from "../../../mcp/aiStudioMcpMixin";
+import { augmentActionsWithAiStudioMcp } from "../../../mcp/ellipsisMenuAiStudioMcp";
 const uniqIdsMixin = createUniqIdsMixin();
 
 export default {
   components: { EllipsisMenu, AddToProjectModal, CreateTemplateModal, PaginationTable, AddToBundle },
-  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, screenNavigationMixin],
+  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, screenNavigationMixin, aiStudioMcpMixin],
   props: ["filter", "id", "permission", "currentUserId", "types"],
   data() {
     return {
@@ -263,13 +269,14 @@ export default {
   },
   computed: {
     screenActionsWithAddToBundle() {
-      return this.screenActions.toSpliced(3, 0, {
+      const withBundle = this.screenActions.toSpliced(3, 0, {
         value: "add-to-bundle",
         content: "Add to Bundle",
         icon: "fp-add-outlined",
         permission: "admin",
         emit_on_root: 'add-to-bundle',
       });
+      return augmentActionsWithAiStudioMcp(withBundle, { withInlineDivider: false });
     }
   },
   created () {

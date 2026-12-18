@@ -12,13 +12,19 @@
               v-for="(button, indexButton) in visibleItems(item)"
               :key="indexButton"
               :variant="button.variant || 'secondary'"
-              class="text-capitalize"
+              :class="['text-capitalize', button.buttonClass]"
               :title="button.title"
-              :data-cy="`toolbar-${button.id}`"
+              :data-cy="button.dataCy || `toolbar-${button.id}`"
               tabindex="1"
               @click="executeFunction(button.action)"
             >
-              <i :class="button.icon" />
+              <img
+                v-if="button.image"
+                :src="button.image"
+                class="toolbar-action-image mr-1"
+                :alt="''"
+              >
+              <i v-if="!button.image" :class="button.icon" />
               {{ button.name }}
             </b-button>
           </b-button-group>
@@ -26,13 +32,21 @@
           <b-button
             v-if="isVisible(item, 'button')"
             :key="index"
-            class="text-capitalize"
             size="sm"
             :variant="item.variant || 'secondary'"
+            :class="['text-capitalize', item.buttonClass]"
             :title="item.title"
+            :data-cy="item.dataCy || `toolbar-${item.id}`"
+            :disabled="toolbarDisabled"
             @click="executeFunction(item.action)"
           >
-            <i :class="item.icon" />
+            <img
+              v-if="item.image"
+              :src="item.image"
+              class="toolbar-action-image mr-1"
+              :alt="''"
+            >
+            <i v-if="!item.image" :class="item.icon" />
             {{ item.name }}
           </b-button>
 
@@ -74,7 +88,13 @@
               :disabled="toolbarDisabled"
               @click="executeFunction(button.action)"
             >
-              <i :class="button.icon" />
+              <img
+                v-if="button.image"
+                :src="button.image"
+                class="toolbar-action-image mr-1"
+                :alt="''"
+              >
+              <i v-if="!button.image" :class="button.icon" />
               {{ button.name }}
             </b-button>
           </b-button-group>
@@ -84,11 +104,19 @@
             :key="index"
             size="sm"
             :variant="item.variant || 'secondary'"
-            class="text-capitalize screen-toolbar-button"
+            :class="['text-capitalize', 'screen-toolbar-button', item.buttonClass]"
             :title="item.title"
+            :data-cy="item.dataCy || `toolbar-${item.id}`"
+            :disabled="toolbarDisabled"
             @click="executeFunction(item.action)"
           >
-            <i :class="item.icon" />
+            <img
+              v-if="item.image"
+              :src="item.image"
+              class="toolbar-action-image mr-1"
+              :alt="''"
+            >
+            <i v-if="!item.image" :class="item.icon" />
             {{ item.name }}
           </b-button>
 
@@ -184,6 +212,11 @@ export default {
         case "create-template":
           window.ProcessMaker.EventBus.$emit("show-create-template-modal");
           break;
+        case "ai-studio-mcp":
+          if (typeof this.environment.openAiStudioMcp === "function") {
+            this.environment.openAiStudioMcp();
+          }
+          break;
         default:
           if (action.action) {
             this.executeFunction(action.action);
@@ -243,5 +276,18 @@ export default {
 <style scoped>
 .screen-toolbar-button {
   color: #556271;
+}
+
+.toolbar-action-image {
+  width: 1.125rem;
+  height: 1.125rem;
+  vertical-align: -0.2em;
+}
+
+:deep(.ai-studio-mcp-toolbar-btn) {
+  color: #1572c2 !important;
+  border-color: #c8ddf5 !important;
+  font-weight: 600;
+  text-transform: none !important;
 }
 </style>

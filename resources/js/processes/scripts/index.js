@@ -1,4 +1,5 @@
 import Vue from "vue";
+import "../../mcp/bootstrapAiStudioMcpUi";
 import ScriptListing from "./components/ScriptListing.vue";
 import CreateScriptModal from "./components/CreateScriptModal.vue";
 import CategorySelect from "../categories/components/CategorySelect.vue";

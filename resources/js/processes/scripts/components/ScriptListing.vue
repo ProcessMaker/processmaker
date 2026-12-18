@@ -88,6 +88,10 @@
       </filter-table>
 
       <add-to-project-modal id="add-to-project-modal" ref="add-to-project-modal"  assetType="script" :assetId="assetId" :assetName="assetName"/>
+      <ai-studio-mcp-modal
+        ref="aiStudioMcpModal"
+        :context="aiStudioMcpContext"
+      />
 
       <pagination-table
         :meta="data.meta"
@@ -140,12 +144,14 @@ import scriptNavigationMixin from "../../../components/shared/scriptNavigation";
 import AddToProjectModal from "../../../components/shared/AddToProjectModal.vue";
 import AddToBundle from "../../../components/shared/AddToBundle.vue";
 import { FilterTableBodyMixin, ellipsisSortClick } from "../../../components/shared";
+import aiStudioMcpMixin from "../../../mcp/aiStudioMcpMixin";
+import { augmentActionsWithAiStudioMcp } from "../../../mcp/ellipsisMenuAiStudioMcp";
 
 const uniqIdsMixin = createUniqIdsMixin();
 
 export default {
   components: { EllipsisMenu, AddToProjectModal, AddToBundle },
-  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, scriptNavigationMixin, FilterTableBodyMixin],
+  mixins: [datatableMixin, dataLoadingMixin, uniqIdsMixin, ellipsisMenuMixin, scriptNavigationMixin, FilterTableBodyMixin, aiStudioMcpMixin],
   props: ["filter", "id", "permission", "scriptExecutors"],
   data() {
     return {
@@ -239,13 +245,14 @@ export default {
   },
   computed: {
     scriptActionsWithAddToBundle() {
-      return this.scriptActions.toSpliced(3, 0, {
+      const withBundle = this.scriptActions.toSpliced(3, 0, {
         value: "add-to-bundle",
         content: "Add to Bundle",
         icon: "fp-add-outlined",
         permission: "admin",
         emit_on_root: 'add-to-bundle',
       });
+      return augmentActionsWithAiStudioMcp(withBundle, { withInlineDivider: false });
     }
   },
   methods: {

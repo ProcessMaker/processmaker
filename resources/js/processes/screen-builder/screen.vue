@@ -482,6 +482,10 @@
       footer-class="border-0"
       modal-size="lg"
     />
+    <ai-studio-mcp-modal
+      ref="aiStudioMcpModal"
+      :context="aiStudioMcpContext"
+    />
   </div>
 </template>
 
@@ -506,6 +510,9 @@ import DataLoadingBasic from "../../components/shared/DataLoadingBasic.vue";
 import AssetRedirectMixin from "../../components/shared/AssetRedirectMixin";
 import autosaveMixins from "../../modules/autosave/mixins";
 import CreateTemplateModal from "../../components/templates/CreateTemplateModal.vue";
+import aiStudioMcpMixin from "../../mcp/aiStudioMcpMixin";
+import { AI_STUDIO_SPARKLES_ICON } from "../../mcp/aiStudioMcpIcons";
+import { isMcpStudioAvailable } from "../../mcp/aiStudioMcpRegistry";
 
 export default {
   components: {
@@ -520,7 +527,7 @@ export default {
     CreateTemplateModal,
     draggable,
   },
-  mixins: [...autosaveMixins, AssetRedirectMixin],
+  mixins: [...autosaveMixins, AssetRedirectMixin, aiStudioMcpMixin],
   props: {
     screen: {
       type: Object,
@@ -585,6 +592,19 @@ export default {
             action: "changeMode(\"preview\")",
           },
         ],
+      },
+      {
+        id: "button_ai_studio_mcp",
+        section: "left",
+        type: "button",
+        title: this.$t("AI Studio MCP"),
+        name: this.$t("AI Studio MCP"),
+        variant: "outline-secondary",
+        image: AI_STUDIO_SPARKLES_ICON,
+        displayCondition: "isAiStudioMcpAvailable",
+        dataCy: "toolbar-ai-studio-mcp",
+        buttonClass: "ai-studio-mcp-toolbar-btn",
+        action: "openAiStudioMcp()",
       },
       {
         id: "group_preview",
@@ -895,6 +915,9 @@ export default {
     },
     closeHref() {
       return this.redirectUrl ? this.redirectUrl : "/designer/screens";
+    },
+    isAiStudioMcpAvailable() {
+      return isMcpStudioAvailable();
     },
   },
   watch: {
@@ -1568,6 +1591,15 @@ export default {
           },
         },
         4,
+      );
+    },
+    openAiStudioMcp() {
+      this.onAiStudioMcpSelected(
+        {
+          id: this.screen.id,
+          title: this.screen.title,
+        },
+        { assetType: "screen" },
       );
     },
     updatePage() {

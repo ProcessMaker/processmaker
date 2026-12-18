@@ -92,6 +92,10 @@
           :assetName="assetName"
         />
         <add-to-bundle :asset-type="bundleAssetType" />
+        <ai-studio-mcp-modal
+          ref="aiStudioMcpModal"
+          :context="aiStudioMcpContext"
+        />
         <b-modal ref="duplicateScriptModalRef" :title="$t('Copy Script')" centered header-close-content="&times;">
           <form>
             <div class="form-group">
@@ -147,6 +151,8 @@ import CreatePmBlockModal from "../../components/pm-blocks/CreatePmBlockModal.vu
 import EllipsisMenu from "../../components/shared/EllipsisMenu.vue";
 import AddToBundle from "../../components/shared/AddToBundle.vue";
 import CategorySelect from "../categories/components/CategorySelect.vue";
+import aiStudioMcpMixin from "../../mcp/aiStudioMcpMixin";
+import { augmentActionsWithAiStudioMcp } from "../../mcp/ellipsisMenuAiStudioMcp";
 
 const uniqIdsMixin = createUniqIdsMixin();
 
@@ -170,6 +176,7 @@ export default {
     screenNavigationMixin,
     scriptNavigationMixin,
     uniqIdsMixin,
+    aiStudioMcpMixin,
   ],
   props: ["types", "currentUserId", "permission", "isDocumenterInstalled", "project"],
   data() {
@@ -252,25 +259,33 @@ export default {
      * get assets actions
      */
     getActions(data) {
+      let actions = [];
       switch (data.asset_type) {
         case "Process":
-          return this.addBundleAction(this.processActions, 7);
+          actions = this.addBundleAction(this.processActions, 7);
+          break;
         case "Screen":
-          return this.addBundleAction(
+          actions = this.addBundleAction(
             this.screenActions.filter((object) => object.value !== "duplicate-item"),
             3,
           );
+          break;
         case "Script":
-          return this.addBundleAction(this.scriptActions, 3);
+          actions = this.addBundleAction(this.scriptActions, 3);
+          break;
         case "Data Source":
-          return this.addBundleAction(this.dataSourceActions, 2);
+          actions = this.addBundleAction(this.dataSourceActions, 2);
+          break;
         case "Decision Table":
-          return this.addBundleAction(this.decisionTableActions, 2);
+          actions = this.addBundleAction(this.decisionTableActions, 2);
+          break;
         case "Flow Genie":
-          return this.addBundleAction(this.flowGenieActions, 2);
+          actions = this.addBundleAction(this.flowGenieActions, 2);
+          break;
         default:
-          return []; // Handle unknown asset types as needed
+          actions = [];
       }
+      return augmentActionsWithAiStudioMcp(actions);
     },
     /**
      * get asset menu divider
