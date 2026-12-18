@@ -150,7 +150,9 @@
             "**/tests/js/admin/plugins/mcpSetupPrompt.test.js",
             "**/tests/js/admin/plugins/gitPlatform.test.js",
             "**/tests/js/admin/plugins/installButtons.test.js",
-            "**/tests/js/mcp/aiStudioMcpRegistry.test.js"
+            "**/tests/js/mcp/aiStudioMcpRegistry.test.js",
+            "**/tests/js/mcp/buildAiStudioMcpPrompt.test.js",
+            "**/tests/js/mcp/renderMcpSetupPrompt.test.js"
         ],
         "moduleNameMapper": {
             "@pmjs(.*)$": "<rootDir>/resources/js/$1"
