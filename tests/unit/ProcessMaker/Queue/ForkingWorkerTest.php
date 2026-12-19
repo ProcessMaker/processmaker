@@ -96,4 +96,33 @@ class ForkingWorkerTest extends TestCase
         $this->assertNotSame($parentPid, $childPid);
         $this->assertFalse(class_exists('ForkingWorkerTestTenantClass', false));
     }
+
+    public function test_timeout_handler_accepts_horizon_string_timeout(): void
+    {
+        if (!function_exists('pcntl_alarm') || !function_exists('pcntl_signal')) {
+            $this->markTestSkipped('pcntl is required.');
+        }
+
+        config(['app.multitenancy' => true]);
+
+        if (!ForkIsolation::enabled()) {
+            $this->markTestSkipped('Fork isolation could not be enabled.');
+        }
+
+        $worker = app('queue.worker');
+        $options = new WorkerOptions(
+            backoff: 0,
+            memory: 128,
+            timeout: '3600',
+            sleep: 0,
+            maxTries: 1,
+            force: true,
+        );
+
+        $register = new ReflectionMethod($worker, 'registerTimeoutHandler');
+        $register->invoke($worker, 'redis', 'default', null, $options);
+
+        $remaining = pcntl_alarm(0);
+        $this->assertGreaterThan(0, $remaining);
+    }
 }

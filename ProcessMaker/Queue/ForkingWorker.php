@@ -132,8 +132,10 @@ class ForkingWorker extends Worker
             );
         });
 
+        // Horizon CLI options arrive as strings. Laravel's Worker is not
+        // strict-typed so pcntl_alarm() coerces them; this class is.
         pcntl_alarm(
-            max($this->timeoutForJob($job, $options), 0)
+            max((int) $this->timeoutForJob($job, $options), 0)
         );
     }
 
