@@ -60,6 +60,32 @@ final class ForkIsolation
     }
 
     /**
+     * Reset inherited worker state in a forked child before it does tenant work.
+     *
+     * Horizon/Octane parents run with async signals and, for queue jobs, an
+     * active SIGALRM timeout. The child must not keep those handlers: they
+     * assume the long-lived parent PID and can stop the child from exiting.
+     */
+    public static function prepareChild(): void
+    {
+        if (function_exists('pcntl_alarm')) {
+            pcntl_alarm(0);
+        }
+
+        if (function_exists('pcntl_async_signals')) {
+            pcntl_async_signals(false);
+        }
+
+        if (!function_exists('pcntl_signal')) {
+            return;
+        }
+
+        foreach ([SIGALRM, SIGTERM, SIGINT, SIGQUIT, SIGUSR1, SIGUSR2, SIGCONT, SIGCHLD] as $signal) {
+            pcntl_signal($signal, SIG_DFL);
+        }
+    }
+
+    /**
      * Wait for a forked child, retrying if a signal interrupts waitpid().
      */
     public static function waitForChild(int $pid): int
@@ -93,21 +119,49 @@ final class ForkIsolation
      * Inherited RoadRunner relays, PDO, and Redis clients can block in
      * destructors and leave the parent stuck forever in pcntl_waitpid().
      * The exit status must be preserved so the parent can tell success from
-     * failure. SIGKILL is not used: it looks like a crash.
+     * failure.
+     *
+     * pcntl_exec is attempted first: FFI _exit can hang in a forked Horizon
+     * worker that inherited libc locks from the multithreaded parent.
      *
      * @return never
      */
     public static function exitChild(int $status = 0): void
     {
+        $status = (int) $status;
+
+        // Replacing the process skips PHP destructors and still reports a
+        // normal wait status to the parent. Try this before FFI.
+        self::exitViaExec($status);
+
         self::exitViaLibc($status);
 
-        // Alpine images may not load FFI. Replacing the process skips PHP
-        // destructors and still reports a normal wait status to the parent.
-        if (function_exists('pcntl_exec') && is_executable('/bin/sh')) {
-            pcntl_exec('/bin/sh', ['-c', 'exit ' . (int) $status]);
+        // Last resort so the parent is never left waiting on a live child.
+        // SIGKILL looks like a crash; callers only reach here if clean exit failed.
+        if (function_exists('posix_kill') && function_exists('posix_getpid')) {
+            posix_kill(posix_getpid(), SIGKILL);
         }
 
         exit($status);
+    }
+
+    private static function exitViaExec(int $status): void
+    {
+        if (!function_exists('pcntl_exec')) {
+            return;
+        }
+
+        $command = 'exit ' . $status;
+
+        foreach (['/bin/sh', '/usr/bin/sh'] as $shell) {
+            if (!is_executable($shell)) {
+                continue;
+            }
+
+            // BusyBox/Alpine: argv may be passed with or without argv[0].
+            pcntl_exec($shell, ['-c', $command]);
+            pcntl_exec($shell, [$shell, '-c', $command]);
+        }
     }
 
     /**

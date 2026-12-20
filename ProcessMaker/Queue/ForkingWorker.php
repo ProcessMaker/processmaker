@@ -51,6 +51,7 @@ class ForkingWorker extends Worker
 
         if ($pid === 0) {
             $this->childPid = null;
+            ForkIsolation::prepareChild();
 
             try {
                 parent::runJob($job, $connectionName, $options);

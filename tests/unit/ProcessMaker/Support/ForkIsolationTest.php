@@ -19,6 +19,31 @@ class ForkIsolationTest extends TestCase
         $this->assertChildExitStatus(1);
     }
 
+    public function test_prepare_child_cancels_inherited_alarm(): void
+    {
+        if (!function_exists('pcntl_fork') || !function_exists('pcntl_alarm')) {
+            $this->markTestSkipped('pcntl is required.');
+        }
+
+        pcntl_alarm(30);
+
+        $pid = pcntl_fork();
+        $this->assertNotSame(-1, $pid);
+
+        if ($pid === 0) {
+            ForkIsolation::prepareChild();
+            $remaining = pcntl_alarm(0);
+            ForkIsolation::exitChild($remaining === 0 ? 0 : 1);
+        }
+
+        pcntl_alarm(0);
+
+        $status = ForkIsolation::waitForChild($pid);
+
+        $this->assertTrue(pcntl_wifexited($status));
+        $this->assertSame(0, pcntl_wexitstatus($status));
+    }
+
     public function test_wait_for_child_returns_exit_status(): void
     {
         if (!function_exists('pcntl_fork')) {

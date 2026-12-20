@@ -88,6 +88,7 @@ try {
         if ($pid === 0) {
             // Mark before any exit so the outer finally skips terminate().
             $isChild = true;
+            ForkIsolation::prepareChild();
 
             try {
                 $worker->handle($request, $context);
