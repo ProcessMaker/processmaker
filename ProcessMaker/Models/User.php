@@ -144,6 +144,8 @@ class User extends Authenticatable implements HasMedia
         'loggedin_at' => 'datetime',
         'schedule' => 'array',
         'preferences_2fa' => 'array',
+        'two_factor_secret' => 'encrypted',
+        'two_factor_delivery_secret' => 'encrypted',
         'auth_app_configured_at' => 'datetime',
     ];
 
@@ -173,10 +175,13 @@ class User extends Authenticatable implements HasMedia
         });
 
         static::updating(function (self $user) {
-            // Authenticator secrets include the username, so a rename invalidates
-            // enrolled codes. Clear enrollment so the user can scan a new QR code.
-            if ($user->isDirty('username') && $user->hasAuthAppConfigured()) {
+            // A username change reopens authenticator enrollment. Clear the stored
+            // secret as well so the user can scan a new QR code.
+            if ($user->isDirty('username')
+                && ($user->hasAuthAppConfigured() || !empty($user->two_factor_secret))
+            ) {
                 $user->auth_app_configured_at = null;
+                $user->two_factor_secret = null;
             }
         });
     }
@@ -248,6 +253,8 @@ class User extends Authenticatable implements HasMedia
      */
     protected $hidden = [
         'password',
+        'two_factor_secret',
+        'two_factor_delivery_secret',
         'groupMembersFromMemberable',
         'permissions',
     ];

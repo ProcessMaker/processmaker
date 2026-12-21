@@ -6,7 +6,6 @@ namespace Tests\Feature\Auth;
 
 use Database\Seeders\PermissionSeeder;
 use OTPHP\TOTP;
-use ParagonIE\ConstantTime\Base32;
 use ProcessMaker\Models\User;
 use ProcessMaker\TwoFactorAuthentication;
 use Tests\Feature\Shared\RequestHelper;
@@ -35,7 +34,13 @@ class TwoFactorAuthAppTest extends TestCase
 
     public function test_otp_shows_authenticator_link_before_setup(): void
     {
-        $this->user->forceFill(['auth_app_configured_at' => null])->save();
+        $this->user->forceFill([
+            'auth_app_configured_at' => null,
+            'two_factor_secret' => null,
+        ])->save();
+
+        $this->webGet(route('2fa'))->assertRedirect(route('2fa.auth_app_qr'));
+        $this->webGet(route('2fa.auth_app_qr'))->assertOk();
 
         $response = $this->webGet(route('2fa'));
 
@@ -45,7 +50,10 @@ class TwoFactorAuthAppTest extends TestCase
 
     public function test_otp_hides_authenticator_link_after_setup(): void
     {
-        $this->user->forceFill(['auth_app_configured_at' => now()])->save();
+        $this->user->forceFill([
+            'auth_app_configured_at' => now(),
+            'two_factor_secret' => TOTP::generate()->getSecret(),
+        ])->save();
 
         $response = $this->webGet(route('2fa'));
 
@@ -55,38 +63,59 @@ class TwoFactorAuthAppTest extends TestCase
 
     public function test_auth_app_qr_is_blocked_after_setup(): void
     {
-        $this->user->forceFill(['auth_app_configured_at' => now()])->save();
+        $this->user->forceFill([
+            'auth_app_configured_at' => now(),
+            'two_factor_secret' => TOTP::generate()->getSecret(),
+        ])->save();
 
         $response = $this->webGet(route('2fa.auth_app_qr'));
 
         $response->assertRedirect(route('2fa'));
     }
 
+    public function test_legacy_configured_user_without_secret_must_reenroll(): void
+    {
+        $this->user->forceFill([
+            'auth_app_configured_at' => now(),
+            'two_factor_secret' => null,
+        ])->save();
+
+        $this->webGet(route('2fa'))->assertRedirect(route('2fa.auth_app_qr'));
+        $this->webGet(route('2fa.auth_app_qr'))->assertOk();
+    }
+
     public function test_valid_auth_app_code_marks_user_as_configured(): void
     {
-        $this->user->forceFill(['auth_app_configured_at' => null])->save();
+        $this->user->forceFill([
+            'auth_app_configured_at' => null,
+            'two_factor_secret' => null,
+        ])->save();
 
+        $this->webGet(route('2fa.auth_app_qr'))->assertOk();
         $code = $this->generateAuthAppCode($this->user);
 
         $response = $this->webCall('POST', route('2fa.validate'), ['code' => $code]);
 
         $response->assertRedirect(route('login'));
         $this->assertNotNull($this->user->fresh()->auth_app_configured_at);
+        $this->assertNotEmpty($this->user->fresh()->two_factor_secret);
     }
 
     public function test_self_service_username_change_reopens_authenticator_enrollment(): void
     {
+        $secret = TOTP::generate()->getSecret();
         $this->user = User::factory()->create([
             'is_administrator' => false,
             'status' => 'ACTIVE',
             'auth_app_configured_at' => now(),
+            'two_factor_secret' => $secret,
         ]);
         $this->user->giveDirectPermission('edit-personal-profile');
         $this->user->giveDirectPermission('edit-user-and-password');
         $this->user->refresh();
         $this->flushSession();
 
-        $staleCode = $this->generateAuthAppCode($this->user);
+        $staleCode = $this->codeFromSecret($secret);
 
         $response = $this->apiCall('PUT', route('api.users.update', $this->user), [
             'username' => 'reenroll-user',
@@ -101,15 +130,17 @@ class TwoFactorAuthAppTest extends TestCase
         $this->user->refresh();
         $this->assertSame('reenroll-user', $this->user->username);
         $this->assertNull($this->user->auth_app_configured_at);
+        $this->assertEmpty($this->user->two_factor_secret);
         $this->assertFalse((new TwoFactorAuthentication())->validateCode($this->user, $staleCode));
 
         $this->apiCall('PUT', route('api.users.reset_auth_app', $this->user))->assertStatus(403);
 
+        $this->webGet(route('2fa'))->assertRedirect(route('2fa.auth_app_qr'));
+        $this->webGet(route('2fa.auth_app_qr'))->assertOk();
+
         $otp = $this->webGet(route('2fa'));
         $otp->assertStatus(200);
         $otp->assertSee('Authenticator app', false);
-
-        $this->webGet(route('2fa.auth_app_qr'))->assertOk();
 
         $response = $this->webCall('POST', route('2fa.validate'), [
             'code' => $this->generateAuthAppCode($this->user),
@@ -270,10 +301,20 @@ class TwoFactorAuthAppTest extends TestCase
 
     private function generateAuthAppCode(User $user): string
     {
-        $secret = trim(Base32::encodeUpper($user->uuid . '_' . $user->username), '=');
+        $user->refresh();
+        $secret = $user->two_factor_secret;
+        if (empty($secret)) {
+            $secret = session(TwoFactorAuthentication::PENDING_AUTHENTICATOR_SECRET);
+        }
+
+        return $this->codeFromSecret($secret);
+    }
+
+    private function codeFromSecret(string $secret): string
+    {
         $otp = TOTP::createFromSecret($secret);
         $otp->setIssuer('ProcessMaker');
-        $otp->setLabel($user->username);
+        $otp->setLabel($this->user->username);
 
         return $otp->now();
     }
