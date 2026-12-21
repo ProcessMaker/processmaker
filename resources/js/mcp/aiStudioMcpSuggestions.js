@@ -1,3 +1,5 @@
+import { availableProjectTypes } from "./projectTypes";
+
 /**
  * Quick-start prompts for the AI Studio MCP composer (by designer asset type).
  *
@@ -92,41 +94,38 @@ const fourthChipByType = {
   }),
 };
 
-/** Quick starts after creating a designer project (replaces generic refine/draft chips). */
+/** The request text each project type starts with. Keys are literal so the translation tooling can find them. */
+const projectTypeTexts = {
+  "pm4-classic": ({ t, name }) => t(
+    "Set up designer project {{name}} on PM4 without a plugin. Outline the first processes, screens, and data we should create:",
+    { name },
+  ),
+  pm4: ({ t, name }) => t(
+    "Scaffold a Vue plugin for {{name}} with package-skeleton. Describe custom UI, integrations, and repository preferences:",
+    { name },
+  ),
+  "migration-classic": ({ t, name }) => t(
+    "Migrate an existing PM3 workflow into {{name}} on PM4, without a plugin. Summarize the PM3 scope, roles, and forms to port:",
+    { name },
+  ),
+  migration: ({ t, name }) => t(
+    "Migrate a PM3 workflow into {{name}} on PM4 with a Vue plugin. Summarize the PM3 scope, roles, forms to port, and Vue components:",
+    { name },
+  ),
+};
+
+/**
+ * Quick starts after creating a designer project (replaces generic refine/draft chips): one per project type,
+ * then "Plan work", which keeps the project type the user already selected.
+ */
 function buildNewProjectSuggestionChips({ name, translate: t, migrationEnabled = false }) {
   const project = name || t("this project");
-  const chips = [
-    {
-      id: "setup-pm4-classic",
-      label: t("PM4 platform"),
-      text: t(
-        "Set up designer project {{name}} on PM4 (platform-only, no Vue plugin). Outline the first processes, screens, and data we should create:",
-        { name: project },
-      ),
-      setupProfile: "pm4-classic",
-    },
-    {
-      id: "setup-pm4-vue",
-      label: t("PM4 + Vue plugin"),
-      text: t(
-        "Scaffold a Vue plugin for {{name}} with package-skeleton. Describe custom UI, integrations, and repository preferences:",
-        { name: project },
-      ),
-      setupProfile: "pm4",
-    },
-  ];
-
-  if (migrationEnabled) {
-    chips.push({
-      id: "setup-migration",
-      label: t("PM3 → PM4"),
-      text: t(
-        "Migrate an existing PM3 workflow into {{name}} on PM4. Summarize the PM3 scope, roles, and forms to port:",
-        { name: project },
-      ),
-      setupProfile: "migration",
-    });
-  }
+  const chips = availableProjectTypes(migrationEnabled).map((type) => ({
+    id: `setup-${type.value}`,
+    label: t(type.label),
+    text: projectTypeTexts[type.value]({ t, name: project }),
+    setupProfile: type.value,
+  }));
 
   chips.push({
     id: "plan",
@@ -135,7 +134,6 @@ function buildNewProjectSuggestionChips({ name, translate: t, migrationEnabled =
       "For designer project {{name}}, outline processes, screens, and scripts to create or update. Tie each item to a clear outcome:",
       { name: project },
     ),
-    setupProfile: "pm4-classic",
   });
 
   return chips;
