@@ -986,6 +986,30 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     }
 
     /**
+     * Fire Eloquent "saving" for raw SQL persistence paths that skip save().
+     * Call while attributes are still dirty (e.g. before syncChanges).
+     *
+     * @return mixed False when a listener aborts the save, otherwise the dispatcher result.
+     */
+    public function dispatchSavingForRawPersist(): mixed
+    {
+        return $this->fireModelEvent('saving');
+    }
+
+    /**
+     * Fire Eloquent "updated"/"saved" after raw SQL persistence and syncChanges().
+     * Also runs Searchable/Scout listeners registered on saved.
+     * Pass $wasUpdated = false for clean saves: Eloquent fires only "saved" when nothing changed.
+     */
+    public function dispatchUpdatedAndSavedForRawPersist(bool $wasUpdated = true): void
+    {
+        if ($wasUpdated) {
+            $this->fireModelEvent('updated', false);
+        }
+        $this->fireModelEvent('saved', false);
+    }
+
+    /**
      * Get the assignment rule for the token.
      *
      * @return string
