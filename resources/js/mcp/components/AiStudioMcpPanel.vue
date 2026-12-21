@@ -21,7 +21,7 @@
       <p v-if="isCreateProjectMode && !embedded" class="ai-studio-mcp-compose__create-lede">
         {{
           $t(
-            "Your project was created. Pick a quick start below (PM4, Vue plugin, or PM3 → PM4), then review and copy one combined prompt for your IDE agent.",
+            "Your project was created. Pick a project type below (PM4 or PM3 to PM4 migration, with or without a plugin), then review and copy one combined prompt for your IDE agent.",
           )
         }}
       </p>
@@ -181,28 +181,16 @@
         <div v-if="isCreateProjectMode" class="ai-studio-mcp-more-panel__section">
           <div class="ai-studio-mcp-more-panel__label">{{ $t("Agent setup type") }}</div>
           <b-form-radio
+            v-for="type in projectTypeOptions"
+            :key="type.value"
             v-model="setupProfile"
             name="ai-studio-mcp-setup-profile"
-            value="pm4-classic"
+            :value="type.value"
             class="mb-2"
+            :data-cy="`ai-studio-mcp-type-${type.value}`"
           >
-            {{ $t("PM4 platform (no Vue plugin)") }}
-          </b-form-radio>
-          <b-form-radio
-            v-model="setupProfile"
-            name="ai-studio-mcp-setup-profile"
-            value="pm4"
-            class="mb-2"
-          >
-            {{ $t("PM4 with Vue plugin") }}
-          </b-form-radio>
-          <b-form-radio
-            v-if="pm3ToPm4MigrationEnabled"
-            v-model="setupProfile"
-            name="ai-studio-mcp-setup-profile"
-            value="migration"
-          >
-            {{ $t("PM3 → PM4 migration") }}
+            {{ $t(type.label) }}
+            <small class="text-muted d-block">{{ $t(type.note) }}</small>
           </b-form-radio>
         </div>
         <div v-else-if="showProcessStrategy" class="ai-studio-mcp-more-panel__section">
@@ -348,6 +336,12 @@ import {
 } from "../../shared/speechRecognition";
 import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
 import { createPromptLoader, variantForProfile } from "../promptsApi";
+import {
+  availableProjectTypes,
+  DEFAULT_PROJECT_TYPE,
+  findProjectType,
+  projectTypeUsesPlugin,
+} from "../projectTypes";
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";
 import { AI_STUDIO_SPARKLES_ICON } from "../aiStudioMcpIcons";
@@ -396,7 +390,7 @@ export default {
       processStrategy: PROCESS_STRATEGY.CREATE_INDEPENDENT,
       processStrategyCreate: PROCESS_STRATEGY.CREATE_INDEPENDENT,
       processStrategyUpdate: PROCESS_STRATEGY.UPDATE_EXISTING,
-      setupProfile: "pm4-classic",
+      setupProfile: DEFAULT_PROJECT_TYPE,
       pluginName: "",
       pluginNameTouched: false,
       pluginRepositoryUrl: "",
@@ -422,13 +416,13 @@ export default {
       this.$nextTick(() => this.resizeComposer());
     },
     setupProfile(profile) {
-      if (profile === "migration" && !this.pm3ToPm4MigrationEnabled) {
-        this.setupProfile = "pm4-classic";
+      if (findProjectType(profile)?.migration && !this.pm3ToPm4MigrationEnabled) {
+        this.setupProfile = DEFAULT_PROJECT_TYPE;
         return;
       }
       if (
         this.isCreateProjectMode
-        && profile !== "pm4-classic"
+        && projectTypeUsesPlugin(profile)
         && !this.pluginNameTouched
       ) {
         this.pluginName = this.suggestedPluginName;
@@ -526,8 +520,11 @@ export default {
       }
       return this.$t("Describe your request, then review and copy the prompt.");
     },
+    projectTypeOptions() {
+      return availableProjectTypes(this.pm3ToPm4MigrationEnabled);
+    },
     setupUsesPluginWorkspace() {
-      return this.setupProfile !== "pm4-classic";
+      return projectTypeUsesPlugin(this.setupProfile);
     },
     showPluginFields() {
       return this.isCreateProjectMode && this.setupUsesPluginWorkspace && this.modalPhase === "compose";
@@ -587,7 +584,7 @@ export default {
       this.userRequest = "";
       this.attachmentFileList = [];
       this.processStrategy = PROCESS_STRATEGY.CREATE_INDEPENDENT;
-      this.setupProfile = this.mode === "create-project" ? "pm4-classic" : "pm4-classic";
+      this.setupProfile = DEFAULT_PROJECT_TYPE;
       this.pluginName = "";
       this.pluginNameTouched = false;
       this.pluginRepositoryUrl = "";
@@ -659,7 +656,7 @@ export default {
     applySuggestion(chip) {
       if (chip.setupProfile) {
         this.setupProfile = chip.setupProfile;
-        if (chip.setupProfile !== "pm4-classic") {
+        if (chip.setupProfile !== DEFAULT_PROJECT_TYPE) {
           this.showMoreOptions = true;
         }
       }
