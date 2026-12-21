@@ -53,7 +53,7 @@ trait ScriptDockerCopyingFilesTrait
     {
         $cidfile = tempnam(config('app.processmaker_scripts_home'), 'cid');
         unlink($cidfile);
-        $cmd = Docker::command() . sprintf(' create --network=host %s --cidfile %s %s %s 2>&1', $parameters, $cidfile, $image, $command);
+        $cmd = Docker::command() . sprintf(' create %s --cidfile %s %s %s 2>&1', $parameters, $cidfile, $image, $command);
         $line = exec($cmd, $output, $returnCode);
         if ($returnCode) {
             throw new RuntimeException('Unable to create a docker container: ' . implode("\n", $output));
