@@ -25,9 +25,14 @@ describe("promptsApi", () => {
   it.each([
     ["pm4-classic", "pm4-without-plugin"],
     ["pm4", "pm4-with-plugin"],
+    ["migration-classic", "migration-without-plugin"],
     ["migration", "migration-with-plugin"],
   ])("maps the %s project type to %s", (profile, variant) => {
     expect(variantForProfile(profile)).toBe(variant);
+  });
+
+  it("has no variant for an unknown project type", () => {
+    expect(variantForProfile("other")).toBeUndefined();
   });
 
   it("returns the content of the endpoint", async () => {
