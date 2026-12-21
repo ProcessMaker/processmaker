@@ -310,6 +310,7 @@ class FileController extends Controller
             return response()->file($path, [
                 'Content-Type' => $file->mime_type,
                 'Content-Disposition' => 'inline; filename="' . addslashes($file->file_name) . '"',
+                'Cache-Control' => 'private, no-store',
             ]);
         }
 
@@ -318,7 +319,10 @@ class FileController extends Controller
             FilesDownloaded::dispatch($file);
         }
 
-        return response()->download($path);
+        $response = response()->download($path);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     /**
