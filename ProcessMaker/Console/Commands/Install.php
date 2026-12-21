@@ -296,8 +296,8 @@ class Install extends Command
                 '--force' => true,
             ]);
 
-            //Create a symbolic link from "public/storage" to "storage/app/public"
-            $this->call('storage:link');
+            // public/storage symlink intentionally omitted: request uploads must not
+            // be statically public. StorageController serves allowlisted assets.
 
             $this->call('vendor:publish', ['--tag'=>'telescope-assets', '--force' =>true]);
 

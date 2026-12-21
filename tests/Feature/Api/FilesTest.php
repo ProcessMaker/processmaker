@@ -6,6 +6,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use ProcessMaker\Models\Media;
+use ProcessMaker\Models\ProcessRequest;
+use ProcessMaker\Models\ProcessRequestToken;
+use ProcessMaker\Models\TaskDraft;
 use ProcessMaker\Models\User;
 use Tests\Feature\Shared\RequestHelper;
 use Tests\TestCase;
@@ -203,5 +206,44 @@ class FilesTest extends TestCase
         $response = $this->actingAs(User::factory()->create())
                     ->json('GET', '/api/1.0' . self::API_TEST_URL, ['']);
         $response->assertStatus(401);
+    }
+
+    /**
+     * Task assignees can download draft uploads through the authenticated files route.
+     */
+    public function testAssigneeCanDownloadTaskDraftFile()
+    {
+        Storage::fake('public');
+
+        $assignee = User::factory()->create(['is_administrator' => false]);
+        $stranger = User::factory()->create(['is_administrator' => false]);
+
+        $processRequest = ProcessRequest::factory()->create();
+        $task = ProcessRequestToken::factory()->create([
+            'process_request_id' => $processRequest->id,
+            'process_id' => $processRequest->process_id,
+            'user_id' => $assignee->id,
+            'status' => 'ACTIVE',
+        ]);
+        $draft = TaskDraft::factory()->create([
+            'task_id' => $task->id,
+            'data' => [],
+        ]);
+
+        $media = $draft
+            ->addMedia(UploadedFile::fake()->create('draft.pdf', 1))
+            ->withCustomProperties([
+                'data_name' => 'upload',
+                'parent_process_request_id' => $processRequest->id,
+            ])
+            ->toMediaCollection();
+
+        $this->user = $assignee;
+        $response = $this->apiCall('GET', self::API_TEST_URL . '/' . $media->id . '/contents');
+        $response->assertStatus(200);
+
+        $this->user = $stranger;
+        $response = $this->apiCall('GET', self::API_TEST_URL . '/' . $media->id . '/contents');
+        $response->assertStatus(403);
     }
 }
