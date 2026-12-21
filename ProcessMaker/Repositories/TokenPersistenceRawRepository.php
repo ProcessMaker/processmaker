@@ -93,10 +93,14 @@ class TokenPersistenceRawRepository
 
         $instance->data = $mergedData;
         $instance->execution_revision = $newRevision;
+        // Raw UPDATE bypasses ProcessRequestObserver; keep case titles in sync (FOUR-34880).
+        $instance->refreshCaseTitleFromData();
 
         $payload = [
             'data' => json_encode($mergedData),
             'execution_revision' => $newRevision,
+            'case_title' => $instance->case_title,
+            'case_title_formatted' => $instance->case_title_formatted,
             'updated_at' => Carbon::now(),
         ];
 
@@ -106,9 +110,12 @@ class TokenPersistenceRawRepository
             }
         }
 
-        $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
-        $instance->syncChanges();
-        $this->syncSearchIndexAfterRawPersist($instance);
+        DB::transaction(function () use ($instance, $payload): void {
+            $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
+            $instance->syncChanges();
+            $instance->propagateCaseTitleToChildRequests();
+            $this->syncSearchIndexAfterRawPersist($instance);
+        });
     }
 
     /**
@@ -121,7 +128,7 @@ class TokenPersistenceRawRepository
             if (!array_key_exists($field, $token->getAttributes())) {
                 continue;
             }
-            $payload[$field] = $this->serializeColumnValue($field, $token->getAttributes()[$field]);
+            $payload[$field] = $this->serializeColumnValue($token->getAttributes()[$field]);
         }
 
         $payload['updated_at'] = Carbon::now();
@@ -155,12 +162,8 @@ class TokenPersistenceRawRepository
         DB::update("UPDATE `{$table}` SET {$assignments} WHERE `id` = ?", $values);
     }
 
-    private function serializeColumnValue(string $field, mixed $value): mixed
+    private function serializeColumnValue(mixed $value): mixed
     {
-        if (in_array($field, ['self_service_groups', 'token_properties', 'data'], true)) {
-            return $value === null ? null : json_encode($value);
-        }
-
         if ($value instanceof Carbon) {
             return $value->format('Y-m-d H:i:s');
         }

@@ -155,11 +155,16 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Run additional tearDowns from traits.
+     *
+     * Trait tearDown* hooks (e.g. Collections tearDownUsers) must run while the
+     * app and DB connections are still alive. Laravel 13.45+ disconnects every
+     * connection in tearDownTheTestEnvironment() before flush; running those
+     * hooks after parent::tearDown() forces a reconnect against a flushed
+     * container, which resolves "config" to the Config facade and errors with
+     * "Cannot use object of type Illuminate\Support\Facades\Config as array".
      */
     protected function tearDown(): void
     {
-        parent::tearDown();
-
         $classMethods = get_class_methods($this);
         foreach (array_diff($classMethods, $this->skipTearDownMethods) as $method) {
             $imethod = strtolower($method);
@@ -167,6 +172,8 @@ abstract class TestCase extends BaseTestCase
                 $this->$method();
             }
         }
+
+        parent::tearDown();
     }
 
     protected function withPersonalAccessClient()

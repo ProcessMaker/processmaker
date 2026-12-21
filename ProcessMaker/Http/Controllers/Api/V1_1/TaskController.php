@@ -29,11 +29,6 @@ class TaskController extends Controller
 {
     use TaskControllerIndexMethods;
 
-    public function __construct(
-        private readonly TaskCompletionRawService $taskCompletionRawService,
-    ) {
-    }
-
     public $doNotSanitize = [
         'data',
         'pmql',
@@ -285,7 +280,7 @@ class TaskController extends Controller
 
     private function handleQueryException(QueryException $e)
     {
-        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'where clause\'~';
+        $regex = '~Column not found: 1054 Unknown column \'(.*?)\' in \'(?:where clause|field list|order clause)\'~';
 
         preg_match($regex, $e->getMessage(), $m);
 
@@ -312,7 +307,7 @@ class TaskController extends Controller
         }
 
         try {
-            $task = $this->taskCompletionRawService->completeTask(
+            $task = app(TaskCompletionRawService::class)->completeTask(
                 $taskId,
                 json_optimize_decode($request->getContent(), true) ?: [],
                 $request->user(),

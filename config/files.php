@@ -33,6 +33,13 @@ $defaultDangerousExtensions = [
     'cab', 'ar', 'iso', 'dmg', 'pkg', 'deb', 'rpm',
 ];
 
+$dangerousSettingsExtensions = [
+    'php', 'php3', 'php4', 'php5', 'php7', 'php8',
+    'phtml', 'pht', 'phtm', 'phar',
+    'cgi', 'pl', 'py', 'jsp', 'asp', 'aspx',
+    'sh', 'bash',
+];
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -170,5 +177,29 @@ return [
         'application/x-lzma',
         'application/vnd.ms-cab-compressed',
         'application/x-iso9660-image',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dangerous Settings File Types
+    |--------------------------------------------------------------------------
+    |
+    | These types are always blocked for settings uploads, even when a
+    | setting-specific allowlist includes them.
+    |
+    */
+    'dangerous_settings_extensions' => $dangerousSettingsExtensions,
+    'dangerous_settings_mime_types' => [
+        'application/x-httpd-php',
+        'application/x-php',
+        'text/x-php',
+        'application/x-sh',
+        'text/x-shellscript',
+        'application/x-csh',
+        'application/x-perl',
+        'text/x-python',
+        'application/x-python',
+        'application/x-jsp',
+        'application/x-asp',
     ],
 ];

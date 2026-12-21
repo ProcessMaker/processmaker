@@ -2,7 +2,7 @@ name: Nightly Testbench
 
 on:
   schedule:
-    - cron: '0 0 * * *'  # midnight UTC
+    - cron: '0 4 * * *'  # 04:00 UTC = 8pm Pacific (PST) / 9pm PDT
   workflow_dispatch:
     inputs:
       skip_build:
