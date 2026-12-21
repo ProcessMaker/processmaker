@@ -120,7 +120,7 @@
             "Gmail"
         ],
         "processmaker": {
-            "build": "579b8668",
+            "build": "d16dab7e",
             "cicd-enabled": true,
             "custom": {
                 "package-ellucian-ethos": "1.19.12",
