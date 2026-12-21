@@ -287,6 +287,11 @@ class TwoFactorAuthentication
         return $otp->now();
     }
 
+    public function isAuthAppCode(string $code): bool
+    {
+        return strlen($code) === 6;
+    }
+
     public function validateCode(User $user, string $code)
     {
         $methods = $this->challengeMethods($user);
@@ -331,6 +336,21 @@ class TwoFactorAuthentication
     private function hasDeliveryMethod(array $methods): bool
     {
         return in_array(self::EMAIL, $methods, true) || in_array(self::SMS, $methods, true);
+    }
+
+    public function markAuthAppConfigured(User $user): void
+    {
+        if ($user->hasAuthAppConfigured()) {
+            return;
+        }
+
+        $user->auth_app_configured_at = now();
+        $user->save();
+    }
+
+    public function userCanSetUpAuthApp(User $user): bool
+    {
+        return $this->mayEnrollNewAuthenticator($user);
     }
 
     /**

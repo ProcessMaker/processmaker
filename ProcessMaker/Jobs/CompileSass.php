@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use ProcessMaker\Exception\CompileSassException;
 use ProcessMaker\Models\User;
 use ProcessMaker\Notifications\SassCompiledNotification;
 
@@ -42,19 +43,31 @@ class CompileSass implements ShouldQueue
     /**
      * Execute compile docker sass
      *
-     * @throws \Exception
+     * @throws CompileSassException
      */
     public function handle()
     {
         chdir(app()->basePath());
-        $this->runCmd('node_modules/sass/sass.js --no-source-map --quiet '
-            . $this->properties['origin'] . ' ' . $this->properties['target']);
+        $cmd = 'node_modules/sass/sass.js --no-source-map --quiet '
+            . $this->properties['origin'] . ' ' . $this->properties['target'];
+        $node = config('app.node_bin_path');
+        if (is_string($node) && $node !== '' && is_executable($node)) {
+            $cmd = escapeshellarg($node) . ' ' . $cmd;
+        } elseif (is_string($node) && $node !== '') {
+            Log::warning(
+                'app.node_bin_path is not executable; compiling with node_modules/sass/sass.js (develop behavior).',
+                ['node_bin_path' => $node]
+            );
+        }
+        $this->runCmd($cmd);
 
         if (Str::contains($this->properties['tag'], 'app')) {
             $this->fixPathsInGeneratedAppCss();
-            $this->updateCacheBuster();
 
-            $resourcePath = app()->resourcePath();
+            if (!app('currentTenant')) {
+                // Non-tenant: ?id= on global mix keys. Tenant: hashed file in CompileUI::updateTenantMixManifest.
+                $this->updateCacheBuster();
+            }
         }
 
         $user = User::find($this->properties['user']);
@@ -66,7 +79,7 @@ class CompileSass implements ShouldQueue
     /**
      * @param $cmd
      * @return string
-     * @throws \Exception
+     * @throws CompileSassException
      */
     private function runCmd($cmd)
     {
@@ -75,7 +88,7 @@ class CompileSass implements ShouldQueue
         $output = implode("\n", $output);
         if ($returnVal) {
             Log::info("Cmd returned: $returnVal " . $output);
-            throw new \Exception("Cmd returned: $returnVal " . $output);
+            throw new CompileSassException("Cmd returned: $returnVal " . $output);
         }
         Log::info('Returned' . $output);
 
@@ -86,14 +99,9 @@ class CompileSass implements ShouldQueue
     {
         chdir(app()->basePath());
 
-        $tenant = app('currentTenant');
-        $tenantId = $tenant ? $tenant->id : null;
+        $target = $this->properties['target'];
 
-        if ($tenantId) {
-            $file = file_get_contents('public/css/app_tenant_' . $tenantId . '.css');
-        } else {
-            $file = file_get_contents('public/css/app.css');
-        }
+        $file = file_get_contents($target);
 
         $file = preg_replace('/\.\/fonts(\/[A-Za-z]+\/)OpenSans\-/m', '/fonts/OpenSans-', $file);
         $file = str_replace('public/css/precompiled/vue-multiselect.min.css', 'css/precompiled/vue-multiselect.min.css', $file);
@@ -107,11 +115,7 @@ class CompileSass implements ShouldQueue
         $re = '/(content:\s)\\\\\"(\\\\[0-9abcdef]+)\\\\\"/m';
         $file = preg_replace($re, '$1"$2"', $file);
 
-        if ($tenantId) {
-            file_put_contents('public/css/app_tenant_' . $tenantId . '.css', $file);
-        } else {
-            file_put_contents('public/css/app.css', $file);
-        }
+        file_put_contents($target, $file);
     }
 
     private function updateCacheBuster()

@@ -75,7 +75,21 @@ trait HasScreenFields
 
     public function parseNestedScreen($node)
     {
-        $nested = Screen::find($node['config']['screen']);
+        $screenId = $node['config']['screen'] ?? null;
+        if ($screenId === null || $screenId === '') {
+            return;
+        }
+
+        $nested = Screen::find($screenId);
+        if (!$nested) {
+            Log::warning('Nested Screen reference could not be resolved while retrieving screen fields', [
+                'screen_id' => $this instanceof Screen ? $this->id : $this->screen_id,
+                'nested_screen_id' => $screenId,
+            ]);
+
+            return;
+        }
+
         foreach ($nested->fields as $field) {
             $this->parsedFields->push($field);
         }

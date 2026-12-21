@@ -36,6 +36,7 @@ class TwoFactorAuthController extends Controller
 
     public function displayTwoFactorAuthForm(Request $request)
     {
+        $user = null;
         try {
             $user = $this->reloadUser($request->user());
 
@@ -65,7 +66,11 @@ class TwoFactorAuthController extends Controller
             session()->put(self::TFA_ERROR, $error->getMessage());
         }
 
-        return view('auth.2fa.otp');
+        return view('auth.2fa.otp', [
+            'showAuthAppSetup' => $user
+                ? $this->twoFactorAuthentication->userCanSetUpAuthApp($user)
+                : false,
+        ]);
     }
 
     public function validateTwoFactorAuthCode(Request $request)
@@ -98,6 +103,11 @@ class TwoFactorAuthController extends Controller
         );
 
         if ($validated) {
+            if ($this->twoFactorAuthentication->isAuthAppCode($code)) {
+                $this->twoFactorAuthentication->markAuthAppConfigured($user);
+            }
+
+            // Remove 2fa values in session
             session()->remove(self::TFA_MESSAGE);
             session()->remove(self::TFA_ERROR);
             session()->remove(self::TFA_AUTH_APP);

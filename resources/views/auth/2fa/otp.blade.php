@@ -57,7 +57,7 @@
             </a>
         </div>
         <div class="form-group text-right">
-            @if (app(\ProcessMaker\TwoFactorAuthentication::class)->mayEnrollNewAuthenticator(auth()->user()))
+            @if ($showAuthAppSetup ?? app(\ProcessMaker\TwoFactorAuthentication::class)->mayEnrollNewAuthenticator(auth()->user()))
             <a href="{{ route('2fa.auth_app_qr') }}">
                 {{ __('Authenticator app') }}
             </a>
