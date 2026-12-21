@@ -493,7 +493,8 @@
               <button
                 type="button"
                 class="create-plugin-copy-prompt-btn tw-flex-1"
-                :disabled="mcpStudioAvailable === false"
+                :disabled="mcpStudioAvailable === false || !mcpPrompt"
+                :aria-busy="mcpPromptLoading ? 'true' : 'false'"
                 @click="copyMcpPrompt"
               >
                 <span class="create-plugin-copy-prompt-btn__shine" aria-hidden="true" />
@@ -543,13 +544,30 @@
                 type="button"
                 class="tw-flex-1 tw-rounded-full tw-bg-white tw-text-gray-700 hover:tw-bg-gray-50 tw-border tw-border-gray-300 tw-px-4 tw-py-2.5 tw-text-sm tw-font-medium tw-transition-all tw-duration-200 tw-flex tw-items-center tw-justify-center tw-gap-2"
                 :aria-expanded="showMcpPrompt ? 'true' : 'false'"
+                :disabled="!mcpPrompt"
                 @click="showMcpPrompt = !showMcpPrompt"
               >
                 {{ showMcpPrompt ? $t("Hide prompt") : $t("View prompt") }}
               </button>
             </div>
+            <p
+              v-if="mcpPromptLoading"
+              class="tw-mt-3 tw-mb-0 tw-text-sm tw-text-gray-600"
+              role="status"
+              data-cy="mcp-prompt-loading"
+            >
+              {{ $t("Generating the prompt...") }}
+            </p>
+            <p
+              v-if="mcpPromptError"
+              class="tw-mt-3 tw-mb-0 tw-text-sm tw-text-red-600"
+              role="alert"
+              data-cy="mcp-prompt-error"
+            >
+              {{ $t(mcpPromptError) }}
+            </p>
             <pre
-              v-if="showMcpPrompt"
+              v-if="showMcpPrompt && mcpPrompt"
               class="tw-mt-3 tw-mb-0 tw-max-h-48 tw-overflow-auto tw-rounded-lg tw-border tw-border-gray-200 tw-bg-gray-50 tw-p-3 tw-text-xs tw-text-gray-700 tw-whitespace-pre-wrap tw-break-words"
             >{{ mcpPrompt }}</pre>
           </div>
@@ -704,7 +722,7 @@ import Pagination from "../../components/common/Pagination";
 import DataLoading from "../../components/common/DataLoading.vue";
 import debounce from "lodash/debounce";
 import PluginOutput from "./components/PluginOutput.vue";
-import { buildMcpSetupPrompt } from "./mcpSetupPrompt";
+import { createDebouncedPrompt, variantForProfile } from "../../mcp/promptsApi";
 import { lockFormButtons, unlockFormButtons } from "./installButtons";
 
 const props = defineProps({
@@ -751,6 +769,10 @@ const plugin = reactive({
 });
 
 const showMcpPrompt = ref(false);
+const createPluginOpen = ref(false);
+const mcpPrompt = ref("");
+const mcpPromptLoading = ref(false);
+const mcpPromptError = ref("");
 const MCP_PROFILES = computed(() => [
   { value: "pm4", label: "PM4 only" },
   ...(props.migrationEnabled ? [{ value: "migration", label: "PM3 → PM4 migration" }] : []),
@@ -1025,7 +1047,8 @@ const fetch = () => {
     .get("/plugins", { baseURL: "/api/1.0/" })
     .then((response) => {
       const plugins = response.data.data || [];
-      mcpStudioAvailable.value = plugins.some(
+      // Core also reports PM Studio MCP as available when it is a Composer package, which this list omits.
+      mcpStudioAvailable.value = window.temporal?.mcpStudioAvailable === true || plugins.some(
         (item) => item.name === MCP_STUDIO_PLUGIN_NAME
           && (item.enabled === true || String(item.enabled).toLowerCase() === "enabled"),
       );
@@ -1153,15 +1176,34 @@ const validatePluginForm = () => {
   return Object.keys(nextErrors).length === 0;
 };
 
-// The Git token (plugin.gitToken) is deliberately not passed: it must never reach the prompt.
-const mcpPrompt = computed(() => {
-  return buildMcpSetupPrompt({
-    origin: window.location.origin,
-    repoUrl: plugin.url,
-    branch: plugin.branch,
-    profile: mcpProfile.value,
-  });
+const setupPrompt = createDebouncedPrompt(({ content, error, loading: busy }) => {
+  mcpPrompt.value = content;
+  mcpPromptError.value = error;
+  mcpPromptLoading.value = busy;
 });
+
+// The Git token (plugin.gitToken) is deliberately not passed: it must never reach the prompt.
+const setupPromptPayload = () => {
+  if (!createPluginOpen.value || !props.mcpStudioEnabled || mcpStudioAvailable.value === false) {
+    return null;
+  }
+
+  return {
+    scenario: "setup",
+    variant: variantForProfile(mcpProfile.value),
+    pm_base_url: window.location.origin,
+    repo_url: plugin.url,
+    branch: plugin.branch,
+  };
+};
+
+watch(
+  [createPluginOpen, mcpStudioAvailable, mcpProfile, () => plugin.url, () => plugin.branch],
+  () => {
+    promptCopied.value = false;
+    setupPrompt.request(setupPromptPayload());
+  },
+);
 
 const copyMcpPrompt = () => {
   const onSuccess = () => {
@@ -1216,11 +1258,13 @@ const showCreateModal = () => {
 };
 
 const onCreatePluginShown = () => {
+  createPluginOpen.value = true;
   stopMcpFlowLoop();
   playMcpFlowCycle();
 };
 
 const onCreatePluginHidden = () => {
+  createPluginOpen.value = false;
   stopMcpFlowLoop();
   resetValues();
   fetch();
@@ -1785,6 +1829,7 @@ onUnmounted(() => {
     ProcessMaker.EventBus.$off("api-data-no-results", onApiDataNoResults);
   }
   debouncedOnFilter.cancel();
+  setupPrompt.request(null);
   if (promptCopiedTimer) {
     clearTimeout(promptCopiedTimer);
   }
