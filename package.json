@@ -150,6 +150,8 @@
             "**/tests/js/admin/plugins/gitPlatform.test.js",
             "**/tests/js/admin/plugins/installButtons.test.js",
             "**/tests/js/mcp/aiStudioMcpRegistry.test.js",
+            "**/tests/js/mcp/aiStudioMcpSuggestions.test.js",
+            "**/tests/js/mcp/projectTypes.test.js",
             "**/tests/js/mcp/promptsApi.test.js"
         ],
         "moduleNameMapper": {

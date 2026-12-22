@@ -2,19 +2,14 @@
  * Client for the PM Studio MCP prompt templates. The prompt text lives in mcp-studio, never here.
  */
 import debounce from "lodash/debounce";
+import { findProjectType } from "./projectTypes";
 import { stripUrlUserInfo } from "./repoUrl";
 
 export const PROMPTS_RENDER_URL = "mcp-studio/prompts/render";
 
 /** The workspace variant mcp-studio renders for each project type the user can pick. */
-const VARIANT_BY_PROFILE = {
-  "pm4-classic": "pm4-without-plugin",
-  pm4: "pm4-with-plugin",
-  migration: "migration-with-plugin",
-};
-
 export function variantForProfile(profile) {
-  return VARIANT_BY_PROFILE[profile];
+  return findProjectType(profile)?.variant;
 }
 
 /**

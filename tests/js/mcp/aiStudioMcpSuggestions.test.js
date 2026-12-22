@@ -29,27 +29,52 @@ describe("buildSuggestionChips", () => {
     expect(chips[3].label).toBe("Improve form");
   });
 
-  it("omits migration chip in create-project mode when migration is disabled", () => {
-    const chips = buildSuggestionChips({
+  describe("in create-project mode", () => {
+    const chipsFor = (migrationEnabled) => buildSuggestionChips({
       assetType: "Project",
       assetName: "Portal",
       translate: t,
       mode: "create-project",
-      migrationEnabled: false,
+      migrationEnabled,
     });
-    expect(chips.map((chip) => chip.id)).not.toContain("setup-migration");
-    expect(chips).toHaveLength(3);
-  });
 
-  it("includes migration chip when migration is enabled", () => {
-    const chips = buildSuggestionChips({
-      assetType: "Project",
-      assetName: "Portal",
-      translate: t,
-      mode: "create-project",
-      migrationEnabled: true,
+    it("offers only the PM4 types when migration is disabled", () => {
+      const chips = chipsFor(false);
+      expect(chips.map((chip) => chip.setupProfile)).toEqual(["pm4-classic", "pm4", undefined]);
+      expect(chips.map((chip) => chip.label)).toEqual(["PM4 Project", "PM4 Advanced Project", "Plan work"]);
     });
-    expect(chips.map((chip) => chip.id)).toContain("setup-migration");
-    expect(chips).toHaveLength(4);
+
+    it("offers the four project types when migration is enabled", () => {
+      const chips = chipsFor(true);
+      expect(chips.map((chip) => chip.setupProfile)).toEqual([
+        "pm4-classic",
+        "pm4",
+        "migration-classic",
+        "migration",
+        undefined,
+      ]);
+      expect(chips.map((chip) => chip.label)).toEqual([
+        "PM4 Project",
+        "PM4 Advanced Project",
+        "PM3 to PM4 Migration",
+        "PM3 to PM4 Advanced Migration",
+        "Plan work",
+      ]);
+    });
+
+    it("says that no plugin is used in the chips without one, and asks for the Vue plugin in the Advanced ones", () => {
+      const byType = Object.fromEntries(chipsFor(true).map((chip) => [chip.setupProfile, chip.text]));
+      expect(byType["pm4-classic"]).toMatch(/without a plugin/i);
+      expect(byType["migration-classic"]).toMatch(/without a plugin/i);
+      expect(byType.pm4).toMatch(/Vue plugin/i);
+      expect(byType.pm4).not.toMatch(/without a plugin/i);
+      expect(byType.migration).toMatch(/with a Vue plugin/i);
+      expect(byType.migration).not.toMatch(/without a plugin/i);
+    });
+
+    it("keeps the selected project type when Plan work is used", () => {
+      const plan = chipsFor(true).find((chip) => chip.id === "plan");
+      expect(plan.setupProfile).toBeUndefined();
+    });
   });
 });
