@@ -1,10 +1,12 @@
 import * as ScreenBuilder from "@processmaker/screen-builder";
 import { setupMain } from "../../js/next/setupMain.js";
+import initializeScreenCacheFromMeta from "../next/initializeScreenCacheFromMeta";
 import vueFormElements from "../../js/next/libraries/vueFormElements";
 import "@processmaker/screen-builder/dist/vue-form-builder.css";
 
 window.ScreenBuilder = ScreenBuilder;
 setupMain();
+initializeScreenCacheFromMeta();
 window.Vue.use(ScreenBuilder.default);
 
 window.ProcessMaker.isDocumenterInstalled = window.temporal.isDocumenterInstalled;

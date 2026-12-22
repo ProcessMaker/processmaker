@@ -104,5 +104,27 @@ class ProcessRequestFileTest extends TestCase
             'attachment; filename=photo2.jpg',
             $response->headers->get('content-disposition')
         );
+        $this->assertStringContainsString('private', (string) $response->headers->get('cache-control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('cache-control'));
+    }
+
+    /**
+     * Request file listings must not expose a public /storage original_url.
+     */
+    public function testIndexDoesNotExposePublicStorageUrl()
+    {
+        $process_request = ProcessRequest::factory()->create();
+        $process_request
+            ->addMedia(File::image('photo.jpg'))
+            ->withCustomProperties(['data_name' => 'test'])
+            ->toMediaCollection();
+
+        $response = $this->apiCall('GET', '/requests/' . $process_request->id . '/files');
+        $response->assertStatus(200);
+
+        $originalUrl = $response->json()['data'][0]['original_url'];
+        $this->assertStringNotContainsString('/storage/', $originalUrl);
+        $this->assertStringContainsString('/files/', $originalUrl);
+        $this->assertStringContainsString('/contents', $originalUrl);
     }
 }

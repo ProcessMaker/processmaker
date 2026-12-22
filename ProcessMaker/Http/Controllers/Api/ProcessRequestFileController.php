@@ -189,7 +189,10 @@ class ProcessRequestFileController extends Controller
                 FilesDownloaded::dispatch($file['file_name'], $request);
             }
 
-            return response()->download($file);
+            $response = response()->download($file);
+            $response->headers->set('Cache-Control', 'private, no-store');
+
+            return $response;
         }
 
         return abort(response(__('File ID does not exist'), 404));

@@ -18,6 +18,7 @@ use ProcessMaker\Models\Script;
 use ProcessMaker\Models\ScriptCategory;
 use ProcessMaker\Models\User;
 use ProcessMaker\Query\SyntaxError;
+use ProcessMaker\Services\ScriptMicroserviceCallbackRegistry;
 use ProcessMaker\Services\ScriptMicroserviceService;
 use ProcessMaker\Traits\ProjectAssetTrait;
 
@@ -308,7 +309,10 @@ class ScriptController extends Controller
     public function microserviceExecution(Request $request)
     {
         $scriptMicroserviceService = new ScriptMicroserviceService();
-        $scriptMicroserviceService->handle($request);
+        $scriptMicroserviceService->handle(
+            $request,
+            $request->attributes->get(ScriptMicroserviceCallbackRegistry::REQUEST_ATTRIBUTE)
+        );
     }
 
     /**
