@@ -1,7 +1,7 @@
 <template>
   <div class="data-table">
     <div class="card card-body table-card">
-      <vuetable
+      <pm-vue-table
         :dataManager="dataManager"
         :sortOrder="sortOrder"
         :css="css"
@@ -13,7 +13,7 @@
         pagination-path="meta"
         :noDataTemplate="$t('No Data Available')"
       >
-        <template slot="actions" slot-scope="props">
+        <template v-slot:actions="props">
           <div class="actions">
             <div class="popout">
               <b-btn
@@ -37,7 +37,7 @@
             </div>
           </div>
         </template>
-      </vuetable>
+      </pm-vue-table>
       <pagination
         :single="$t('Signal')"
         :plural="$t('Signals')"

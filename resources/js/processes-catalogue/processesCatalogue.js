@@ -34,7 +34,7 @@ const router = new VueRouter({
   ],
 });
 
-new Vue({
+window.mountPmApp({
   el: "#processes-catalogue",
   components: { ProcessesCatalogue },
   router,

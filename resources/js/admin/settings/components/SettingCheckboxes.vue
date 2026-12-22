@@ -142,6 +142,9 @@ export default {
     },
     display() {
       const options = this.ui('options');
+      if (!options || typeof options !== 'object') {
+        return this.input;
+      }
       const keys = Object.keys(options);
       if (keys.includes(this.input)) {
         return options[this.input];
@@ -295,7 +298,7 @@ export default {
     },
   },
   mounted() {
-    if (this.value === null) {
+    if (this.value == null) {
       this.input = [];
     } else {
       this.input = this.value;

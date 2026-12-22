@@ -14,9 +14,9 @@
     },
     computed: {
       cards() {
-        return this.$children.filter(child => {
-          return child.$options._componentTag == 'counter-card';
-        });
+        return (this.$slots.default?.() || [])
+          .map((vnode) => vnode.component?.proxy)
+          .filter(Boolean);
       },
     },
     methods: {

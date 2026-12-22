@@ -3,7 +3,7 @@ import ArchivedProcessList from "./components/ArchivedProcessList.vue";
 
 Vue.component("ArchivedProcessesList", ArchivedProcessList);
 
-new Vue({
+window.mountPmApp({
   el: "#archivedProcess",
   data: {
     filter: "",

@@ -1,4 +1,5 @@
 import moment from "moment";
+import createEventBus from "./next/createEventBus";
 
 require("bootstrap");
 
@@ -17,14 +18,14 @@ Vue.prototype.moment = moment;
 window.moment = moment;
 
 // Event bus ProcessMaker.
-window.ProcessMaker.events = new Vue();
+window.ProcessMaker.events = createEventBus();
 
 window.ProcessMaker.nodeTypes = [];
 window.ProcessMaker.nodeTypes.get = function (id) {
   return this.find((node) => node.id === id);
 };
 
-window.ProcessMaker.navbar = new Vue({
+window.ProcessMaker.navbar = window.mountPmApp({
   el: "#navbar",
   data() {
     return {

@@ -10,7 +10,7 @@ const {
   screenFields = [],
 } = window.temporal || {};
 
-const main = new Vue({
+const main = window.mountPmApp({
   // store: store,
   el: "#task",
   mixins: typeof addons !== "undefined" ? addons : [],
@@ -293,7 +293,7 @@ const main = new Vue({
       this.editJsonData();
     },
     updateTask(val) {
-      this.$set(this, "task", val);
+      this.task = val;
     },
     submit(task, loading, buttonInfo) {
       if (window.location.search.includes("dispatchSubmit=1")) {

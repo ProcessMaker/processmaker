@@ -681,7 +681,7 @@ export default {
         const currentLineUnsanitized = editor.getModel().getLineContent(selection.startLineNumber);
         context.currentLine = this.sanitize(currentLineUnsanitized);
         const newStartColumnPosition = this.prevCharactersCount(currentLineUnsanitized.substring(0, selection.startColumn - 1));
-        this.$set(this.selection, "newStartColumn", newStartColumnPosition);
+        this.selection.newStartColumn = newStartColumnPosition;
 
         if (this.selection.startLineNumber === 1) {
           context.previousLine = null;

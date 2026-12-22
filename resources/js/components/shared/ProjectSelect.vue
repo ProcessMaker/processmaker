@@ -19,7 +19,7 @@
       @search-change="load"
       @select="(selected) => lastSelectedId = selected.id"
     >
-      <template slot="tag" slot-scope="slotProps">
+      <template v-slot:tag="slotProps">
         <span
           class="project-select__tag multiselect__tag"
           :title="slotProps.option.title"

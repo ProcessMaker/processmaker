@@ -52,7 +52,7 @@
               <template slot="noOptions">
                 {{ $t('No Data Available') }}
               </template>
-              <template slot="tag" slot-scope="props">
+              <template v-slot:tag="props">
                 <span
                   class="multiselect__tag  d-flex align-items-center"
                   style="width:max-content;"
@@ -70,9 +70,7 @@
                   />
                 </span>
               </template>
-              <template
-                slot="option"
-                slot-scope="props"
+              <template v-slot:option="props"
               >
                 <div class="option__desc d-flex align-items-center">
                   <span class="option__title mr-1">

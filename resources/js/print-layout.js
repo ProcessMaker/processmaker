@@ -1,4 +1,4 @@
-import { BNavbar } from "bootstrap-vue";
+import BNavbar from "./components/bootstrap/BNavbar.vue";
 import { Multiselect } from "@processmaker/vue-multiselect";
 import moment from "moment-timezone";
 import { sanitizeUrl } from "@braintree/sanitize-url";
@@ -15,6 +15,7 @@ import TimelineItem from "./components/TimelineItem";
 import Required from "./components/shared/Required";
 import { FileUpload, FileDownload } from "./processes/screen-builder/components";
 import RequiredCheckbox from "./processes/screen-builder/components/inspector/RequiredCheckbox";
+import createEventBus from "./next/createEventBus";
 import WelcomeModal from "./Mobile/WelcomeModal";
 /** ****
  * Global adjustment parameters for moment.js.
@@ -62,7 +63,7 @@ Vue.component("Required", Required);
 Vue.component("Welcome", WelcomeModal);
 
 // Event bus ProcessMaker
-window.ProcessMaker.events = new Vue();
+window.ProcessMaker.events = createEventBus();
 
 window.ProcessMaker.nodeTypes = [];
 window.ProcessMaker.nodeTypes.get = function (id) {

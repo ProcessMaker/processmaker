@@ -71,7 +71,7 @@ export default {
   },
   computed: {
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode;
+      return this.$root.$refs.modeler.highlightedNode;
     },
     definition() {
       return this.node.definition;
@@ -104,7 +104,7 @@ export default {
                 retry_wait_time: this.content.retry_wait_time,
                 retry_attempts: this.content.retry_attempts,
               };
-              this.$root.$emit("contentChanged", this.error_handling);
+              window.ProcessMaker.events.$emit("contentChanged", this.error_handling);
             })
             .catch((error) => {
               this.loading = false;
@@ -154,7 +154,7 @@ export default {
       if (this.definition.scriptRef) {
         return;
       }
-      this.$set(this.definition, "scriptRef", "");
+      this.definition.scriptRef = "";
     },
     validate() {
       if (!this.required || this.value) {

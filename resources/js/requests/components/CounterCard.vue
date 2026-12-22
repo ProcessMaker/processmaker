@@ -74,7 +74,7 @@
         return 'fa-' + this.icon;
       },
       isInGroup() {
-        return this.$parent.$options._componentTag == 'counter-card-group';
+        return this.$parent?.$options?.name === "CounterCardGroup";
       },
       showCount() {
         return this.currentCount !== null;

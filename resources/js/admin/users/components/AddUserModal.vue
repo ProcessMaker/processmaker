@@ -68,7 +68,7 @@ export default {
                 window.location = "/admin/users/" + response.data.id + '/edit?created=true'
             }).catch(error => {
                 this.addError = error.response.data.errors;
-                this.$root.$emit('updateErrors', error.response.data.errors);
+                window.ProcessMaker.events.$emit('updateErrors', error.response.data.errors);
                 this.disabled = false;
 
                 let deletedUserExists = false;

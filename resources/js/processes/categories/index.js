@@ -4,7 +4,7 @@ import Required from "../../components/shared/Required.vue";
 
 Vue.component("Required", Required);
 
-ProcessMaker.CategoriesIndex = new Vue({
+ProcessMaker.CategoriesIndex = window.mountPmApp({
     el: "#categories-listing",
     components: {
       CategoriesListing,

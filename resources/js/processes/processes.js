@@ -11,7 +11,7 @@ Vue.component("Required", Required);
 
 if (document.getElementById("processIndex")) {
   // eslint-disable-next-line no-new
-  new Vue({
+  window.mountPmApp({
     el: "#processIndex",
     components: {
       CreateProcessModal,

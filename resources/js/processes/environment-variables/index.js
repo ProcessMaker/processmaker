@@ -3,7 +3,7 @@ import CreateEnvironmentVariableModal from "./components/CreateEnvironmentVariab
 import VariablesListing from "./components/VariablesListing";
 
 // Bootstrap our Variables listing
-new Vue({
+window.mountPmApp({
   el: "#process-variables-listing",
   components: {
     CreateEnvironmentVariableModal,

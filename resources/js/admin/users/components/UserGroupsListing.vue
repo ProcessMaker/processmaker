@@ -1,11 +1,11 @@
 <template>
     <div class="data-table">
         <div class="card card-body table-card">
-            <vuetable :dataManager="dataManager" :sortOrder="sortOrder" :css="css" :api-mode="false"
+            <pm-vue-table :dataManager="dataManager" :sortOrder="sortOrder" :css="css" :api-mode="false"
                       :per-page="10" :fields="fields" :data="data" data-path="data"
                       @vuetable:pagination-data="onPaginationData" pagination-path="meta">
 
-                <template slot="grouped" slot-scope="props">
+                <template v-slot:grouped="props">
                     <div class="grouped">
                       <div class="custom-control custom-switch">
                         <input v-model="userGroups" :value="props.rowData.id" type="checkbox" class="custom-control-input" :id="'switch_' + props.rowData.id">
@@ -13,10 +13,10 @@
                       </div>
                     </div>
                 </template>
-                <template slot="name" slot-scope="props">
+                <template v-slot:name="props">
                     <label class="m-0" :for="'switch_' + props.rowData.id">{{ props.rowData.name }}</label>
                 </template>
-            </vuetable>
+            </pm-vue-table>
             <pagination :single="$t('Group')" :plural="$t('Groups')" :perPageSelectEnabled="true" @changePerPage="changePerPage"
                     @vuetable-pagination:change-page="onPageChange" ref="pagination"></pagination>
         </div>

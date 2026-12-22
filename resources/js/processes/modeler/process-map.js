@@ -3,7 +3,7 @@ import ProcessMap from "./components/ProcessMap.vue";
 
 window.addEventListener('load', () => {
   window.ProcessMaker.i18nPromise.then(() => {
-    new Vue({
+    window.mountPmApp({
       render: (h) => h(ProcessMap, {
         props: {
           enableTooltip: (window.document

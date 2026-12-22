@@ -34,7 +34,7 @@ const routes = [
   },
 ];
 
-new Vue({
+window.mountPmApp({
   mixins: [State],
   router: window.ProcessMaker.Router,
   components: { ExportManager },

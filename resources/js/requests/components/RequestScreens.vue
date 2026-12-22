@@ -12,7 +12,7 @@
       class="card card-body scripts-table-card"
       data-cy="screen-requested-table"
     >
-      <vuetable
+      <pm-vue-table
         :dataManager="dataManager"
         :noDataTemplate="$t('No Data Available')"
         :sortOrder="sortOrder"
@@ -27,7 +27,7 @@
         ref="screens"
         pagination-path="meta"
       >
-        <template slot="actions" slot-scope="props">
+        <template v-slot:actions="props">
           <div class="actions">
             <div class="popout">
               <b-btn
@@ -53,7 +53,7 @@
             </div>
           </div>
         </template>
-      </vuetable>
+      </pm-vue-table>
       <pagination
         :single="$t('Screen')"
         :plural="$t('Screens')"

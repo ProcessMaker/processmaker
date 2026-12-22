@@ -3,7 +3,7 @@ import AuthClientsListing from "./components/AuthClientsListing.vue";
 
 Vue.component("AuthClientsListing", AuthClientsListing);
 
-new Vue({
+window.mountPmApp({
   el: "#authClients",
   data: {
     authClient: {

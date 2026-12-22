@@ -5,7 +5,7 @@ Vue.component("ProcessTemplateConfigurations", ProcessTemplateConfigurations);
 Vue.component("ScreenTemplateConfigurations", ScreenTemplateConfigurations);
 
 
-new Vue({
+window.mountPmApp({
     el: '#configureTemplate',
     mixins: addons,
     data() {

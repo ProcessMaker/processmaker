@@ -1,6 +1,6 @@
 import router from "./router";
 
-new Vue({
+window.mountPmApp({
   el: "#tenant-queues-dashboard",
   router,
 });

@@ -3,7 +3,7 @@ import MyTemplatesListing from "./components/MyTemplatesListing.vue";
 
 Vue.component("MyTemplatesListing", MyTemplatesListing);
 
-const app = new Vue({
+const app = window.mountPmApp({
   el: "#myTemplatesIndex",
   components: {
     MyTemplatesListing,

@@ -14,7 +14,7 @@
     <b-popover :container="container"
                :boundary="boundary"
                :target="'pm-cff-button-'+id"
-               :show.sync="popoverShow"
+               v-model:show="popoverShow"
                triggers="click"
                placement="bottom"
                custom-class="pm-filter-popover"
@@ -81,7 +81,7 @@
         this.closeOnBlur();
       },
       onShow() {
-        this.$root.$emit("bv::hide::popover");
+        window.ProcessMaker.events.$emit("bv::hide::popover");
       },
       onChangeSort(value) {
         this.$emit("onChangeSort", value);

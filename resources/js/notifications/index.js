@@ -1,7 +1,7 @@
 import Vue from "vue";
 import NotificationsList from "./components/NotificationsList";
 
-new Vue({
+window.mountPmApp({
   el: "#notifications",
   components: { NotificationsList },
   data() {

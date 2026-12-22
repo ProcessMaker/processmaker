@@ -1,7 +1,7 @@
 import Vue from "vue";
 import ScriptEditor from "./components/ScriptEditor";
 
-new Vue({
+window.mountPmApp({
   el: "#script-container",
   components: {
     ScriptEditor,

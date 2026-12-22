@@ -89,14 +89,14 @@ export default {
       id: this.process.id.toString(),
       type: "Process",
     };
-    this.$root.$on("clickCarouselImage", (val) => {
+    window.ProcessMaker.events.$on("clickCarouselImage", (val) => {
       this.hideLaunchpad = !val.hideLaunchpad;
       this.showProcessInfo = false;
       this.lastImage = val.countImages;
       this.indexSelectedImage = val.imagePosition;
       this.firstImage = this.indexSelectedImage + 1;
     });
-    this.$root.$on("carouselImageSelected", (pos) => {
+    window.ProcessMaker.events.$on("carouselImageSelected", (pos) => {
       this.firstImage = pos + 1;
     });
     this.getMyColumns();

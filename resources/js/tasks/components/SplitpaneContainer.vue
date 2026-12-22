@@ -39,7 +39,7 @@ export default {
       this.paneMinSize = (minPixelWidth * 100) / splitpanesWidth;
     },
     sizeListener(event) {
-      this.$root.$emit('pane-size', event[1].size);
+      window.ProcessMaker.events.$emit('pane-size', event[1].size);
     },
   },
   updated() {

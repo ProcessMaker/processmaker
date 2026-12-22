@@ -23,9 +23,7 @@
         @open="onOpen"
         @close="onClose"
       >
-        <template
-          slot="singleLabel"
-          slot-scope="props"
+        <template v-slot:singleLabel="props"
         >
           <span>
             <img
@@ -36,9 +34,7 @@
             {{ props.option.label }}
           </span>
         </template>
-        <template
-          slot="option"
-          slot-scope="props"
+        <template v-slot:option="props"
         >
           <div
             class="icon-squares"
@@ -122,7 +118,7 @@ export default {
       this.placeholder = icon.label;
     },
     onSelect(value) {
-      this.$root.$emit("launchpadIcon", value);
+      window.ProcessMaker.events.$emit("launchpadIcon", value);
     },
     setIcon(icon) {
       this.icon = {

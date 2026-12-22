@@ -23,7 +23,7 @@
             <template slot="noOptions">
                 {{ $t('No Data Available') }}
             </template>
-            <template slot="selection" slot-scope="{ values, search, isOpen }">
+            <template v-slot:selection="{ values, search, isOpen }">
                 <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('processes') }}</span>
             </template>
           </multiselect>
@@ -46,7 +46,7 @@
             <template slot="noOptions">
                 {{ $t('No Data Available') }}
             </template>
-            <template slot="selection" slot-scope="{ values, search, isOpen }">
+            <template v-slot:selection="{ values, search, isOpen }">
                 <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('statuses') }}</span>
             </template>
           </multiselect>
@@ -71,10 +71,10 @@
             <template slot="noOptions">
                 {{ $t('No Data Available') }}
             </template>
-            <template slot="selection" slot-scope="{ values, search, isOpen }">
+            <template v-slot:selection="{ values, search, isOpen }">
                 <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('requesters') }}</span>
             </template>
-            <template slot="option" slot-scope="props">
+            <template v-slot:option="props">
                 <img v-if="props.option.avatar && props.option.avatar.length > 0" class="option__image"
                     :src="props.option.avatar">
                 <span v-else class="initials bg-warning text-white p-1"> {{getInitials(props.option.firstname, props.option.lastname)}}</span>
@@ -101,10 +101,10 @@
             <template slot="noOptions">
                 {{ $t('No Data Available') }}
             </template>
-            <template slot="selection" slot-scope="{ values, search, isOpen }">
+            <template v-slot:selection="{ values, search, isOpen }">
                 <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('requesters') }}</span>
             </template>
-            <template slot="option" slot-scope="props">
+            <template v-slot:option="props">
                 <img v-if="props.option.avatar && props.option.avatar.length > 0" class="option__image"
                     :src="props.option.avatar">
                 <span v-else class="initials bg-warning text-white p-1"> {{getInitials(props.option.firstname, props.option.lastname)}}</span>
@@ -134,7 +134,7 @@
               <template slot="noOptions">
                   {{ $t('No Data Available') }}
               </template>
-              <template slot="selection" slot-scope="{ values, search, isOpen }">
+              <template v-slot:selection="{ values, search, isOpen }">
                   <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('requests') }}</span>
               </template>
             </multiselect>
@@ -159,7 +159,7 @@
               <template slot="noOptions">
                   {{ $t('No Data Available') }}
               </template>
-              <template slot="selection" slot-scope="{ values, search, isOpen }">
+              <template v-slot:selection="{ values, search, isOpen }">
                   <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('names') }}</span>
               </template>
             </multiselect>
@@ -183,7 +183,7 @@
               <template slot="noOptions">
                   {{ $t('No Data Available') }}
               </template>
-              <template slot="selection" slot-scope="{ values, search, isOpen }">
+              <template v-slot:selection="{ values, search, isOpen }">
                   <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('statuses') }}</span>
               </template>
             </multiselect>
@@ -210,7 +210,7 @@
               <template slot="noOptions">
                   {{ $t('No Data Available') }}
               </template>
-              <template slot="selection" slot-scope="{ values, search, isOpen }">
+              <template v-slot:selection="{ values, search, isOpen }">
                   <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('projects') }}</span>
               </template>
             </multiselect>
@@ -239,7 +239,7 @@
                   <template slot="noOptions">
                       {{ $t('No Data Available') }}
                   </template>
-                  <template slot="selection" slot-scope="{ values, search, isOpen }">
+                  <template v-slot:selection="{ values, search, isOpen }">
                       <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('members') }}</span>
                   </template>
               </multiselect>
@@ -264,7 +264,7 @@
                   <template slot="noOptions">
                       {{ $t('No Data Available') }}
                   </template>
-                  <template slot="selection" slot-scope="{ values, search, isOpen }">
+                  <template v-slot:selection="{ values, search, isOpen }">
                       <span class="multiselect__single" v-if="values.length > 1 && !isOpen">{{ values.length }} {{ $t('categories') }}</span>
                   </template>
             </multiselect>

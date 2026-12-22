@@ -47,10 +47,10 @@ mix.options({
   },
 });
 
+if (!process.env.MIX_CSS_ONLY) {
 mix
   .extract([
     "jquery",
-    "bootstrap-vue",
     "popper.js",
     "bootstrap",
   ], "public/js/bootstrap-vendor.js")
@@ -98,6 +98,7 @@ mix
 //   useBuiltIns: false,
 //   targets: "> 0.25%, not dead"
 // });
+}
 
 // sidebar.scss, collapseDetails.scss, app.scss, tailwind.css → moved to vite.config.js
 // queues.scss stays here: CompileUI.php compiles it at runtime to public/css/admin/queues.css
@@ -111,4 +112,6 @@ mix
   ])
   .version();
 
-mix.vue({ version: 2 });
+if (!process.env.MIX_CSS_ONLY) {
+  mix.vue({ version: 2 });
+}

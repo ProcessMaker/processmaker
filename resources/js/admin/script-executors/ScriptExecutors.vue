@@ -16,7 +16,7 @@
       empty-icon="noData"
     />
     <div v-show="!shouldShowLoader" class="card card-body table-card">
-      <vuetable
+      <pm-vue-table
         :dataManager="dataManager"
         :sortOrder="sortOrder"
         :css="css"
@@ -28,14 +28,14 @@
         :noDataTemplate="$t('No Data Available')"
         pagination-path="meta"
       >
-        <template slot="title" slot-scope="props">
+        <template v-slot:title="props">
           <span v-uni-id="props.rowData.id.toString()">{{ props.rowData.title }}</span>
         </template>
-        <template slot="type" slot-scope="props">
+        <template v-slot:type="props">
           {{ (props.rowData.type === "custom") ? "Custom" : "Base" }}
         </template>
 
-        <template slot="actions" slot-scope="props">
+        <template v-slot:actions="props">
           <div class="actions">
             <div class="popout">
               <b-btn
@@ -69,7 +69,7 @@
             </div>
           </div>
         </template>
-      </vuetable>
+      </pm-vue-table>
       <add-to-bundle
         asset-type="script_executors"
         :setting="true"
@@ -548,7 +548,7 @@ export default {
         });
     },
     onAddToBundle(data) {
-      this.$root.$emit('add-to-bundle', data);
+      window.ProcessMaker.events.$emit('add-to-bundle', data);
     },
     subscribeToScriptMicroserviceChannel(name) {
       const channel = `build-image-${name}`;

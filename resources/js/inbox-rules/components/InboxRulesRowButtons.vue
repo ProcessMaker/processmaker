@@ -82,7 +82,7 @@
       },
       onCancel() {
         this.disableFloatingButtons(false);
-        this.$root.$emit('bv::hide::popover');
+        window.ProcessMaker.events.$emit('bv::hide::popover');
       },
       onHidden() {
         this.close();

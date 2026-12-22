@@ -168,7 +168,7 @@
                                 <div class="task-inbox-rules-content">
                                   <div>
                                     <img
-                                      src="/img/inbox-rule-suggest.svg"
+                                      :src="'/img/inbox-rule-suggest.svg'"
                                       :alt="$t('Inbox Rules')">
                                   </div>
                                   <span

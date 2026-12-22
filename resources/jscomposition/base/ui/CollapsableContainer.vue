@@ -68,9 +68,15 @@
 <script setup>
 import { computed } from "vue";
 
-const emit = defineEmits(["change", "input"]);
+const emit = defineEmits(["change", "input", "update:modelValue"]);
 
 const props = defineProps({
+  // Vue 3 v-model
+  modelValue: {
+    type: Boolean,
+    default: undefined,
+  },
+  // Vue 2 v-model fallback
   value: {
     type: Boolean,
     default: true,
@@ -83,9 +89,10 @@ const props = defineProps({
 
 const collapse = computed({
   get() {
-    return props.value;
+    return props.modelValue === undefined ? props.value : props.modelValue;
   },
   set(val) {
+    emit("update:modelValue", val);
     emit("input", val);
   },
 });

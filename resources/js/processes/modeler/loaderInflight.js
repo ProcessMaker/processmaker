@@ -7,6 +7,7 @@ import * as ScreenBuilder from "@processmaker/screen-builder";
 import * as ModelerLib from "@processmaker/modeler";
 import VueFormElements from "@processmaker/vue-form-elements";
 
+import("@processmaker/modeler/dist/modeler.css");
 import("@processmaker/screen-builder/dist/vue-form-builder.css");
 import("@processmaker/vue-form-elements/dist/vue-form-elements.css");
 

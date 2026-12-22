@@ -25,7 +25,7 @@
           <i class="fas fa-angle-left"></i>
         </div>
         <template v-if="notEnoughPages">
-          <template v-for="n in totalPage">
+          <template v-for="n in totalPage" :key="n">
             <div
               @click="loadPage(n)"
               :class="['pagination-nav-item', css.pageClass, isCurrentPage(n) ? css.activeClass : '']"
@@ -35,7 +35,7 @@
           </template>
         </template>
         <template v-else>
-          <template v-for="n in windowSize">
+          <template v-for="n in windowSize" :key="windowStart + n - 1">
             <div
               @click="loadPage(windowStart+n-1)"
               :class="['pagination-nav-item', css.pageClass, isCurrentPage(windowStart+n-1) ? css.activeClass : '']"
@@ -72,28 +72,90 @@
 </template>
 
 <script>
-import PaginationMixin from "vuetable-2/src/components/VuetablePaginationMixin.vue";
 export default {
-  mixins: [PaginationMixin],
-  props: ["perPageSelectEnabled", "single", "plural"],
+  props: {
+    perPageSelectEnabled: Boolean,
+    single: {
+      type: String,
+      default: "",
+    },
+    plural: {
+      type: String,
+      default: "",
+    },
+    onEachSide: {
+      type: Number,
+      default: 2,
+    },
+    css: {
+      type: Object,
+      default: () => ({
+        wrapperClass: "pagination",
+        activeClass: "active",
+        disabledClass: "disabled",
+        pageClass: "pagination-nav-item",
+        linkClass: "pagination-nav-item",
+      }),
+    },
+  },
   data() {
     return {
-      perPage: 15
+      perPage: 15,
+      tablePagination: null,
     };
   },
   computed: {
+    totalPage() {
+      return this.tablePagination?.last_page || 0;
+    },
+    isOnFirstPage() {
+      return !this.tablePagination || this.tablePagination.current_page === 1;
+    },
+    isOnLastPage() {
+      return !this.tablePagination
+        || this.tablePagination.current_page === this.totalPage;
+    },
+    notEnoughPages() {
+      return this.totalPage < (this.onEachSide * 2) + 4;
+    },
+    windowSize() {
+      return this.onEachSide * 2 + 1;
+    },
+    windowStart() {
+      if (!this.tablePagination || this.tablePagination.current_page <= this.onEachSide) {
+        return 1;
+      }
+      if (this.tablePagination.current_page >= this.totalPage - this.onEachSide) {
+        return this.totalPage - this.onEachSide * 2;
+      }
+      return this.tablePagination.current_page - this.onEachSide;
+    },
     title() {
-      if (this.tablePagination.total == 1) {
+      if (this.tablePagination?.total === 1) {
         return this.single;
       }
       return this.plural;
-    }
+    },
   },
   watch: {
     perPage(value) {
       this.$emit("changePerPage", value);
-    }
-  }
+    },
+  },
+  methods: {
+    loadPage(page) {
+      this.$emit("vuetable-pagination:change-page", page);
+    },
+    isCurrentPage(page) {
+      return Boolean(this.tablePagination) && page === this.tablePagination.current_page;
+    },
+    setPaginationData(data) {
+      this.tablePagination = data;
+    },
+    resetData() {
+      this.tablePagination = null;
+    },
+  },
 };
 </script>
 

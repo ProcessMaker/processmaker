@@ -36,7 +36,7 @@
         </div>
       </div>
       <div class="card card-body table-card d-none d-sm-block">
-        <vuetable
+        <pm-vue-table
           :data-manager="dataManager"
           :sort-order="sortOrder"
           :css="css"
@@ -49,9 +49,7 @@
           @vuetable:pagination-data="onPaginationData"
         >
           <!-- Change Status Slot -->
-          <template
-            slot="changeStatus"
-            slot-scope="props"
+          <template v-slot:changeStatus="props"
           >
             <span
               v-if="props.rowData.read_at === null"
@@ -70,17 +68,13 @@
           </template>
 
           <!-- From Slot -->
-          <template
-            slot="from"
-            slot-scope="props"
+          <template v-slot:from="props"
           >
             <notification-user :notification="props.rowData" />
           </template>
 
           <!-- Subject Slot -->
-          <template
-            slot="subject"
-            slot-scope="props"
+          <template v-slot:subject="props"
           >
             <a
               style="cursor: pointer;"
@@ -95,7 +89,7 @@
               </span>
             </a>
           </template>
-        </vuetable>
+        </pm-vue-table>
         <pagination
           ref="pagination"
           :single="$t('Task')"

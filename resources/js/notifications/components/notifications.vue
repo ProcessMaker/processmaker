@@ -4,18 +4,18 @@
     class="nav-item"
   >
     <div id="notificationMenu">
-      <b-button
+      <button
         id="notification-menu-button"
-        :variant="buttonVariant"
-        :class="{'is-open': isOpen, 'has-messages': hasMessages}"
-        class="notification-menu-button"
-        data-toggle="dropdown"
+        type="button"
+        class="btn btn-sm notification-menu-button"
+        :class="[`btn-${buttonVariant}`, {'is-open': isOpen, 'has-messages': hasMessages}]"
         role="button"
         aria-haspopup="menu"
         :aria-expanded="isOpen"
         :title="$t('Notifications')"
         :aria-label="ariaLabel"
         size="sm"
+        @click.stop="togglePopover"
       >
         <div class="bell-icon">
           <i class="fas fa-bell" />
@@ -28,12 +28,13 @@
           v-if="hasMessages"
           class="message-count"
         >{{ displayTotalCount }}</span>
-      </b-button>
+      </button>
       <b-popover
         v-if="shouldShowMobilePopover"
+        :show="isOpen"
         target="notification-menu-button"
         offset="1"
-        triggers="click blur"
+        triggers="blur"
         custom-class="notification-popover-wrapper custom-popover"
         data-cy="notification-popover"
         @shown="onShown"
@@ -123,11 +124,12 @@
       </b-popover>
       <b-popover
         v-if="shouldShowPopover"
+        :show="isOpen"
         id="notification-popover-wrapper"
         target="notification-menu-button"
         placement="bottomleft"
         offset="1"
-        triggers="click blur"
+        triggers="blur"
         custom-class="notification-popover-wrapper"
         @shown="onShown"
         @hidden="onHidden"
@@ -217,12 +219,10 @@
 </template>
 
 <script>
-import { PopoverPlugin } from "bootstrap-vue";
 import NotificationCard from "./notification-card.vue";
 import NotificationItem from "./notification-item.vue";
 import notificationsMixin from "../notifications-mixin";
 
-Vue.use(PopoverPlugin);
 export default {
   components: { NotificationItem, NotificationCard },
   mixins: [notificationsMixin],
@@ -309,7 +309,10 @@ export default {
     checkScreenWidth() {
       const mobileScreenWidth = 768;
       this.shouldShowPopover = window.innerWidth > mobileScreenWidth;
-      this.shouldShowMobilePopover = window.innerWidth < mobileScreenWidth;
+      this.shouldShowMobilePopover = window.innerWidth <= mobileScreenWidth;
+    },
+    togglePopover() {
+      this.isOpen = !this.isOpen;
     },
     onShown() {
       this.isOpen = true;

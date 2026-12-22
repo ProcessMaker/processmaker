@@ -1,9 +1,8 @@
 <template>
   <div class="px-4 mb-2 timeline">
-    <template v-if="timeline" v-for="(item,index) in comments">
+    <template v-if="timeline" v-for="(item,index) in comments" :key="`timeline-item-${index}`">
       <component
         v-bind:is="component(item)"
-        v-bind:key="`timeline-item-${index}`"
         v-bind:value="item"
         v-bind:icon="icon(item)"
         :allow-reactions="reactions"
@@ -14,10 +13,9 @@
         @refresh="load"
       />
     </template>
-    <template v-if="!timeline" v-for="(item,index) in comments">
+    <template v-if="!timeline" v-for="(item,index) in comments" :key="`timeline-item-${index}`">
       <component
         v-bind:is="component(item)"
-        v-bind:key="`timeline-item-${index}`"
         v-bind:value="item"
         v-bind:icon="icon(item)"
         :allow-reactions="reactions"

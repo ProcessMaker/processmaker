@@ -1,4 +1,4 @@
-import { BNavbar } from "bootstrap-vue";
+import BNavbar from "./components/bootstrap/BNavbar.vue";
 import { Multiselect } from "@processmaker/vue-multiselect";
 import moment from "moment-timezone";
 import { sanitizeUrl } from "@braintree/sanitize-url";
@@ -25,6 +25,9 @@ import { FileUpload, FileDownload } from "./processes/screen-builder/components"
 import RequiredCheckbox from "./processes/screen-builder/components/inspector/RequiredCheckbox";
 import WelcomeModal from "./Mobile/WelcomeModal";
 import Menu from "./components/Menu.vue";
+import createPmApp from "./next/createPmApp";
+import createEventBus from "./next/createEventBus";
+import cookies from "./next/cookies";
 /** ****
  * Global adjustment parameters for moment.js.
  */
@@ -76,7 +79,10 @@ Vue.component("LanguageSelectorButton", (resolve) => {
 });
 
 // Event bus ProcessMaker
-window.ProcessMaker.events = new Vue();
+const eventBus = createEventBus();
+window.ProcessMaker.EventBus = eventBus;
+window.ProcessMaker.events = eventBus;
+window.ProcessMaker.cookies = cookies;
 
 // Verify if is mobile
 const browser = navigator.userAgent;
@@ -87,7 +93,7 @@ if (isMobileDevice) {
 }
 
 // Verify is in mobile mode
-const isMobileNavbar = window.ProcessMaker.events.$cookies.get("isMobile");
+const isMobileNavbar = window.ProcessMaker.cookies.get("isMobile");
 
 window.ProcessMaker.nodeTypes = [];
 window.ProcessMaker.nodeTypes.get = function (id) {
@@ -95,7 +101,7 @@ window.ProcessMaker.nodeTypes.get = function (id) {
 };
 
 // Assign our navbar component to our global ProcessMaker object
-window.ProcessMaker.navbar = new Vue({
+window.ProcessMaker.navbar = createPmApp({
   el: "#navbar",
   components: {
     TopMenu: Menu,
@@ -198,7 +204,7 @@ window.ProcessMaker.navbar = new Vue({
       window.localStorage.processmakerAlerts = JSON.stringify(nextScreenAlerts);
     },
     switchToMobile() {
-      this.$cookies.set("isMobile", true);
+      cookies.set("isMobile", true);
       window.open("/requests", "_self");
     },
     getRoutes() {
@@ -220,11 +226,11 @@ window.ProcessMaker.navbar = new Vue({
       this.isNavbarExpanded = !this.isNavbarExpanded;
     },
   },
-});
+}).mount("#navbar");
 
 // Assign our navbar component to our global ProcessMaker object
 if (isMobileNavbar === "true") {
-  window.ProcessMaker.navbarMobile = new Vue({
+  window.ProcessMaker.navbarMobile = createPmApp({
     el: "#navbarMobile",
     components: {
       requestModalMobile,
@@ -236,20 +242,20 @@ if (isMobileNavbar === "true") {
       };
     },
     mounted() {
-      if (this.$cookies.get("firstMounted") === "true") {
+      if (cookies.get("firstMounted") === "true") {
         $("#welcomeModal").modal("show");
       }
     },
     methods: {
       switchToDesktop() {
-        this.$cookies.set("isMobile", false);
+        cookies.set("isMobile", false);
         window.location.reload();
       },
       onResize() {
         this.isMobile = window.innerWidth < 992;
       },
     },
-  });
+  }).mount("#navbarMobile");
 }
 
 // Breadcrumbs are now part of the navbar component. Alias it here.
@@ -388,7 +394,7 @@ window.addEventListener("unhandledrejection", (event) => {
   }
 });
 
-new Vue({
+createPmApp({
   el: "#sidebar",
   components: {
     Sidebaricon,
@@ -401,4 +407,4 @@ new Vue({
   created() {
     this.expanded === false;
   },
-});
+}).mount("#sidebar");

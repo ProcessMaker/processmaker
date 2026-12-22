@@ -7,7 +7,7 @@
       empty-icon="noData"
     />
     <div v-show="!loading" class="card card-body table-card">
-      <vuetable
+      <pm-vue-table
         :no-data-template="$t('No Data Available')"
         :data-manager="dataManager"
         :sort-order="sortOrder"
@@ -19,9 +19,7 @@
         data-path="data"
         pagination-path="meta"
       >
-        <template
-          slot="ids"
-          slot-scope="props"
+        <template v-slot:ids="props"
         >
           <b-link
             v-if="isEditable(props.rowData)"
@@ -31,9 +29,7 @@
           </b-link>
           <span v-else>#{{ props.rowData.id }}</span>
         </template>
-        <template
-          slot="name"
-          slot-scope="props"
+        <template v-slot:name="props"
         >
           <b-link
             v-if="isEditable(props.rowData)"
@@ -58,9 +54,7 @@
           </span>
         </template>
 
-        <template
-          slot="participants"
-          slot-scope="props"
+        <template v-slot:participants="props"
         >
           <span v-if="props.rowData.is_self_service">{{ $t('Self Service') }}</span>
           <avatar-image
@@ -70,7 +64,7 @@
             :input-data="props.rowData.participants"
           />
         </template>
-      </vuetable>
+      </pm-vue-table>
       <pagination
         :single="$t('Task')"
         :plural="$t('Tasks')"

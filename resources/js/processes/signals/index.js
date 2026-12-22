@@ -1,7 +1,7 @@
 import Vue from "vue";
 import SignalsListing from "./components/SignalListing.vue";
 
-new Vue({
+window.mountPmApp({
   el: "#listSignals",
   components: {
     SignalsListing,

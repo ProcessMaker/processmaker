@@ -1,7 +1,7 @@
 import Vue from "vue";
 import Profile from "./components/Profile";
 
-new Vue({
+window.mountPmApp({
   el: "#profile",
   components: {
     Profile,

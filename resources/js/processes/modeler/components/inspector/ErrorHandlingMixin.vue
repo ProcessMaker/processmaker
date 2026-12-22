@@ -17,7 +17,7 @@ export default {
   },
   methods: {
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      return this.$root.$refs.modeler.highlightedNode.definition;
     },
     valueFromNode() {
       const configString = _.get(this.node(), 'errorHandling', null);
@@ -45,7 +45,7 @@ export default {
   },
   mounted() {
     this.value = this.valueFromNode();
-    this.$root.$on("contentChanged", this.getNodeConfig);
+    window.ProcessMaker.events.$on("contentChanged", this.getNodeConfig);
   },
   beforeDestroy() {
     this.$root.$off("contentChanged", this.getNodeConfig);

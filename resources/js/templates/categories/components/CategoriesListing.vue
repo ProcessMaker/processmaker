@@ -8,7 +8,7 @@
             empty-icon="noData"
         />
         <div v-show="!shouldShowLoader" class="card card-body table-card" data-cy="categories-table">
-            <vuetable
+            <pm-vue-table
                 :dataManager="dataManager"
                 :sortOrder="sortOrder"
                 :css="css"
@@ -20,10 +20,10 @@
                 :noDataTemplate="$t('No Data Available')"
                 pagination-path="meta"
             >
-                <template slot="name" slot-scope="props">
+                <template v-slot:name="props">
                   <span v-uni-id="props.rowData.id.toString()">{{ props.rowData.name }}</span>
                 </template>
-                <template slot="actions" slot-scope="props">
+                <template v-slot:actions="props">
                     <div class="actions">
                         <div class="popout">
                             <b-btn
@@ -49,7 +49,7 @@
                         </div>
                     </div>
                 </template>
-            </vuetable>
+            </pm-vue-table>
             <pagination
                 :single="$t('Category')"
                 :plural="$t('Categories')"

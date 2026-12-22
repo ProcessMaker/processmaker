@@ -69,7 +69,7 @@ const saveStagesToApi = (stages) => {
     });
 };
 
-const getModeler = () => currentInstance.proxy.$root.$children[0].$refs.modeler;
+const getModeler = () => currentInstance.proxy.$root.$refs.modeler;
 
 const getHighlightedNode = () => getModeler().highlightedNode;
 

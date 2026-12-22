@@ -1,7 +1,7 @@
 import Vue from "vue";
 import TemplateAssetsView from "../components/templates/TemplateAssetsView.vue";
 
-const app = new Vue({
+const app = window.mountPmApp({
   el: "#template-asset-manager",
   components: { TemplateAssetsView },
   props: [],

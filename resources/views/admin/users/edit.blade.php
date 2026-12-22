@@ -148,7 +148,8 @@
     </div>
 
 
-    <pm-modal ref="updateAvatarModal" id="updateAvatarModal" title="{{__('Upload Avatar')}}" @hidden="hiddenModal" @ok.prevent="saveAndEmit" style="display: none;">
+    <div id="updateAvatarModalMount" v-cloak>
+    <pm-modal ref="updateAvatarModal" id="updateAvatarModal" title="{{__('Upload Avatar')}}" @hidden="hiddenModal" @ok.prevent="saveAndEmit">
         <div>
             <div v-if="!image" class="no-avatar"
                  align="center">{{__('Click the browse button below to get started')}}</div>
@@ -172,6 +173,7 @@
         </div>
         <input id="upload-image" type="file" class="custom-file-input" accept=".gif,.jpg,.jpeg,.png,image/jpeg,image/gif,image/png" ref="customFile" @change="onFileChange" aria-label="{{__('Select a file')}}">
     </pm-modal>
+    </div>
 @endsection
 
 @section('js')
@@ -185,7 +187,7 @@
     <script>
       window.addEventListener("load", function () {
       var modalVueInstance = new Vue({
-        el: '#updateAvatarModal',
+        el: '#updateAvatarModalMount',
         mixins: typeof addons !== 'undefined' ? addons : [],
         data() {
           return {

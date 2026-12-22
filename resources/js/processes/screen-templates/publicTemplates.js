@@ -3,7 +3,7 @@ import PublicTemplatesListing from "./components/PublicTemplatesListing.vue";
 
 Vue.component("PublicTemplatesListing", PublicTemplatesListing);
 
-const app = new Vue({
+const app = window.mountPmApp({
   el: "#publicTemplatesIndex",
   components: {
     PublicTemplatesListing,

@@ -1,6 +1,6 @@
 import Vue from "vue";
 
-window.ProcessMaker.languageSelector = new Vue({
+window.ProcessMaker.languageSelector = window.mountPmApp({
   el: "#language-selector",
   components: {
     LanguageSelectorButton: (resolve) => {

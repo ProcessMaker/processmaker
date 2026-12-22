@@ -1,3 +1,3 @@
-import { install as VuetableInstall } from "vuetable-2";
+import PMVueTable from "../../components/PMVueTable.vue";
 
-VuetableInstall(window.Vue);
+window.Vue.component("pm-vue-table", PMVueTable);

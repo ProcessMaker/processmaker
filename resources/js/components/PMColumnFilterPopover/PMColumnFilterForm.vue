@@ -7,8 +7,8 @@
       </PMColumnFilterToggleAscDesc>
 
       <div class="pm-filter-form-area" ref="pmFilterFormArea" data-cy="pmFilterFormArea">
-        <template v-for="(item, index) in items">
-          <b-form-group :key="'buttonRemove' + index">
+        <template v-for="(item, index) in items" :key="index">
+          <b-form-group>
             <div class="d-flex justify-content-between align-items-center">
               <p class="mb-0">{{$t("Filter the column:")}}</p>
               <b-button variant="light"
@@ -21,7 +21,7 @@
             </div>
           </b-form-group>
 
-          <b-form-group :key="'operator' + index">
+          <b-form-group>
             <b-form-select v-model="item.operator" 
                            :options="getOperators()"
                            :data-cy="'operator' + index"
@@ -30,7 +30,7 @@
             </b-form-select>
           </b-form-group>
 
-          <b-form-group :key="'value' + index">
+          <b-form-group>
             <component :is="item.viewControl"
                        :formatRange="formatRange"
                        v-model="item.value"
@@ -38,7 +38,7 @@
             </component>
           </b-form-group>
 
-          <b-form-group :key="'logical' + index"
+          <b-form-group
                         v-if="switchLogical(index)">
             <b-form-select v-model="item.logical" 
                            :options="getLogicals()"

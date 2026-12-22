@@ -53,7 +53,8 @@
     </div>
   </div>
 
-    <pm-modal ref="updateAvatarModal" id="updateAvatarModal" title="{{__('Upload Avatar')}}" @hidden="hiddenModal" @ok.prevent="saveAvatar" style="display: none;">
+    <div id="updateAvatarModalMount" v-cloak>
+    <pm-modal ref="updateAvatarModal" id="updateAvatarModal" title="{{__('Upload Avatar')}}" @hidden="hiddenModal" @ok.prevent="saveAvatar">
         <div>
             <div v-if="!image" class="no-avatar" align="center">{{__('Click the browse button below to get started')}}</div>
             <div align="center">
@@ -76,12 +77,13 @@
         </div>
         <input id="customFile" type="file" class="custom-file-input" accept=".gif,.jpg,.jpeg,.png,image/jpeg,image/gif,image/png" ref="customFile" @change="onFileChange" aria-label="{{__('select file')}}">
     </pm-modal>
+    </div>
 
+    <div id="editConnectionModalMount" v-cloak>
     <pm-modal
         ref="editConnectionModal"
         id="editConnectionModal"
         title="{{__('Edit Connection')}}"
-        style="display: none;"
         :ok-title="$t('OK')"
         ok-variant="primary"
         @hidden="onCloseModal"
@@ -108,6 +110,7 @@
         </div>
       </div>
     </pm-modal>
+    </div>
 @endsection
 
 @section('sidebar')
@@ -700,7 +703,7 @@
 
 
     let modalVueInstance = new Vue({
-        el: '#updateAvatarModal',
+        el: '#updateAvatarModalMount',
         data() {
             return {
                 avatar: formVueInstance.$data.formData.avatar,
@@ -769,7 +772,7 @@
     });
 
     var accountsModalInstance = new Vue({
-      el: '#editConnectionModal',
+      el: '#editConnectionModalMount',
       data() {
         return {
           customModalButtons: [

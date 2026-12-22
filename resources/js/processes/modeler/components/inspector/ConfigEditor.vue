@@ -136,7 +136,7 @@ export default {
   methods: {
     handleBlur() {
       // Update the undoStack when the modal is hidden to trigger the autosave.
-      const child = this.$root.$children.find((c) => c.$refs.modeler);
+      const child = this.$root;
       child.$refs.modeler.pushToUndoStack();
     },
     closeSidebar() {

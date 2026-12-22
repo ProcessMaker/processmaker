@@ -175,7 +175,7 @@ export default {
           countImages: this.images.length,
           imagePosition: index,
         };
-        this.$root.$emit("clickCarouselImage", data);
+        window.ProcessMaker.events.$emit("clickCarouselImage", data);
       }
     },
     updateSlideWidth() {
@@ -188,7 +188,7 @@ export default {
       if (this.currentIndex > 0) {
         this.currentIndex -= 1;
         this.translateX += this.slideWidth;
-        this.$root.$emit("carouselImageSelected", this.currentIndex);
+        window.ProcessMaker.events.$emit("carouselImageSelected", this.currentIndex);
       }
     },
     nextSlide() {
@@ -213,7 +213,7 @@ export default {
       if ((this.currentIndex < n) && optionClicked) {
         this.currentIndex += 1;
         this.translateX -= this.slideWidth;
-        this.$root.$emit("carouselImageSelected", this.currentIndex);
+        window.ProcessMaker.events.$emit("carouselImageSelected", this.currentIndex);
       }
     },
   },

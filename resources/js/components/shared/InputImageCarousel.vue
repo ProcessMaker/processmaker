@@ -55,7 +55,7 @@
               </div>
               <b-popover
                 ref="popover"
-                :show.sync="focusIcons[index]"
+                v-model:show="focusIcons[index]"
                 :target="`popover-button-event-${index}`"
                 triggers="focus"
                 placement="bottom"
@@ -101,7 +101,7 @@
             </div>
             <b-popover
               ref="popover"
-              :show.sync="focusIcons[index]"
+              v-model:show="focusIcons[index]"
               :target="`popover-embed-event-${index}`"
               placement="bottom"
             >
@@ -249,8 +249,8 @@
     </div>
     <b-popover
       ref="popover"
-      disabled.sync="false"
-      :show.sync="showNewEmbed"
+      :disabled="false"
+      v-model:show="showNewEmbed"
       target="invisiblehr"
       placement="topright"
       triggers="hover focus"
@@ -495,7 +495,7 @@ export default {
         this.notURL = true;
         return;
       }
-      this.$set(this.embedUrls, index, this.images[index].url);
+      this.embedUrls[index] = this.images[index].url;
       this.unfocusIcon(index);
       this.notURL = false;
     },
@@ -564,29 +564,29 @@ export default {
      * Method to show trash image
      */
     showDeleteIcon(index) {
-      return this.$set(this.showDeleteIcons, index, true);
+      return this.showDeleteIcons[index] = true;
     },
     /**
      * Method to hide trash image
      */
     hideDeleteIcon(index) {
-      return this.$set(this.showDeleteIcons, index, false);
+      return this.showDeleteIcons[index] = false;
     },
     /**
      * Method to focus trash image
      */
     focusIcon(index) {
       this.focusIcons = Array(4).fill(false);
-      this.$set(this.embedUrls, index, this.images[index].url);
+      this.embedUrls[index] = this.images[index].url;
       this.deleteEmbed = false;
       this.notURL = false;
-      this.$set(this.focusIcons, index, true);
+      this.focusIcons[index] = true;
     },
     /**
      * Method to unfocus trash image
      */
     unfocusIcon(index) {
-      this.$set(this.focusIcons, index, false);
+      this.focusIcons[index] = false;
       this.deleteEmbed = false;
     },
     /**
@@ -595,8 +595,8 @@ export default {
     deleteImage(index) {
       const { uuid } = this.images[index];
       this.images.splice(index, 1);
-      this.$set(this.showDeleteIcons, index, false);
-      this.$set(this.focusIcons, index, false);
+      this.showDeleteIcons[index] = false;
+      this.focusIcons[index] = false;
 
       // Call API to delete
       ProcessMaker.apiClient
@@ -621,8 +621,8 @@ export default {
      deleteEmbedMedia(index) {
       const { uuid } = this.images[index];
       this.images.splice(index, 1);
-      this.$set(this.showDeleteIcons, index, false);
-      this.$set(this.focusIcons, index, false);
+      this.showDeleteIcons[index] = false;
+      this.focusIcons[index] = false;
 
       this.embedUrls[index] = '';
       this.notURL = false;

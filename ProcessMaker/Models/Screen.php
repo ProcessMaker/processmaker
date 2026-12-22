@@ -194,7 +194,13 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
      */
     public function getScreenCategoryIdAttribute($value)
     {
-        return implode(',', $this->categories()->pluck('category_id')->toArray()) ?: $value;
+        $categoryIds = $this->categories()
+            ->pluck('category_id')
+            ->unique()
+            ->values()
+            ->toArray();
+
+        return implode(',', $categoryIds) ?: $value;
     }
 
     public function builderComponent()

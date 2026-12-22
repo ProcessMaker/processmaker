@@ -7,7 +7,7 @@ import setDefaultAdvancedFilterStatus from "../common/setDefaultAdvancedFilterSt
 
 Vue.component("AvatarImage", AvatarImage);
 
-new Vue({
+window.mountPmApp({
   el: "#requests-listing",
   components: {
     CounterCard, CounterCardGroup, RequestsListing

@@ -1,7 +1,7 @@
 <template>
     <div class="data-table">
         <div class="card card-body table-card">
-            <vuetable
+            <pm-vue-table
                     :dataManager="dataManager"
                     :sortOrder="sortOrder"
                     :css="css"
@@ -13,10 +13,10 @@
                     pagination-path="meta"
                     :noDataTemplate="$t('No Data Available')"
             >
-                <template slot="name" slot-scope="props">
+                <template v-slot:name="props">
                   <span v-uni-id="props.rowData.id.toString()">{{ props.rowData.name }}</span>
                 </template>
-                <template slot="actions" slot-scope="props">
+                <template v-slot:actions="props">
                     <div class="actions">
                         <div class="popout">
                             <b-btn
@@ -31,7 +31,7 @@
                         </div>
                     </div>
                 </template>
-            </vuetable>
+            </pm-vue-table>
             <pagination
                     :single="$t('User')"
                     :plural="$t('Users')"

@@ -4,8 +4,8 @@
  *
  */
 import _ from "lodash";
-import Vuetable from "vuetable-2/src/components/Vuetable";
-import Pagination from "../../../components/common/Pagination";
+import PMVueTable from "../../PMVueTable.vue";
+import Pagination from "../Pagination.vue";
 import FilterTableBodyMixin from "../../shared/FilterTableBodyMixin";
 export default {
   mixins:[FilterTableBodyMixin],
@@ -15,7 +15,7 @@ export default {
     },
   },
   components: {
-    Vuetable,
+    Vuetable: PMVueTable,
     Pagination,
   },
   created() {

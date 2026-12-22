@@ -11,7 +11,7 @@ const store = new Vuex.Store({});
 // Mount after 'load' so package addon scripts (from $manager->getScripts())
 // are guaranteed to have executed before Vue renders the screen builder.
 window.addEventListener("load", () => {
-  new Vue({
+  window.mountPmApp({
     store,
     el: "#screen-container",
     components: { ScreenBuilder },

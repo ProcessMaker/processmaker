@@ -21,7 +21,7 @@
       </uploader-drop>
 
       <uploader-list v-if="displayUploaderList">
-        <template slot-scope="{ fileList }">
+        <template v-slot="{ fileList }">
           <ul>
             <li v-for="file in fileList" :key="file.id">
               <uploader-file :file="file" :list="true"></uploader-file>

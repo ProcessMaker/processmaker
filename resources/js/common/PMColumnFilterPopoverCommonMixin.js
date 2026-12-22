@@ -30,7 +30,7 @@ const PMColumnFilterCommonMixin = {
     }
   },
   mounted() {
-    this.$root.$on("load-with-filter", (filter) => {
+    window.ProcessMaker.events.$on("load-with-filter", (filter) => {
       _.set(window, "ProcessMaker.advanced_filter.filters", filter);
       this.getFilterConfiguration();
       this.fetch();

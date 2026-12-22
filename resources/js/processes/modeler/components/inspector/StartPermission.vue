@@ -89,7 +89,7 @@ export default {
       return this.type === "user" ? this.userHelper : this.groupHelper;
     },
     assignmentGetter() {
-      const node = this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const node = this.$root.$refs.modeler.highlightedNode.definition;
       const value = _.get(node, "assignment");
       this.type = value;
       return value;
@@ -115,7 +115,7 @@ export default {
   mounted() {
     this.loadAssigned();
 
-    this.$root.$on("disable-assignment-settings", (val) => {
+    window.ProcessMaker.events.$on("disable-assignment-settings", (val) => {
       this.disabled = val;
     });
   },
@@ -159,7 +159,7 @@ export default {
         });
     },
     loadAssigned() {
-      const node = this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const node = this.$root.$refs.modeler.highlightedNode.definition;
       let value = _.get(node, "assignment");
       this.type = value;
       this.content = null;
@@ -211,24 +211,24 @@ export default {
     },
 
     assignedUserSetter(id) {
-      const node = this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const node = this.$root.$refs.modeler.highlightedNode.definition;
       let value = _.get(node, "assignedUsers");
-      this.$set(node, "assignedUsers", id);
+      node["assignedUsers"] = id;
       value = _.get(node, "assignedGroups");
-      this.$set(node, "assignedGroups", "");
+      node["assignedGroups"] = "";
     },
     assignedGroupSetter(id) {
-      const node = this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      const node = this.$root.$refs.modeler.highlightedNode.definition;
       let value = _.get(node, "assignedUsers");
-      this.$set(node, "assignedUsers", "");
+      node["assignedUsers"] = "";
       value = _.get(node, "assignedGroups");
-      this.$set(node, "assignedGroups", id);
+      node["assignedGroups"] = id;
     },
     assignmentSetter(event) {
       this.type = event.target.value;
       this.content = null;
-      const node = this.$root.$children[0].$refs.modeler.highlightedNode.definition;
-      this.$set(node, "assignment", this.type);
+      const node = this.$root.$refs.modeler.highlightedNode.definition;
+      node["assignment"] = this.type;
       this.load();
     },
   },

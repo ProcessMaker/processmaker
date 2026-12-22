@@ -1,23 +1,23 @@
 <template>
     <div class="data-table">
         <div>
-            <vuetable :api-mode="false"
+            <pm-vue-table :api-mode="false"
                       :no-data-template="$t('No Data Available')"
                       :fields='fields'
                       :data="errors"
                       data-path="data">
-                <template slot="message" slot-scope="props">
+                <template v-slot:message="props">
                     <h6>{{props.rowData.message}}</h6>
                     <pre class="error-body">{{props.rowData.body}}</pre>
                 </template>
-                <template slot="datetime" slot-scope="props">
+                <template v-slot:datetime="props">
                     {{formatDate(props.rowData.created_at)}}
                 </template>
-                <template slot="element" slot-scope="props">
+                <template v-slot:element="props">
                     <div class='error-element'>{{props.rowData.element_name}}</div>
                     <span class="badge badge-secondary">{{props.rowData.element_id}}</span>
                 </template>
-            </vuetable>
+            </pm-vue-table>
         </div>
     </div>
 </template>

@@ -41,7 +41,7 @@
                     </button>
                     <b-popover
                         ref="popover"
-                        :show.sync="focusIcons[index]"
+                        v-model:show="focusIcons[index]"
                         target="popover-button-event"
                         triggers="focus"
                         placement="bottom"
@@ -175,26 +175,26 @@ export default {
          * Method to show trash image
          */
         showDeleteIcon(index) {
-            return this.$set(this.showDeleteIcons, index, true);
+            return this.showDeleteIcons[index] = true;
         },
         /**
          * Method to hide trash image
          */
         hideDeleteIcon(index) {
-            return this.$set(this.showDeleteIcons, index, false);
+            return this.showDeleteIcons[index] = false;
         },
         /**
          * Method to focus trash image
          */
             focusIcon(index) {
             this.focusIcons = Array(4).fill(false);
-            this.$set(this.focusIcons, index, true);
+            this.focusIcons[index] = true;
         },
         /**
          * Method to unfocus trash image
          */
         unfocusIcon(index) {
-            this.$set(this.focusIcons, index, false);
+            this.focusIcons[index] = false;
         },
             /**
          * Method to delete image from carousel container
@@ -202,8 +202,8 @@ export default {
         deleteImage(index) {
             const { uuid } = this.images[index];
             this.images.splice(index, 1);
-            this.$set(this.showDeleteIcons, index, false);
-            this.$set(this.focusIcons, index, false);
+            this.showDeleteIcons[index] = false;
+            this.focusIcons[index] = false;
         },
         /**
          * Generic Method to manage drag and drop and selected images

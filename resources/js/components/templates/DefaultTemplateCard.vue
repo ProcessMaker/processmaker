@@ -46,8 +46,6 @@ export default {
 }
 </script>
 
-</script>
-
 <style lang="scss" scoped>
 .template-select-card {
   height: 172px;

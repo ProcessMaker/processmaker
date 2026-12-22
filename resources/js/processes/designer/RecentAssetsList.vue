@@ -28,7 +28,7 @@
         class="card card-body processes-table-card asset-listing-table"
         data-cy="asset-listing-table"
       >
-        <vuetable
+        <pm-vue-table
           :dataManager="dataManager"
           :sort-order="sortOrder"
           :api-mode="false"
@@ -39,7 +39,7 @@
           pagination-path="meta"
           :no-data-template="$t('No Data Available')"
         >
-          <template slot="asset_type" slot-scope="props">
+          <template v-slot:asset_type="props">
             <span
               v-uni-id="props.rowData.id.toString()"
               class="asset_title" :class="'asset_type_' + formatClassName(props.rowData.asset_type)"
@@ -48,7 +48,7 @@
             </span>
           </template>
 
-          <template slot="actions" slot-scope="props">
+          <template v-slot:actions="props">
             <ellipsis-menu
               :actions="getActions(props.rowData)"
               :data="props.rowData"
@@ -59,13 +59,11 @@
             />
           </template>
 
-          <template
-            slot="name"
-            slot-scope="props"
+          <template v-slot:name="props"
           >
             <a :href="generateAssetLink(props.rowData)">{{ props.rowData.name }}</a>
           </template>
-        </vuetable>
+        </pm-vue-table>
         <create-template-modal
           id="create-template-modal"
           ref="create-template-modal"
@@ -313,7 +311,7 @@ export default {
           return;
         }
         this.bundleAssetType = assetType;
-        this.$root.$emit("add-to-bundle", data);
+        window.ProcessMaker.events.$emit("add-to-bundle", data);
         return;
       }
       switch (data.asset_type) {

@@ -8,7 +8,7 @@
       empty-icon="noData"
     />
     <div v-show="!shouldShowLoader" class="card card-body table-card">
-      <vuetable
+      <pm-vue-table
         ref="vuetable"
         :dataManager="dataManager"
         :sortOrder="sortOrder"
@@ -21,10 +21,10 @@
         pagination-path="meta"
         :noDataTemplate="$t('No Data Available')"
       >
-        <template slot="name" slot-scope="props">
+        <template v-slot:name="props">
           <span v-uni-id="props.rowData.id.toString()">{{ props.rowData.name }}</span>
         </template>
-        <template slot="actions" slot-scope="props">
+        <template v-slot:actions="props">
           <ellipsis-menu 
             @navigate="onNavigate"
             :actions="actions"
@@ -33,7 +33,7 @@
             :divider="true"
           />
         </template>
-      </vuetable>
+      </pm-vue-table>
       <pagination
         :single="$t('Auth Client')"
         :plural="$t('Auth Clients')"

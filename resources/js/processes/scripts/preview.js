@@ -1,7 +1,7 @@
 import Vue from "vue";
 import ScriptPreview from "./components/ScriptPreview";
 
-new Vue({
+window.mountPmApp({
   el: "#script-container",
   components: {
     ScriptPreview,

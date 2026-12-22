@@ -208,7 +208,7 @@ export default {
     },
     updateTemplateInArray(updatedTemplate) {
       const index = this.screenTemplates.indexOf(updatedTemplate);
-      this.$set(this.screenTemplates, index, updatedTemplate);
+      this.screenTemplates[index] = updatedTemplate;
     },
   },
 };

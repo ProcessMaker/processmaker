@@ -21,6 +21,13 @@
       height: 100%;
       max-height: 100%;
     }
+    #modeler-app #breadcrumbs {
+      width: auto;
+      max-width: calc(100% - 520px);
+    }
+    #modeler-app #breadcrumbs .breadcrumb {
+      flex-wrap: nowrap;
+    }
   </style>
 @endsection
 

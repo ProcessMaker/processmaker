@@ -5,7 +5,7 @@ import CategorySelect from "../categories/components/CategorySelect";
 
 Vue.component("CategorySelect", CategorySelect);
 
-new Vue({
+window.mountPmApp({
   el: "#screenIndex",
   components: {
     CreateScreenModal,
@@ -19,7 +19,7 @@ new Vue({
   mounted() {
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.size > 0 && searchParams.get("create") === "true") {
-      this.$root.$emit("bv::show::modal", "createScreen", "#createScreenModalButton");
+      window.ProcessMaker.events.$emit("bv::show::modal", "createScreen", "#createScreenModalButton");
     }
   },
   methods: {

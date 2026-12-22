@@ -13,7 +13,7 @@
     class="template-type-select mt-2"
     @input="emitSelectedTemplate"
   >
-    <template slot="singleLabel" slot-scope="props">
+    <template v-slot:singleLabel="props">
       <div class="type-container" :data-cy="`type-container-${props.option.type}`">
         <TemplateIcon class="template-type-icon" />
         <span class="type-desc">
@@ -21,7 +21,7 @@
         </span>
       </div>
     </template>
-    <template slot="option" slot-scope="props">
+    <template v-slot:option="props">
       <div class="type-container" :data-cy="`type-container-${props.option.type}`">
         <span class="type-desc">
           <span class="type-title-option">{{ props.option.type }}</span>

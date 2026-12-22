@@ -8,9 +8,11 @@ const ListMixin = {
     // Reload the task list when tasks are updated in the backend
     const channel = `ProcessMaker.Models.User.${window.ProcessMaker?.user?.id}`;
     const event = ".TasksUpdated";
-    window.Echo.private(channel).listen(event, () => {
-      this.fetch();
-    });
+    if (window.Echo) {
+      window.Echo.private(channel).listen(event, () => {
+        this.fetch();
+      });
+    }
   },
   beforeDestroy() {
     const taskListCard = document.querySelector(".mobile-container");

@@ -8,12 +8,12 @@ import i18next from "i18next";
 import Backend from "i18next-chained-backend";
 import LocalStorageBackend from "i18next-localstorage-backend";
 import XHR from "i18next-xhr-backend";
-import VueI18Next from "@panter/vue-i18next";
 
 import * as vue from "vue";
 import VueCookies from "vue-cookies";
 import translator from "../../modules/lang.js";
 import AccessibilityMixin from "../../components/common/mixins/accessibility";
+import createEventBus from "../../next/createEventBus";
 import _ from "lodash";
 import popper from "popper.js";
 import jquery from "jquery";
@@ -29,7 +29,6 @@ window.Vue = Vue;
 window.vue = vue;
 window.bootstrap = bootstrap;
 window.Vue.use(VueCookies);
-window.Vue.use(VueI18Next);
 
 let translationsLoaded = false;
 const mdates = JSON.parse(
@@ -37,7 +36,6 @@ const mdates = JSON.parse(
 );
 
 // Make $t available to all vue instances
-Vue.mixin({ i18n: new VueI18Next(i18next) });
 Vue.mixin(AccessibilityMixin);
 
 window.ProcessMaker = {
@@ -45,7 +43,7 @@ window.ProcessMaker = {
   /**
    * A general use global event bus that can be used
    */
-  EventBus: new Vue(),
+  EventBus: createEventBus(),
   packages: [],
   missingTranslations: new Set(),
   missingTranslation(value) {
@@ -58,6 +56,7 @@ window.ProcessMaker = {
     icons: {},
   },
 };
+window.ProcessMaker.t = i18next.t.bind(i18next);
 
 window.ProcessMaker.i18nPromise = i18next.use(Backend).init({
   lng: document.documentElement.lang,

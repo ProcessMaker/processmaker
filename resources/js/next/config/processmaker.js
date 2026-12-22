@@ -33,6 +33,7 @@ export default () => {
   apiClient.defaults.withCredentials = true;
 
   apiClient.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
+  apiClient.defaults.headers.common["X-ProcessMaker-Web-Session"] = "true";
 
   apiClient.defaults.baseURL = apiVersionConfig[0].baseURL;
 

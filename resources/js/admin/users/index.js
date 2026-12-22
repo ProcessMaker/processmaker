@@ -14,7 +14,7 @@ window.loadDeletedUsers = () => {
   ProcessMaker.EventBus.$emit("api-data-deleted-users", true);
 };
 
-new Vue({
+window.mountPmApp({
   el: "#users-listing",
   components: { UsersListing, AddUserModal },
   data: {
@@ -36,7 +36,7 @@ new Vue({
     focusErrors: "config.addError",
   },
   mounted() {
-    this.$root.$on("bv::modal::hide", () => {
+    window.ProcessMaker.events.$on("bv::modal::hide", () => {
       if (this.configCopy) {
         const tempConfig = _.cloneDeep(this.configCopy);
         this.configCopy = null;
@@ -45,7 +45,7 @@ new Vue({
       this.resetForm();
     });
 
-    this.$root.$on("updateErrors", (val) => {
+    window.ProcessMaker.events.$on("updateErrors", (val) => {
       this.config.addError = val;
     });
   },
@@ -74,7 +74,7 @@ new Vue({
     validatePassword() {
       if (this.config.password !== this.config.confpassword) {
         if (!("password" in this.config.addError)) {
-          this.$set(this.config.addError, "password", null);
+          this.config.addError["password"] = null;
         }
         this.config.addError.password = ["Passwords must match"];
         this.$refs.passwordStrength.updatePassword("");
@@ -111,7 +111,7 @@ new Vue({
   },
 });
 
-new Vue({
+window.mountPmApp({
   el: "#deleted-users-listing",
   components: { DeletedUsersListing },
   data: {

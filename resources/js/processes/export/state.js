@@ -54,7 +54,7 @@ export default {
 
       // First, we set all discardedByParent to ture.
       Object.keys(this.ioState).forEach((uuid) => {
-        this.$set(this.ioState[uuid], 'discardedByParent', true);
+        this.ioState[uuid]['discardedByParent'] = true;
       });
 
       const maxDepth = 20;
@@ -75,7 +75,7 @@ export default {
           return;
         }
 
-        this.$set(this.ioState[uuid], 'discardedByParent', false);
+        this.ioState[uuid]['discardedByParent'] = false;
 
         // If this asset's mode is 'discard', set all it's children's discardedByParent to true.
         // Additionally, if this this asset's parent was discarded, set our children to
@@ -124,7 +124,7 @@ export default {
 
       setting.mode = mode;
       setting.discardedByParent = discardedByParent;
-      this.$set(this.ioState, uuid, setting);
+      this.ioState[uuid] = setting;
 
     },
     updatableSetting([uuid, setting]) {

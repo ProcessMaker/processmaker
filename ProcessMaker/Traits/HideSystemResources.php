@@ -38,7 +38,13 @@ trait HideSystemResources
 
         $prefix = strtolower(substr(strrchr(get_class($item), '\\'), 1));
         $attribute = "{$prefix}_category_id";
-        if ($item->$attribute && $item->category()->first()->is_system) {
+        $category = method_exists($item, 'category')
+            ? $item->category()->first()
+            : null;
+        if (!$category && method_exists($item, 'categories')) {
+            $category = $item->categories()->first();
+        }
+        if ($item->$attribute && $category && $category->is_system) {
             abort(404);
         } elseif ($item->is_system) {
             abort(404);

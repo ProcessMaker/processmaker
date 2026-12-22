@@ -237,17 +237,20 @@ export default {
     },
     setTable() {
       this.table = [];
-      this.keys = Object.keys(this.input).map(key => {
+      const input = this.input && typeof this.input === "object"
+        ? this.input
+        : {};
+      this.keys = Object.keys(input).map(key => {
         return {
           name: key,
           $isDisabled: false,
         };
       });
       this.keys.forEach(key => {
-        if (this.input[key.name] !== null && this.input[key.name].length) {
+        if (input[key.name] != null && input[key.name].length) {
           this.table.push({
             key: key,
-            value: this.input[key.name],
+            value: input[key.name],
             isValid: this.isValid(key.name)
           })
         }
@@ -255,7 +258,7 @@ export default {
     }
   },
   mounted() {
-    if (this.value === null) {
+    if (this.value == null) {
       this.input = '';
     } else {
       this.input = this.copy(this.value);

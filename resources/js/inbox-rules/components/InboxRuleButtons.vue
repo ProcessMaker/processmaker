@@ -45,7 +45,7 @@
         {{ $t('No saved searches available') }}
       </div>
     </b-popover>
-    <b-popover :show.sync="popoverMessage"
+    <b-popover v-model:show="popoverMessage"
                target="inboxRuleButtonsDropdown"
                triggers=""
                placement="top"

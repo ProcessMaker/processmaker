@@ -3,7 +3,7 @@ import MobileTasks from "./components/MobileTasks.vue";
 import FilterMobile from "../Mobile/FilterMobile.vue";
 import FilterMixin from "../Mobile/FilterMixin";
 
-new Vue({
+window.mountPmApp({
   el: "#tasks-mobile",
   mixins: [FilterMixin],
   components: { MobileTasks, FilterMobile },

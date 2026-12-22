@@ -1,7 +1,20 @@
 export default {
+  mounted() {
+    this.onSettingEdit = (settingKey) => {
+      if (this.setting?.key === settingKey && typeof this.onEdit === "function") {
+        this.onEdit();
+      }
+    };
+    ProcessMaker.EventBus.$on("setting-edit", this.onSettingEdit);
+  },
+  beforeUnmount() {
+    if (this.onSettingEdit) {
+      ProcessMaker.EventBus.$off("setting-edit", this.onSettingEdit);
+    }
+  },
   methods: {
     updateInputAndTransformed(value) {
-      this.input = value === null ? "" : value;
+      this.input = value == null ? "" : value;
       this.transformed = this.copy(this.input);
     },
     emitSaved(value) {
@@ -10,6 +23,9 @@ export default {
       this.$emit("saved", setting);
     },
     copy(object) {
+      if (object === undefined || object === null) {
+        return object;
+      }
       return JSON.parse(JSON.stringify(object));
     },
     trimmed(string) {

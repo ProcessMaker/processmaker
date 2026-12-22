@@ -111,7 +111,7 @@ export default {
   methods: {
     payloadChange(selectedObject) {
       this.config.payload[0].id = selectedObject.id;
-      this.$set(this.node().eventDefinitions[0], "config", JSON.stringify(this.config));
+      this.node().eventDefinitions[0]["config"] = JSON.stringify(this.config);
 
       window.ProcessMaker.EventBus.$emit('multiplayer-updateInspectorProperty', {
         id: this.node().id,
@@ -120,7 +120,7 @@ export default {
       });
     },
     node() {
-      const modeler =  this.$root.$children[0].$refs.modeler;
+      const modeler =  this.$root.$refs.modeler;
       return modeler.highlightedNode.definition;
     },
     loadConfig() {

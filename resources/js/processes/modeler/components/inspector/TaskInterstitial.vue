@@ -64,7 +64,7 @@ export default {
        * Update allowInterstitial property
        */
       set(value) {
-        this.$set(this.node, "allowInterstitial", value);
+        this.node.allowInterstitial = value;
       },
     },
     /**
@@ -91,23 +91,23 @@ export default {
     },
 
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      return this.$root.$refs.modeler.highlightedNode.definition;
     },
   },
   watch: {
     screen: {
       handler(value) {
-        this.$set(this.node, "interstitialScreenRef", value);
+        this.node.interstitialScreenRef = value;
       },
     },
   },
   created() {
     // Listen for elementDestination interstitial event
-    this.$root.$on("handle-task-interstitial", this.handleInterstitial);
+    window.ProcessMaker.events.$on("handle-task-interstitial", this.handleInterstitial);
   },
   mounted() {
     if (!("allowInterstitial" in this.node)) {
-      this.$set(this.node, "allowInterstitial", this.enabledByDefault);
+      this.node.allowInterstitial = this.enabledByDefault;
     }
   },
   methods: {
@@ -121,7 +121,7 @@ export default {
         return;
       }
       if (show) {
-        this.$set(this.node, "allowInterstitial", true);
+        this.node.allowInterstitial = true;
       } else {
         // Prevent disabling interstitial if displayNextAssignedTask is set via conditional redirect or element destination
         const isDisplayNextAssignedTask =
@@ -134,7 +134,7 @@ export default {
 
         if (isDisplayNextAssignedTask) return;
 
-        this.$set(this.node, "allowInterstitial", false);
+        this.node.allowInterstitial = false;
       }
     },
 

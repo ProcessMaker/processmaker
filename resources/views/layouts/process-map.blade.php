@@ -106,16 +106,11 @@
   @if (config('broadcasting.default') == 'redis')
     <script src="{{ config('broadcasting.connections.redis.host') }}/socket.io/socket.io.js"></script>
   @endif
-  <script src="{{ mix('js/manifest.js') }}"></script>
-  <script src="{{ mix('js/vue-vendor.js') }}"></script>
-  <script src="{{ mix('js/fortawesome-vendor.js') }}"></script>
-  <script src="{{ mix('js/bootstrap-vendor.js') }}"></script>
-  <script src="{{ mix('js/modeler-vendor.js') }}"></script>
-  <script src="{{ mix('js/app.js') }}"></script>
+  @vite('resources/js/app.js')
   <script>
     window.ProcessMaker.packages = @json(\App::make(ProcessMaker\Managers\PackageManager::class)->listPackages());
   </script>
-  <script src="{{ mix('js/process-map-layout.js') }}"></script>
+  @vite('resources/js/process-map-layout.js')
 
   @foreach (GlobalScripts::getScripts() as $script)
     <script src="{{ $script }}"></script>

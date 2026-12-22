@@ -7,7 +7,7 @@ import SettingsMain from "./components/SettingsMain.vue";
 window.ScreenBuilder = ScreenBuilder;
 window.Vue.use(ScreenBuilder.default);
 
-new Vue({
+window.mountPmApp({
   el: "#settings",
   components: { SettingsGroups, SettingsMain },
 });

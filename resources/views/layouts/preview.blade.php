@@ -126,7 +126,7 @@
 <script>
   window.ProcessMaker.packages = @json(\App::make(ProcessMaker\Managers\PackageManager::class)->listPackages());
 </script>
-<script src="{{ mix('js/app-layout.js') }}"></script>
+@vite('resources/js/app-layout.js')
 
 @include('shared.monaco')
 

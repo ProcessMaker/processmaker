@@ -68,7 +68,7 @@
             v-model="transformed"
             :placeholder="$t('Type to search')"
             :options="options"
-            :multiple="true"
+            :multiple="isMultiple"
             :show-labels="false"
             :searchable="true"
             :track-by="setting.ui.trackBy"
@@ -135,7 +135,7 @@ export default {
     },
     display() {
       const options = this.ui("options");
-      if (!options) {
+      if (!options || typeof options !== "object") {
         return this.input;
       }
       const keys = Object.keys(options);
@@ -167,6 +167,9 @@ export default {
         return JSON.parse(this.setting.ui.options);
       }
       return [];
+    },
+    isMultiple() {
+      return Array.isArray(this.transformed) || this.setting.ui.multiple === true;
     },
   },
   watch: {

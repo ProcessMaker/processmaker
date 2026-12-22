@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, getCurrentInstance, computed, reactive, set } from 'vue';
+import { ref, onMounted, getCurrentInstance, computed, reactive } from 'vue';
 import debounce from 'lodash/debounce';
 import Origin from './Origin.vue';
 import VersionCheck from './VersionCheck.vue';
@@ -47,11 +47,11 @@ const customButton = {
 };
 
 const setUpdateAvailable = (bundle, updateAvailable) => {
-  set(updatesAvailable, bundle.id, updateAvailable);
+  updatesAvailable[bundle.id] = updateAvailable;
 };
 
 const setRemoteAvailability = (bundle, available) => {
-  set(remoteAvailability, bundle.id, available);
+  remoteAvailability[bundle.id] = available;
 };
 
 onMounted(() => {

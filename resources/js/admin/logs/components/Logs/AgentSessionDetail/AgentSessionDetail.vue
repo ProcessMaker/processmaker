@@ -705,7 +705,7 @@ export default {
     },
 
     toggleEvent(index) {
-      this.$set(this.expandedEvents, index, !this.expandedEvents[index]);
+      this.expandedEvents[index] = !this.expandedEvents[index];
     },
 
     getEventKey(event, index) {

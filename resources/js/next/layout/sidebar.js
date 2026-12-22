@@ -8,7 +8,7 @@ const Vue = getGlobalVariable("Vue");
 // Vue.use(VueHtml2Canvas);
 Vue.prototype.$sanitize = sanitizeUrl;
 
-const sidebar = new Vue({
+const sidebar = window.mountPmApp({
   el: "#sidebar",
   components: {
     Sidebaricon,

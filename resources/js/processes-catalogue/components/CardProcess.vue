@@ -13,9 +13,8 @@
       ref="processListContainer"
     >
       
-      <template v-for="(process, index) in processList">
+      <template v-for="(process, index) in processList" :key="`${index}_${renderKey}`">
         <Card
-          :key="`${index}_${renderKey}`"
           :process="process"
           :show-cards="true"
           :current-page="currentPage"
@@ -128,7 +127,7 @@ export default {
         listCard.addEventListener("scrollend", () => this.handleScroll());
       });
     }, null);
-    this.$root.$on("sizeChanged", (val) => {
+    window.ProcessMaker.events.$on("sizeChanged", (val) => {
       this.handleSizeChange(val);
     });
 

@@ -5,7 +5,7 @@ import CategorySelect from "../categories/components/CategorySelect.vue";
 
 Vue.component("CategorySelect", CategorySelect);
 
-new Vue({
+window.mountPmApp({
   el: "#scriptIndex",
   components: {
     CreateScriptModal,
@@ -17,7 +17,7 @@ new Vue({
   mounted() {
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.size > 0 && searchParams.get("create") === "true") {
-      this.$root.$emit("bv::show::modal", "createScript", "#createScriptModalButton");
+      window.ProcessMaker.events.$emit("bv::show::modal", "createScript", "#createScriptModalButton");
     }
   },
   methods: {

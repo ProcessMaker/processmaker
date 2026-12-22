@@ -14,7 +14,7 @@ if (Processmaker && Processmaker.script_microservice && Processmaker.script_micr
   });
 }
 
-new Vue({
+window.mountPmApp({
   el: "#script-executors",
   components: { ScriptExecutors },
 });

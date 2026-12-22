@@ -37,8 +37,8 @@
         ></b-form-textarea>
       </b-form-group>
       <asset-link-fields
-        :asset-type.sync="assetType"
-        :value.sync="value"
+        v-model:asset-type="assetType"
+        v-model:value="value"
         :errors="errors"
       />
       <do-not-update-switch v-model="doNotUpdate" />

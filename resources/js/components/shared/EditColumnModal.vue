@@ -9,10 +9,10 @@
   >
     <div class="modal-content-custom">
       <column-chooser
-        v-model="columns.currentColumns"
-        :available-columns="columns.availableColumns"
-        :default-columns="columns.defaultColumns"
-        :data-columns="columns.dataColumns"
+        v-model="draft.currentColumns"
+        :available-columns="draft.availableColumns"
+        :default-columns="draft.defaultColumns"
+        :data-columns="draft.dataColumns"
       >
         <template #title1>
           <small class="form-text text-muted">
@@ -46,6 +46,7 @@
 </template>
 
 <script>
+import cloneDeep from "lodash/cloneDeep";
 import ColumnChooser from "./ColumnChooser.vue";
 
 export default {
@@ -63,7 +64,10 @@ export default {
     },
   },
   data() {
-    return {};
+    return {
+      draft: this.emptyDraft(),
+      draftBaseline: "",
+    };
   },
   computed: {
     columns() {
@@ -73,12 +77,42 @@ export default {
       return this.type === "tasks" ? this.$t("Edit Task Column") : this.$t("Edit Case Column");
     },
   },
+  watch: {
+    dataColumns: {
+      deep: true,
+      handler() {
+        if (this.draftMatchesBaseline()) {
+          this.resetDraft();
+        }
+      },
+    },
+  },
   methods: {
+    emptyDraft() {
+      return {
+        currentColumns: [],
+        availableColumns: [],
+        defaultColumns: [],
+        dataColumns: [],
+      };
+    },
+    draftMatchesBaseline() {
+      return JSON.stringify(this.draft.currentColumns || []) === this.draftBaseline;
+    },
+    resetDraft() {
+      this.draft = cloneDeep({
+        ...this.emptyDraft(),
+        ...(this.dataColumns || {}),
+      });
+      this.draftBaseline = JSON.stringify(this.draft.currentColumns || []);
+    },
     showModal() {
+      this.resetDraft();
       this.$refs.ModalEditColumn.show();
     },
     saveColumns() {
-      this.$emit("updateColumns", this.columns.currentColumns, this.type);
+      this.$emit("updateColumns", cloneDeep(this.draft.currentColumns), this.type);
+      this.draftBaseline = JSON.stringify(this.draft.currentColumns || []);
       this.$refs.ModalEditColumn.hide();
     },
   },

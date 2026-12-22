@@ -20,10 +20,10 @@
       @open="load()"
       @search-change="load"
     >
-      <template slot="noResult">
+      <template #noResult>
         {{ $t("No elements found. Consider changing the search query.") }}
       </template>
-      <template slot="noOptions">
+      <template #noOptions>
         {{ $t("No Data Available") }}
       </template>
     </multiselect>
@@ -67,6 +67,7 @@ export default {
   },
   props: [
     "value",
+    "modelValue",
     "label",
     "helper",
     "params",
@@ -75,17 +76,22 @@ export default {
     "defaultKey",
     "name",
   ],
+  emits: ["input", "update:modelValue"],
   data() {
     return {
       content: "",
       loading: false,
       screens: [],
       error: null,
-      localValue: this.value,
+      localValue: this.value ?? this.modelValue,
       uniqId: uniqueId("screen-select-"),
     };
   },
   computed: {
+    boundValue() {
+      const current = this.value ?? this.modelValue;
+      return current === undefined || current === null ? "" : current;
+    },
     canOpenScreen() {
       return Boolean(this.content && this.content.id && this.isEditableScreen(this.content));
     },
@@ -98,16 +104,21 @@ export default {
         if (this.content) {
           this.error = "";
           selected = this.content.id;
+          // List payloads can omit a broken category relation; reload so Open Screen
+          // is decided from the screen detail, including system categories.
+          if (!this.loading && !Object.prototype.hasOwnProperty.call(this.content, "category")) {
+            this.loadScreen(this.content.id);
+          }
         }
-        this.$emit("input", selected);
+        this.emitSelection(selected);
       },
     },
-    value: {
+    boundValue: {
       handler() {
         // Load selected item.
-        if (this.value) {
-          if (!(this.content && this.content.id === this.value)) {
-            this.loadScreen(this.value);
+        if (this.boundValue) {
+          if (!(this.content && String(this.content.id) === String(this.boundValue))) {
+            this.loadScreen(this.boundValue);
           }
         } else {
           this.content = "";
@@ -117,12 +128,18 @@ export default {
   },
   mounted() {
     this.validate();
-    if (this.value) {
-      this.loadScreen(this.value);
+    // The registered multiselect does not emit "open", so load the list up front.
+    this.load();
+    if (this.boundValue) {
+      this.loadScreen(this.boundValue);
     }
     this.setDefault();
   },
   methods: {
+    emitSelection(selected) {
+      this.$emit("input", selected);
+      this.$emit("update:modelValue", selected);
+    },
     includesWithCategory(include) {
       const includes = new Set(
         String(include || "")
@@ -136,7 +153,15 @@ export default {
       return Array.from(includes).join(",");
     },
     isEditableScreen(screen) {
-      return !(screen?.is_system || screen?.category?.is_system);
+      const isSystem = (value) => value === true || value === 1 || value === "1";
+      if (!screen || isSystem(screen.is_system) || isSystem(screen.category?.is_system)) {
+        return false;
+      }
+      // A categorized screen whose category did not load is not safe to open.
+      if (screen.screen_category_id && !screen.category) {
+        return false;
+      }
+      return true;
     },
     type() {
       if (this.params && this.params.type) {
@@ -189,23 +214,34 @@ export default {
         status: "active",
         selectList: true,
         filter: typeof filter === "string" ? filter : "",
+        per_page: 100,
         ...this.params,
       };
       this.loading = true;
       try {
-        const { data } = await ProcessMaker.apiClient.get(
-          "screens?exclude=config",
-          { params },
-        );
-        this.loading = false;
-        this.screens = data.data;
+        const screens = [];
+        let page = 1;
+        let lastPage = 1;
+
+        do {
+          const { data } = await ProcessMaker.apiClient.get(
+            "screens?exclude=config",
+            { params: { ...params, page } },
+          );
+          screens.push(...(data.data || []));
+          lastPage = data.meta?.last_page || 1;
+          page += 1;
+        } while (page <= lastPage);
+
+        this.screens = screens;
       } catch (err) {
         console.error("There was a problem getting the screens", err);
+      } finally {
         this.loading = false;
       }
     },
     setDefault() {
-      if (!this.defaultKey || this.value) {
+      if (!this.defaultKey || this.boundValue) {
         // No need to set a default
         return;
       }
@@ -238,7 +274,7 @@ export default {
       }
     },
     validate() {
-      if (!this.required || (this.value && this.value !== undefined)) {
+      if (!this.required || (this.boundValue && this.boundValue !== undefined)) {
         return;
       }
 

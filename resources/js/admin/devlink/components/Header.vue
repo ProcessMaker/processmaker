@@ -1,5 +1,5 @@
 <script setup>
-import { useRouter, defineProps } from 'vue-router/composables';
+import { useRouter } from 'vue-router';
 const router = useRouter();
 const props = defineProps({
   back: {

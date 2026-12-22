@@ -11,10 +11,12 @@
 
     <div class="mx-2">
       <b-card-group deck>
-        <b-card
+        <template
           v-for="(asset, index) in assetsCore"
-          v-if="hasAssetPermission(asset)"
           :key="index"
+        >
+        <b-card
+          v-if="hasAssetPermission(asset)"
           bg-variant="light"
           class="text-center"
           @mouseover="toggleButtons(index, 'core', true)"
@@ -40,14 +42,17 @@
             />
           </template>
         </b-card>
+        </template>
       </b-card-group>
     </div>
     <div class="mx-2">
       <b-card-group deck>
-        <b-card
+        <template
           v-for="(asset, index) in assetsPackage"
-          v-if="hasAssetPermission(asset)"
           :key="index"
+        >
+        <b-card
+          v-if="hasAssetPermission(asset)"
           bg-variant="light"
           class="text-center"
           @mouseover="toggleButtons(index, 'package', true)"
@@ -73,14 +78,17 @@
             />
           </template>
         </b-card>
+        </template>
       </b-card-group>
     </div>
     <div class="pl-2 col-4">
       <b-card-group deck>
-        <b-card
+        <template
           v-for="(asset, index) in assetsPackageExtra"
-          v-if="hasAssetPermission(asset)"
           :key="index"
+        >
+        <b-card
+          v-if="hasAssetPermission(asset)"
           bg-variant="light"
           class="text-center"
           @mouseover="toggleButtons(index, 'package-extra', true)"
@@ -106,6 +114,7 @@
             />
           </template>
         </b-card>
+        </template>
       </b-card-group>
     </div>
   </div>
@@ -217,6 +226,7 @@ export default {
       return this.canView(asset) && this.permission.includes(`create-${asset.resource}`);
     },
     hasAssetPermission(asset) {
+      if (!asset) return false;
       return (!asset.package || this.isPackageInstalled(asset.package))
         && this.canView(asset);
     },
@@ -225,13 +235,13 @@ export default {
     },
     toggleButtons(index, section, status) {
       if (section === "core") {
-        this.$set(this.showButtonsCore, index, status);
+        this.showButtonsCore[index] = status;
       }
       if (section === "package") {
-        this.$set(this.showButtonsPackage, index, status);
+        this.showButtonsPackage[index] = status;
       }
       if (section === "package-extra") {
-        this.$set(this.showButtonsPackageExtra, index, status);
+        this.showButtonsPackageExtra[index] = status;
       }
     },
     hasPermission() {

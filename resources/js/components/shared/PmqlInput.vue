@@ -317,7 +317,7 @@ export default {
     this.promptSessionId = localStorage.promptSessionId;
     this.currentNonce = localStorage.currentNonce;
 
-    this.$root.$on("bv::collapse::state", (collapseId, isJustShown) => {
+    window.ProcessMaker.events.$on("bv::collapse::state", (collapseId, isJustShown) => {
       this.query = this.value;
       this.pmql = this.value;
       this.calcInputHeight();

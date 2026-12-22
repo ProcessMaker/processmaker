@@ -137,7 +137,7 @@ export default {
           });
           this.process.updated_at = response.data.updated_at;
           window.ProcessMaker.EventBus.$emit("save-changes", redirectUrl, nodeId, generatingAssets);
-          this.$set(this, "warnings", response.data.warnings || []);
+          this.warnings = response.data.warnings || [];
           if (response.data.warnings && response.data.warnings.length > 0) {
             window.ProcessMaker.EventBus.$emit("save-changes-activate-autovalidate");
           }
@@ -219,8 +219,8 @@ export default {
         const errorsChanged = JSON.stringify(bpmnWarnings) !== JSON.stringify(this.$refs.modeler.validationErrors.bpmn)
           || JSON.stringify(bpmnWarnings) !== JSON.stringify(this.validationErrors.bpmn);
         if (errorsChanged) {
-          this.$refs.modeler.$set(this.$refs.modeler.validationErrors, "bpmn", bpmnWarnings);
-          this.$set(this.validationErrors, "bpmn", bpmnWarnings);
+          this.$refs.modeler.validationErrors.bpmn = bpmnWarnings;
+          this.validationErrors.bpmn = bpmnWarnings;
         }
       }
     },
@@ -307,7 +307,7 @@ export default {
 
         // Set published status.
         this.setVersionIndicator(false);
-        this.$set(this, "warnings", response.data.warnings || []);
+        this.warnings = response.data.warnings || [];
         if (response.data.warnings && response.data.warnings.length > 0) {
           window.ProcessMaker.EventBus.$emit("save-changes-activate-autovalidate");
         }

@@ -1,6 +1,6 @@
 import LdapLogs from "./components/LdapLogs";
 
-new Vue({
+window.mountPmApp({
   el: "#ldap-logs",
   components: { LdapLogs },
   data: {

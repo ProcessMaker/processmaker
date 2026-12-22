@@ -12,7 +12,7 @@ Vue.component("participant-home-screen", ParticipantHomeScreen);
 // Component used in the tasks list
 Vue.component("PmqlInput", PmqlInput);
 
-const main = new Vue({
+const main = window.mountPmApp({
   el: "#tasks",
   components: {
     TasksList,

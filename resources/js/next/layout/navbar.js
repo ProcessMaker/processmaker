@@ -9,6 +9,7 @@ import MessageModal from "../../components/Message.vue";
 import NavbarProfile from "../../components/NavbarProfile.vue";
 import Menu from "../../components/Menu.vue";
 import { getGlobalVariable, getGlobalPMVariable, setGlobalPMVariable } from "../globalVariables";
+import cookies from "../cookies";
 
 const Vue = getGlobalVariable("Vue");
 const $ = getGlobalVariable("$");
@@ -27,7 +28,7 @@ const browser = navigator.userAgent;
 const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|Windows Phone/i.test(browser);
 
 const mobileApp = !!isMobileDevice;
-const isMobileNavbar = events.$cookies.get("isMobile"); // Verify is in mobile mode
+const isMobileNavbar = cookies.get("isMobile"); // Verify is in mobile mode
 
 // Set our own specific alert function at the ProcessMaker global object that could
 // potentially be overwritten by some custom theme support
@@ -96,7 +97,7 @@ const messageModal = function (title, message, variant, callback) {
 };
 
 // Assign our navbar component to our global ProcessMaker object
-const navbar = new Vue({
+const navbar = window.mountPmApp({
   el: "#navbar",
   components: {
     TopMenu: Menu,
@@ -198,7 +199,7 @@ const navbar = new Vue({
       window.localStorage.processmakerAlerts = JSON.stringify(nextScreenAlerts);
     },
     switchToMobile() {
-      this.$cookies.set("isMobile", true);
+      cookies.set("isMobile", true);
       window.open("/requests", "_self");
     },
     getRoutes() {
@@ -234,7 +235,7 @@ setGlobalPMVariable("breadcrumbs", navbar);
 
 // Assign our navbar component to our global ProcessMaker object
 if (isMobileNavbar === "true") {
-  const navbarMobile = new Vue({
+  const navbarMobile = window.mountPmApp({
     el: "#navbarMobile",
     components: {
       requestModalMobile,
@@ -246,13 +247,13 @@ if (isMobileNavbar === "true") {
       };
     },
     mounted() {
-      if (this.$cookies.get("firstMounted") === "true") {
+      if (cookies.get("firstMounted") === "true") {
         $("#welcomeModal").modal("show");
       }
     },
     methods: {
       switchToDesktop() {
-        this.$cookies.set("isMobile", false);
+        cookies.set("isMobile", false);
         window.location.reload();
       },
       onResize() {

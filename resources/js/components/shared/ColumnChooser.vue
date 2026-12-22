@@ -18,12 +18,19 @@
             </div>
             <div class="d-flex flex-row align-content-stretch" ref="columnContainer">
                 <div class="column-container w-50 mr-3">
-                    <draggable group="columns" class="border bg-muted px-3 draggable-list draggable-current" :list="currentColumns">
-                        <column v-for="(element, index) in currentColumns" 
+                    <draggable
+                        group="columns"
+                        class="border bg-muted px-3 draggable-list draggable-current"
+                        :list="currentColumns"
+                        item-key="field"
+                    >
+                        <template #item="{ element, index }">
+                            <column
                                 :column="element"
-                                :key="element.field"
                                 @config="configColumn(index)"
-                                @remove="removeColumn(index)"></column>
+                                @remove="removeColumn(index)"
+                            />
+                        </template>
                     </draggable>
                 </div>
                 <div class="column-container w-50">
@@ -33,23 +40,45 @@
                         :is-loaded="false"
                         ></data-loading-basic>
                     </div>
-                    <draggable group="columns" :list="availableColumnsDirect" v-else-if="availableColumnsDirect === null || availableColumnsDirect === undefined || (availableColumnsDirect && availableColumnsDirect.length === 0)" class="d-flex flex-column align-items-center justify-content-center border bg-muted px-3 draggable-list draggable-available">
-                        <data-loading-basic
-                        :empty="$t('No Available Columns')"
-                        empty-icon="table"
-                        :is-loaded="true"
-                        :is-empty="true"
-                        desc="Finding available columns..."
-                        class="w-100"
-                        ></data-loading-basic>
-                    </draggable>
-                    <draggable v-else class="border bg-muted px-3 draggable-list draggable-available" group="columns" :list="availableColumnsDirect">
-                        <column v-for="element in availableColumnsDirect"
+                    <draggable
+                        v-else-if="availableColumnsDirect === null || availableColumnsDirect === undefined || (availableColumnsDirect && availableColumnsDirect.length === 0)"
+                        group="columns"
+                        :list="availableColumnsList"
+                        item-key="field"
+                        class="d-flex flex-column align-items-center justify-content-center border bg-muted px-3 draggable-list draggable-available"
+                    >
+                        <template #item="{ element }">
+                            <column
                                 :column="element"
-                                :key="element.field"
                                 :without-config="true"
                                 :without-remove="true"
-                                ></column>
+                            />
+                        </template>
+                        <template #footer>
+                            <data-loading-basic
+                                :empty="$t('No Available Columns')"
+                                empty-icon="table"
+                                :is-loaded="true"
+                                :is-empty="true"
+                                desc="Finding available columns..."
+                                class="w-100"
+                            />
+                        </template>
+                    </draggable>
+                    <draggable
+                        v-else
+                        class="border bg-muted px-3 draggable-list draggable-available"
+                        group="columns"
+                        :list="availableColumnsList"
+                        item-key="field"
+                    >
+                        <template #item="{ element }">
+                            <column
+                                :column="element"
+                                :without-config="true"
+                                :without-remove="true"
+                            />
+                        </template>
                     </draggable>                        
                 </div>
             </div>
@@ -105,6 +134,10 @@ export default {
                 return [];
             },
         },
+        modelValue: {
+            type: Array,
+            default: undefined,
+        },
         defaultColumns: {
             default: null,
         },
@@ -142,9 +175,17 @@ export default {
             availableColumnsDirect: [],
         }
     },
+    computed: {
+        boundColumns() {
+            return this.modelValue !== undefined ? this.modelValue : this.value;
+        },
+        availableColumnsList() {
+            return Array.isArray(this.availableColumnsDirect) ? this.availableColumnsDirect : [];
+        },
+    },
     mounted() {
       //Set current columns based on value
-      this.currentColumns = this.value;
+      this.currentColumns = this.boundColumns;
         
       //Resize columns on mount
       this.resizeColumns();
@@ -158,11 +199,11 @@ export default {
       })
     },
     watch: {
-        value: {
+        boundColumns: {
             handler: function(value) {
-                this.currentColumns = value;
+                this.currentColumns = value || [];
                 if (! this.firstRun) {
-                  this.$emit('input', this.currentColumns);
+                  this.emitColumns(this.currentColumns);
                 } else {
                   this.firstRun = false;
                 }
@@ -173,10 +214,15 @@ export default {
             handler: function(value) {
                 this.availableColumnsDirect = value;
             },
-            deep: true
+            deep: true,
+            immediate: true
         }
     },
     methods: {
+        emitColumns(columns) {
+            this.$emit("input", columns);
+            this.$emit("update:modelValue", columns);
+        },
         retrieveColumns() {
             ProcessMaker.apiClient.get('saved-searches/' + this.formData.id + '/columns?include=default')
                 .then((response) => {
@@ -322,7 +368,7 @@ export default {
                         this.currentColumns = columns.filter((column) => !column.hidden);
                     }
 
-                    this.$emit('input', this.currentColumns);
+                    this.emitColumns(this.currentColumns);
                 }
             );
         },

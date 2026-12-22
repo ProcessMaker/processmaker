@@ -184,7 +184,7 @@ export default {
       switch (action.value) {
         case "add-to-bundle":
           this.selectedMenu = data;
-          this.$root.$emit('add-to-bundle', data);
+          window.ProcessMaker.events.$emit('add-to-bundle', data);
           break;
         default:
           break;

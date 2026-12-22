@@ -40,7 +40,7 @@
       class="card card-body processes-table-card"
       data-cy="processes-table"
     >
-      <vuetable
+      <pm-vue-table
         id="core-custom-project-table"
         :data-manager="dataManager"
         :sort-order="sortOrder"
@@ -52,9 +52,7 @@
         pagination-path="meta"
         :no-data-template="$t('No Data Available')"
       >
-        <template
-          slot="title"
-          slot-scope="props"
+        <template v-slot:title="props"
         >
           <a
             v-uni-id="props.rowData.id.toString()"
@@ -64,9 +62,7 @@
           </a>
         </template>
 
-        <template
-          slot="actions"
-          slot-scope="props"
+        <template v-slot:actions="props"
         >
           <ellipsis-menu
             :actions="actions"
@@ -76,7 +72,7 @@
             @navigate="onNavigate"
           />
         </template>
-      </vuetable>
+      </pm-vue-table>
     </div>
   </div>
 </template>

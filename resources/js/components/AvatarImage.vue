@@ -114,8 +114,11 @@ export default {
     };
   },
   watch: {
-    inputData(value) {
-      this.formatInputData(value);
+    inputData: {
+      deep: true,
+      handler(value) {
+        this.formatInputData(value);
+      },
     },
     size(value) {
       this.formatSize(value);
@@ -129,7 +132,12 @@ export default {
   },
   methods: {
     getTarget() {
-      return this.$refs.button[0];
+      const refs = this.$refs.button;
+      const button = Array.isArray(refs) ? refs[0] : refs;
+      if (!button) {
+        return null;
+      }
+      return button.$el || button;
     },
     expanded(value) {
       this.ariaExpanded = value;

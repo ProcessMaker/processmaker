@@ -24,7 +24,6 @@
   <link rel="prefetch" href="{{ mix('js/bootstrap-vendor.js') }}" as="script">
   <link rel="prefetch" href="{{ mix('js/fortawesome-vendor.js') }}" as="script">
   <link rel="prefetch" href="{{ mix('js/app.js') }}" as="script">
-  <link rel="prefetch" href="{{ mix('js/app-layout.js') }}" as="script">
 </head>
 <body>
   <div class="background-cover">

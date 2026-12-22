@@ -163,7 +163,7 @@
     microserviceHost: @json(config('app.ai_microservice_host'))
   };
 </script>
-<script src="{{ mix('js/app-layout.js') }}"></script>
+@vite('resources/js/app-layout.js')
 @include('shared.monaco')
 @foreach(GlobalScripts::getScripts() as $script)
   <script src="{{$script}}"></script>

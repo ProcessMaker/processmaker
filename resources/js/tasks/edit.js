@@ -15,7 +15,7 @@ Vue.component("DataTreeToggle", () => import("../components/common/data-tree-tog
 Vue.component("TreeView", () => import("../components/TreeView.vue"));
 window.__ = translator;
 
-const main = new Vue({
+const main = window.mountPmApp({
   el: "#task",
   components: {
     TaskSaveNotification,
@@ -80,7 +80,7 @@ const main = new Vue({
       return {};
     },
     taskHasComments() {
-      return "comment-editor" in Vue.options.components;
+      return Boolean(Vue.options?.components && "comment-editor" in Vue.options.components);
     },
     dueLabel() {
       const dueLabels = {
@@ -192,7 +192,7 @@ const main = new Vue({
     },
     hideMenu() {
       this.showMenu = !this.showMenu;
-      this.$root.$emit("sizeChanged", !this.showMenu);
+      window.ProcessMaker.events.$emit("sizeChanged", !this.showMenu);
       this.updateUserConfiguration();
     },
     updateUserConfiguration() {
@@ -315,7 +315,7 @@ const main = new Vue({
       this.editJsonData();
     },
     updateTask(val) {
-      this.$set(this, "task", val);
+      this.task = val;
     },
     processCollectionData(task) {
       const results = [];

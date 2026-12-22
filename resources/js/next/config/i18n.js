@@ -2,13 +2,10 @@ import i18next from "i18next";
 import Backend from "i18next-chained-backend";
 import LocalStorageBackend from "i18next-localstorage-backend";
 import XHR from "i18next-xhr-backend";
-import VueI18Next from "@panter/vue-i18next";
-import { setGlobalPMVariables, setUses, getGlobalVariable } from "../globalVariables";
+import { setGlobalPMVariables } from "../globalVariables";
 import translator from "../../modules/lang.js";
 
 export default () => {
-  const Vue = getGlobalVariable("Vue");
-
   // Match Mix bootstrap: Blade/Vue templates use __(msg) in expressions
   window.__ = translator;
 
@@ -55,8 +52,7 @@ export default () => {
 
   i18nPromise.then(() => { translationsLoaded = true; });
 
-  setUses(Vue, { VueI18Next });
-  Vue.mixin({ i18n: new VueI18Next(i18next) });
+  window.ProcessMaker.t = i18next.t.bind(i18next);
   setGlobalPMVariables({
     i18n: i18next,
     i18nPromise,

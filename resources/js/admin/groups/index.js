@@ -4,7 +4,7 @@ import GroupsListing from "./components/GroupsListing.vue";
 
 Vue.component("GroupsListing", GroupsListing);
 
-new Vue({
+window.mountPmApp({
   el: "#listGroups",
   data() {
     return {

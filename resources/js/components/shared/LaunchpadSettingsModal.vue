@@ -321,7 +321,7 @@ export default {
     this.getProcessDescription();
 
     // Receives selected Option from launchpad Icons multiselect
-    this.$root.$on("launchpadIcon", this.launchpadIconSelected);
+    window.ProcessMaker.events.$on("launchpadIcon", this.launchpadIconSelected);
   },
   methods: {
     /**

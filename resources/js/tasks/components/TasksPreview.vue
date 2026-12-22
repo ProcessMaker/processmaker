@@ -338,7 +338,7 @@ export default {
       this.userHasInteracted = true;
     });
 
-    this.$root.$on("pane-size", (value) => {
+    window.ProcessMaker.events.$on("pane-size", (value) => {
       this.size = value;
     });
     this.screenWidthPx = window.innerWidth;

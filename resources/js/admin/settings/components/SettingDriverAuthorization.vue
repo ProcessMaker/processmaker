@@ -160,7 +160,7 @@ export default {
   },
   mounted() {
     this.formData = this.value;
-    if (this.value === null) {
+    if (this.value == null) {
       this.resetFormData();
     }
   },

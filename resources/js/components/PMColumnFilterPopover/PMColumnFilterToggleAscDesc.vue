@@ -2,7 +2,7 @@
   <b-form-group>
     <b-button variant="light"
               @click="onClick('asc')"
-              :pressed.sync="viewToggleAsc"
+              v-model:pressed="viewToggleAsc"
               squared
               size="sm"
               class="pm-column-filter-toogle-asc-desc-button">
@@ -11,7 +11,7 @@
     </b-button>
     <b-button variant="light"
               @click="onClick('desc')"
-              :pressed.sync="viewToggleDesc"
+              v-model:pressed="viewToggleDesc"
               squared
               size="sm"
               class="pm-column-filter-toogle-asc-desc-button">

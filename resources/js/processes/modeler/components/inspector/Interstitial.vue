@@ -77,28 +77,28 @@ export default {
        * Update allowInterstitial property
        */
       set(value) {
-        this.$set(this.node, "allowInterstitial", value);
+        this.node.allowInterstitial = value;
       },
     },
 
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      return this.$root.$refs.modeler.highlightedNode.definition;
     },
   },
   watch: {
     screen: {
       handler(value) {
-        this.$set(this.node, "interstitialScreenRef", value);
+        this.node.interstitialScreenRef = value;
       },
     },
   },
   created() {
     // Listen for elementDestination interstitial event
-    this.$root.$on("handle-interstitial", this.handleInterstitial);
+    window.ProcessMaker.events.$on("handle-interstitial", this.handleInterstitial);
   },
   mounted() {
     if (!("allowInterstitial" in this.node)) {
-      this.$set(this.node, "allowInterstitial", this.enabledByDefault);
+      this.node.allowInterstitial = this.enabledByDefault;
     }
   },
   methods: {
@@ -119,7 +119,7 @@ export default {
       }
 
       if (isDisabled) {
-        this.$set(this.node, "allowInterstitial", false);
+        this.node.allowInterstitial = false;
       }
 
       this.isDisabled = isDisabled;

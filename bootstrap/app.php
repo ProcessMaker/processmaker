@@ -97,6 +97,7 @@ $app = Application::configure(basePath: realpath(__DIR__ . '/../'))
         // Middleware aliases (custom only - Laravel defaults are already registered)
         $middleware->alias([
             'auth' => ProcessMakerMiddleware\ProcessMakerAuthenticate::class,
+            'browser-api' => ProcessMaker\Http\Middleware\AuthenticateBrowserApi::class,
             'bindings' => Illuminate\Routing\Middleware\SubstituteBindings::class,
             'can' => ProcessMakerMiddleware\CustomAuthorize::class,
             'force_change_password' => ProcessMakerMiddleware\VerifyChangePasswordNeeded::class,

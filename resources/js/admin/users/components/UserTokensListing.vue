@@ -8,7 +8,7 @@
               empty-icon="noData"
       />
         <div v-show="!shouldShowLoader" class="card card-body table-card">
-            <vuetable
+            <pm-vue-table
                     :dataManager="dataManager"
                     :sortOrder="sortOrder"
                     :css="css"
@@ -19,7 +19,7 @@
                     data-path="data"
                     :noDataTemplate="$t('No Data Available')"
                     pagination-path="meta">
-                <template slot="actions" slot-scope="props">
+                <template v-slot:actions="props">
                   <div class="actions">
                     <div class="popout">
                       <b-btn
@@ -33,7 +33,7 @@
                     </div>
                   </div>
                 </template>
-            </vuetable>
+            </pm-vue-table>
 
             <pagination
                     :single="$t('Token')"

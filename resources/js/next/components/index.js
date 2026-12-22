@@ -1,4 +1,6 @@
 import { getGlobalVariable } from "../globalVariables";
+import PmModal from "../../components/shared/Modal.vue";
+import VueCroppie from "../../components/shared/VueCroppie.vue";
 
 export default () => {
   const Vue = getGlobalVariable("Vue");
@@ -25,6 +27,7 @@ export default () => {
     PMPopoverConfirmation: () => import("../../components/PMPopoverConfirmation.vue"),
     PMSearchBar: () => import("../../components/PMSearchBar.vue"),
     PMTable: () => import("../../components/PMTable.vue"),
+    PMVueTable: () => import("../../components/PMVueTable.vue"),
     PMTabs: () => import("../../components/PMTabs.vue"),
     Recommendations: () => import("../../components/Recommendations.vue"),
     SelectFromApi: () => import("../../components/SelectFromApi.vue"),
@@ -64,8 +67,9 @@ export default () => {
     IconDropdown: () => import("../../components/shared/IconDropdown.vue"),
     InputImageCarousel: () => import("../../components/shared/InputImageCarousel.vue"),
     LaunchpadSettingsModal: () => import("../../components/shared/LaunchpadSettingsModal.vue"),
-    Modal: () => import("../../components/shared/Modal.vue"),
-    PmModal: () => import("../../components/shared/Modal.vue"),
+    Modal: PmModal,
+    PmModal,
+    VueCroppie,
     ModalSaveVersion: () => import("../../components/shared/ModalSaveVersion.vue"),
     MultiThumbnailFileUploader: () => import("../../components/shared/MultiThumbnailFileUploader.vue"),
     PaginationTable: () => import("../../components/shared/PaginationTable.vue"),
@@ -105,10 +109,15 @@ export default () => {
     Vue.component(key, component);
   });
 
+  // Listings use the kebab-case tag. Vue 3 does not treat PMVueTable as that tag.
+  Vue.component("pm-vue-table", pmComponents.PMVueTable);
+  Vue.component("avatar-image", pmComponents.AvatarImage);
+  Vue.component("pm-modal", pmComponents.PmModal);
+  Vue.component("vue-croppie", pmComponents.VueCroppie);
+
   // Multiselect
-  Vue.component("Multiselect", (resolve, reject) => {
-    import("@processmaker/vue-multiselect").then((Multiselect) => {
-      resolve(Multiselect.Multiselect);
-    }).catch(reject);
-  });
+  Vue.component(
+    "Multiselect",
+    () => import("@processmaker/vue-multiselect").then(({ Multiselect }) => Multiselect),
+  );
 };

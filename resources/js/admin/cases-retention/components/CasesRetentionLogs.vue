@@ -12,7 +12,7 @@
         v-show="!shouldShowLoader"
         class="card card-body table-card"
       >
-        <vuetable
+        <pm-vue-table
           :data-manager="dataManager"
           :sort-order="sortOrder"
           :css="css"
@@ -24,15 +24,11 @@
           pagination-path="meta"
           @vuetable:pagination-data="onPaginationData"
         >
-          <template
-            slot="process_id"
-            slot-scope="props"
+          <template v-slot:process_id="props"
           >
             <span v-uni-id="props.rowData.id.toString()">{{ props.rowData.process_id }}</span>
           </template>
-          <template
-            slot="case_ids"
-            slot-scope="props"
+          <template v-slot:case_ids="props"
           >
             <case-ids-table-cell
               :case-ids="props.rowData.case_ids"
@@ -40,31 +36,23 @@
               :preview-limit="caseIdsPreviewLimit"
             />
           </template>
-          <template
-            slot="deleted_count"
-            slot-scope="props"
+          <template v-slot:deleted_count="props"
           >
             {{ props.rowData.deleted_count }}
           </template>
-          <template
-            slot="total_time_taken"
-            slot-scope="props"
+          <template v-slot:total_time_taken="props"
           >
             {{ props.rowData.total_time_taken }}
           </template>
-          <template
-            slot="deleted_at"
-            slot-scope="props"
+          <template v-slot:deleted_at="props"
           >
             {{ formatDate(props.rowData.deleted_at) }}
           </template>
-          <template
-            slot="created_at"
-            slot-scope="props"
+          <template v-slot:created_at="props"
           >
             {{ formatDate(props.rowData.created_at) }}
           </template>
-        </vuetable>
+        </pm-vue-table>
         <pagination
           ref="pagination"
           :single="$t('Case')"
@@ -103,7 +91,7 @@ export default {
       orderBy: "created_at",
       orderDirection: "desc",
       // Object { data, meta } after fetch — not a bare array — so vuetable calls dataManager on sort
-      // (see vuetable-2 callDataManager: Array.isArray short-circuits and skips fetch).
+      // Keep the table data as an object; PMVueTable reads the nested data path.
       data: [],
       sortOrder: [
         { field: "__slot:created_at", sortField: "created_at", direction: "desc" },

@@ -54,7 +54,7 @@
             aria-expanded="false"
           >
             <img
-              src="/img/sort-down-icon.svg"
+              :src="'/img/sort-down-icon.svg'"
               alt="sort-down"
             >
           </button>
@@ -91,7 +91,7 @@
             aria-expanded="false"
           >
             <img
-              src="/img/sort-down-icon.svg"
+              :src="'/img/sort-down-icon.svg'"
               alt="sort-down"
             >
           </button>

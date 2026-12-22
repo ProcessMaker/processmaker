@@ -1,7 +1,9 @@
-import Vue from "vue";
 import * as vue from "vue";
-import { BootstrapVue, BootstrapVueIcons } from "bootstrap-vue";
+import LegacyVueApp from "vue";
+import GlobalStore from "../globalStore";
 import moment from "moment-timezone";
+import createEventBus from "./createEventBus";
+import cookies from "./cookies";
 import {
   setUses, setGlobalVariables, setGlobalPMVariables,
 } from "./globalVariables";
@@ -28,22 +30,26 @@ import session from "./config/session";
 import openAI from "./config/openAI";
 
 export const setupMain = () => {
-  window.Vue = Vue;
+  // Blade templates still call `new Vue(...)`. window.Vue must be the
+  // constructable adapter, while keeping the Vue 2 global registration API.
+  window.Vue = LegacyVueApp;
   window.vue = vue;
   window.moment = moment;
 
   window.Vue.prototype.moment = moment;
-  window.Vue.use(BootstrapVue);
-  window.Vue.use(BootstrapVueIcons);
 
+  const eventBus = createEventBus();
   window.ProcessMaker = {
-    EventBus: new Vue(),
-    events: new Vue(),
+    ...(window.ProcessMaker || {}),
+    EventBus: eventBus,
+    events: eventBus,
+    cookies,
     packages: window.packages,
   };
 
   // Vuex
-  setUses(Vue, vuex.use);
+  setUses(LegacyVueApp, vuex.use);
+  GlobalStore.install(LegacyVueApp);
 
   // Bootstrap
   setGlobalVariables(bootstrap.global);
@@ -54,10 +60,10 @@ export const setupMain = () => {
   // VueRouter
   setGlobalVariables(vueRouter.global);
   setGlobalPMVariables(vueRouter.pm);
-  setUses(Vue, vueRouter.use);
+  setUses(LegacyVueApp, vueRouter.use);
 
   // VueCookies
-  setUses(Vue, vueCookies.use);
+  setUses(LegacyVueApp, vueCookies.use);
 
   // INIT CONFIGURATION
   processmaker();

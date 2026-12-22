@@ -30,7 +30,7 @@
     </b-row>
     <div class="data-table">
       <div class="card card-body table-card">
-        <vuetable
+        <pm-vue-table
           :data-manager="dataManager"
           :sort-order="sortOrder"
           :css="css"
@@ -42,15 +42,11 @@
           pagination-path="meta"
           @vuetable:pagination-data="onPaginationData"
         >
-          <template
-            slot="event"
-            slot-scope="props"
+          <template v-slot:event="props"
           >
             <span class="text-capitalize font-weight-bold">{{ props.rowData.event }}</span>
           </template>
-          <template
-            slot="browser"
-            slot-scope="props"
+          <template v-slot:browser="props"
           >
             <span v-if="props.rowData.meta.browser.name">
               {{ props.rowData.meta.browser.name }}
@@ -59,9 +55,7 @@
               {{ $t('Unidentified') }}
             </span>
           </template>
-          <template
-            slot="os"
-            slot-scope="props"
+          <template v-slot:os="props"
           >
             <span v-if="props.rowData.meta.os.name">
               {{ props.rowData.meta.os.name }}
@@ -70,9 +64,7 @@
               {{ $t('Unidentified') }}
             </span>
           </template>
-          <template
-            slot="actions"
-            slot-scope="props"
+          <template v-slot:actions="props"
           >
             <span>
               <b-button
@@ -84,7 +76,7 @@
               </b-button>
             </span>
           </template>
-        </vuetable>
+        </pm-vue-table>
         <pagination
           ref="pagination"
           :single="$t('Logged Event')"

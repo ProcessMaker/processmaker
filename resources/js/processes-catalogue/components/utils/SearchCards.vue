@@ -76,7 +76,7 @@ export default {
   },
   mounted() {
     this.$root.filteredCategories = null;
-    this.$root.$on("sizeChanged", (val) => {
+    window.ProcessMaker.events.$on("sizeChanged", (val) => {
       this.handleSizeChange(val);
     });
   },
@@ -104,7 +104,7 @@ export default {
       this.clearSearch();
     },
     filterCategories() {
-      this.$root.$emit("filter-categories", this.filter);
+      window.ProcessMaker.events.$emit("filter-categories", this.filter);
     },
   },
 };

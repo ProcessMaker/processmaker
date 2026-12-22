@@ -119,10 +119,10 @@
               <template slot="noOptions">
                   {{ $t('No Data Available') }}
               </template>
-              <template slot="singleLabel" slot-scope="props">
+              <template v-slot:singleLabel="props">
                   <span :style="font(props.option.id)">{{ props.option.title }}</span>
               </template>
-              <template slot="option" slot-scope="props">
+              <template v-slot:option="props">
                   <span :style="font(props.option.id)">{{ props.option.title }}</span>
               </template>
           </multiselect>
@@ -513,7 +513,7 @@ export default {
         });
     },
     onAddToBundle(data) {
-      this.$root.$emit('add-to-bundle', data);
+      window.ProcessMaker.events.$emit('add-to-bundle', data);
     },
     font(value) {
       return 'font-family:' + value;

@@ -32,7 +32,7 @@
               {{ $t('Try a different search.') }}
             </div>
           </template>
-          <template slot="singleLabel" slot-scope="props">
+          <template v-slot:singleLabel="props">
             <span v-if="props.option">
               <i class="fas fa-fw" :class="'fa-'+props.option.value"></i> {{ props.option.label }}
             </span>
@@ -42,7 +42,7 @@
               {{ $t('Custom Icon File') }} <span class="text-muted" v-if="this.fileName">({{ this.fileName }})</span>
             </span>
           </template>
-          <template slot="option" slot-scope="props">
+          <template v-slot:option="props">
             <div class="icon-square" @mouseover="onHover(props.option)">
               <i class="fas fa-fw" :class="'fa-'+props.option.value"></i>
             </div>

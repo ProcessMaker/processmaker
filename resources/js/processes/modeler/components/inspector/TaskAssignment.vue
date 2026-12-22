@@ -109,13 +109,13 @@
       }
     },
     mounted () {
-      this.$root.$on('disable-assignment-settings', (val) => {
+      window.ProcessMaker.events.$on('disable-assignment-settings', (val) => {
         this.disabled = val;
       });
     },
     computed: {
       node () {
-        return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+        return this.$root.$refs.modeler.highlightedNode.definition;
       },
       /**
        * Get owner process.
@@ -123,7 +123,7 @@
        * @returns {object}
        */
       process () {
-        return this.$root.$children[0].process;
+        return this.$root.process;
       },
       assignmentLockGetter () {
         return _.get(this.node, "assignmentLock") || false;
@@ -144,7 +144,7 @@
           return _.get(this.node, "assignedUsers");
         },
         set (value) {
-          this.$set(this.node, "assignedUsers", value);
+          this.node.assignedUsers = value;
         }
       },
       assignedGroupsVar: {
@@ -152,7 +152,7 @@
           return _.get(this.node, "assignedGroups");
         },
         set (value) {
-          this.$set(this.node, "assignedGroups", value);
+          this.node.assignedGroups = value;
         }
       },
       assignments: {
@@ -208,9 +208,9 @@
           return value;
         },
         set (value) {
-          this.$set(this.node, 'assignedUsers', "");
-          this.$set(this.node, 'assignedGroups', "");
-          this.$set(this.node, "assignment", value);
+          this.node.assignedUsers = "";
+          this.node.assignedGroups = "";
+          this.node.assignment = value;
         }
       },
       showAssignByVariable () {
@@ -269,7 +269,7 @@
           default:
             const config = this.node.config && JSON.parse(this.node.config) || {};
             config[window._.camelCase(configurable)] = value;
-            this.$set(this.node, "config", JSON.stringify(config));
+            this.node.config = JSON.stringify(config);
         }
       },
       configurableLabel(configurable) {
@@ -295,24 +295,24 @@
        * Update assignmentLock property
        */
       assignmentLockSetter (value) {
-        this.$set(this.node, "assignmentLock", value);
+        this.node.assignmentLock = value;
       },
       /**
        * Update allowReassignment property
        */
       allowReassignmentSetter (value) {
-        this.$set(this.node, "allowReassignment", value);
+        this.node.allowReassignment = value;
       },
       /**
        * Update the event of the editer property
        */
       assignedUserSetter (id) {
         let value = this.formatIfById(id);
-        this.$set(this.node, "assignedUsers", value);
+        this.node.assignedUsers = value;
       },
       assignedGroupSetter (id) {
         let node = this.node;
-        this.$set(node, "assignedGroups", id);
+        node["assignedGroups"] = id;
       },
       formatIfById (val) {
         if (this.assignment === "user_by_id") {
@@ -331,7 +331,7 @@
         return val;
       },
       assignmentRulesSetter (value) {
-        this.$set(this.node, "assignmentRules", JSON.stringify(value));
+        this.node.assignmentRules = JSON.stringify(value);
       },
       assignmentSupportsSelfService (assignmentType) {
         return ["process_variable", "user_group", "rule_expression"].includes(assignmentType);

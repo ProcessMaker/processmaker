@@ -41,6 +41,6 @@ const router = new VueRouter({
   ]
 });
 
-new Vue({
+window.mountPmApp({
   router
 }).$mount("#inbox-rules");

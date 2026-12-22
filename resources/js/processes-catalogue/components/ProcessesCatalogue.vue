@@ -146,7 +146,7 @@ export default {
       this.showMenu = true;
     }
 
-    this.$root.$on("filter-categories", (filter) => {
+    window.ProcessMaker.events.$on("filter-categories", (filter) => {
       this.filterCategories(filter);
     });
     this.defineUserConfiguration();
@@ -157,7 +157,7 @@ export default {
     },
     hideMenu(value) { // value is the new value of the menu
       this.showMenu = !this.showMenu;
-      this.$root.$emit("sizeChanged", value);
+      window.ProcessMaker.events.$emit("sizeChanged", value);
       this.updateUserConfiguration();
     },
     updateUserConfiguration() {

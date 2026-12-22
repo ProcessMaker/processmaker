@@ -13,13 +13,13 @@
       :internal-search="true"
       :allow-empty="false"
       >
-      <template slot="singleLabel" slot-scope="props">
+      <template v-slot:singleLabel="props">
         <div class="scheme-name text-dark">{{ props.option.name }}</div>
         <div class="color-squares color-squares-single float-right">
           <div class="color-square" v-for="color in props.option.colors" :style="{backgroundColor: color}"></div>
         </div>
       </template>
-      <template slot="option" slot-scope="props">
+      <template v-slot:option="props">
         <div class="scheme-name text-dark">{{ props.option.name }}</div>
         <div class="color-squares color-squares-list float-right">
           <div class="color-square" v-for="color in props.option.colors" :style="{backgroundColor: color}"></div>

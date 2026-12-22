@@ -6,7 +6,7 @@
         @endphp
         <b-navbar-brand href="#" class="d-lg-none pl-2"><img class="navbar-logo" src={{$loginLogo}}></b-navbar-brand>
         <b-navbar-toggle class="ml-auto" :target="['nav-collapse', 'breadcrumbs-collapse']" @click="toggleNavbar">
-            <template #default="{ expanded }">
+            <template #default>
                 <span class="bar" :class="{ 'rotate-top': isNavbarExpanded }"></span>
                 <span class="bar" :class="{ 'fade-out': isNavbarExpanded }"></span>
                 <span class="bar" :class="{ 'rotate-bottom': isNavbarExpanded }"></span>

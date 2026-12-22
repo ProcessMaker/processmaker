@@ -100,7 +100,7 @@
     @endif
 </head>
 <body>
-<a class="skip-navigation alert alert-info" role="link" href="#main" tabindex="1">@{{ __('Skip to Content') }}</a>
+<a class="skip-navigation alert alert-info" role="link" href="#main" tabindex="1">{{ __('Skip to Content') }}</a>
 <div class="d-flex w-100 mw-100 h-100 mh-100" id="app-container">
   @if (shouldShow('leftSideBar'))
   <div id="sidebar" class="d-print-none {{sidebar_class()}}" :class="{expanded: expanded}">
@@ -127,8 +127,8 @@
 </div>
 <div id="api-error" class="error-content">
   <div>
-    <h1>@{{__('Sorry! API failed to load')}}</h1>
-    <p>@{{__('Something went wrong. Try refreshing the application')}}</p>
+    <h1>{{ __('Sorry! API failed to load') }}</h1>
+    <p>{{ __('Something went wrong. Try refreshing the application') }}</p>
   </div>
 </div>
 <!-- Scripts -->

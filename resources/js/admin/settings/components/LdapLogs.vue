@@ -8,7 +8,7 @@
       empty-icon="noData"
     />
     <div v-show="!shouldShowLoader"  class="card card-body table-card">
-      <vuetable
+      <pm-vue-table
         :dataManager="dataManager"
         :sortOrder="sortOrder"
         :css="css"
@@ -20,14 +20,14 @@
         :noDataTemplate="$t('No Data Available')"
         pagination-path="meta"
       >
-        <template slot="message" slot-scope="props">
+        <template v-slot:message="props">
             <ul>
                 <li v-for="(item, key) in props.rowData.message" :key="key">
                     {{ key + ": " + item }}
                 </li>
             </ul>
         </template>
-      </vuetable>
+      </pm-vue-table>
       <pagination
         :single="$t('Log')"
         :plural="$t('Logs')"

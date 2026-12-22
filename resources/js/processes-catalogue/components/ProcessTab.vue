@@ -313,7 +313,7 @@ export default {
       this.$refs.tabSettingForm.onOk();
     },
     onOkTabSetting(tab) {
-      this.$set(this.tabsList, this.activeTab, tab);
+      this.tabsList[this.activeTab] = tab;
       this.saveTabConfiguration();
       this.$nextTick(() => {
         this.$refs.tabSetting.hide();
@@ -469,7 +469,7 @@ export default {
     getDefaultColumns(type) {
       const index = this.tabsList.findIndex((tab) => tab.type === type);
       if (index !== -1) {
-        return structuredClone(this.tabsList[index].columns);
+        return _.cloneDeep(this.tabsList[index].columns);
       }
       return [];
     },

@@ -98,25 +98,24 @@
             </keep-alive>
             <template v-if="row.item && row.item.format !== 'boolean'">
               <span v-b-tooltip.hover :title="getTooltip(row)">
-                <b-button
+                <button
                   v-uni-aria-describedby="row.item.id.toString()"
-                  variant="link"
-                  class="settings-listing-button"
+                  type="button"
+                  class="btn btn-link settings-listing-button"
                   :data-cy="`edit-${row.item.key}`"
                   :aria-label="$t('Edit')"
                   :disabled="row.item.readonly"
                   @click="onEdit(row)"
                 >
                   <i class="fa-lg fas fa-edit settings-listing-button mr-1" />
-                </b-button>
+                </button>
               </span>
               <template v-if="row.item.key !== 'sso.default.login'">
-                <b-button
+                <button
                   v-if="!disabledCopySetting(row)"
                   v-uni-aria-describedby="row.item.id.toString()"
-                  v-b-tooltip.hover
-                  variant="link"
-                  class="settings-listing-button"
+                  type="button"
+                  class="btn btn-link settings-listing-button"
                   :data-cy="`copy-${row.item.key}`"
                   :aria-label="$t('Copy to Clipboard')"
                   :disabled="row.item.key.includes('cdata.')"
@@ -124,7 +123,7 @@
                   @click="onCopy(row)"
                 >
                   <i class="fa-lg fas fa-copy settings-listing-button mr-1" />
-                </b-button>
+                </button>
   
                 <span v-b-tooltip.hover v-if="!['boolean', 'object', 'button'].includes(row.item.format) && enableDeleteSetting(row)" :title="$t('Delete')">
                   <b-button
@@ -452,7 +451,7 @@ export default {
         });
       });
     },
-    onCopy(row) {
+    async onCopy(row) {
       let value = '';
       if (typeof row.item.config == 'string') {
         value = row.item.config;
@@ -460,11 +459,24 @@ export default {
         value = JSON.stringify(row.item.config);
       }
 
-      navigator.clipboard.writeText(value).then(() => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const input = document.createElement("textarea");
+          input.value = value;
+          input.setAttribute("readonly", "");
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand("copy");
+          document.body.removeChild(input);
+        }
         ProcessMaker.alert(this.$t("The setting was copied to your clipboard."), "success");
-      }, () => {
+      } catch (error) {
         ProcessMaker.alert(this.$t("The setting was not copied to your clipboard."), "danger");
-      });
+      }
     },
     onClear(row) {
       if (['array', 'checkboxes'].includes(row.item.format)) {
@@ -500,14 +512,20 @@ export default {
       }
     },
     onEdit(row) {
+      ProcessMaker.EventBus.$emit('setting-edit', row.item.key);
       this.$nextTick(() => {
-        const componentRef = this.$refs[`settingComponent_${row.index}`];
-        if (componentRef && typeof componentRef.onEdit === 'function') {
-          componentRef.onEdit(row);
+        const refName = `settingComponent_${row.index}`;
+        const componentRef = this.$refs[refName]
+          || this.$refs.table?.$refs?.[refName];
+        const settingComponent = Array.isArray(componentRef)
+          ? componentRef[0]
+          : componentRef;
+        if (settingComponent && typeof settingComponent.onEdit === 'function') {
+          settingComponent.onEdit(row);
         } else {
           console.warn(`Component ref not found or onEdit method not available for row ${row.index}`, {
-            componentRef,
-            hasOnEdit: componentRef && typeof componentRef.onEdit === 'function'
+            componentRef: settingComponent,
+            hasOnEdit: settingComponent && typeof settingComponent.onEdit === 'function'
           });
         }
       });

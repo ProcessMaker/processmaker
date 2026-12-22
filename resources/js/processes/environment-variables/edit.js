@@ -4,7 +4,7 @@ import DoNotUpdateSwitch from "./components/DoNotUpdateSwitch.vue";
 
 const initial = window.temporal.EnvironmentVariableEdit || {};
 
-new Vue({
+window.mountPmApp({
   el: "#editEnvironmentVariable",
   components: {
     AssetLinkFields,

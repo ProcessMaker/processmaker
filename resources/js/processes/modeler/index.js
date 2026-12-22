@@ -5,7 +5,7 @@ import ModelerApp from "./components/ModelerApp";
 // are guaranteed to have executed before Vue renders the modeler.
 window.addEventListener("load", () => {
   window.ProcessMaker.i18nPromise.then(() => {
-    new Vue({
+    window.mountPmApp({
       render: (h) => h(ModelerApp, {
         props: {
           showToolbar: window.document.getElementById("modeler-app").getAttribute("show-toolbar") !== "false",

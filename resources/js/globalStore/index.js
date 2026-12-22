@@ -1,10 +1,14 @@
 import Vuex from "vuex";
 
+let globalStore = null;
+
 export default {
   install(Vue) {
-    const globalStore = new Vuex.Store({
-      modules: { },
-    });
+    if (!globalStore) {
+      globalStore = new Vuex.Store({
+        modules: { },
+      });
+    }
 
     Vue.globalStore = globalStore;
 

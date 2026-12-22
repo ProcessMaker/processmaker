@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from "vite";
 import laravel from "laravel-vite-plugin";
-import vue from "@vitejs/plugin-vue2";
+import vue from "@vitejs/plugin-vue";
 import path from "path";
+import { existsSync } from "fs";
 import { pathToFileURL } from "url";
 import yaml from "@rollup/plugin-yaml";
 import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -9,41 +10,29 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 const stylesPath = path.resolve(__dirname, "resources/sass");
 const nm = (...segments) => path.resolve(__dirname, "node_modules", ...segments);
 
-// Monaco Editor static-copy targets (mirrors webpack.mix.js lines 119-138)
+// Monaco 0.58 publishes hashed AMD chunks next to editor.main.js.
+// Copy the whole min/vs tree so the task Data editor can load locally.
 // dest is relative to outDir (public/build), so '../vendor/...' resolves to public/vendor/...
 const monacoSrc = "node_modules/monaco-editor/min/vs";
 const monacoDest = "../vendor/monaco-editor/min/vs";
-const monacoFiles = [
-  "loader.js",
-  "editor/editor.main.js",
-  "editor/editor.main.css",
-  "editor/editor.main.nls.js",
-  "base/browser/ui/codicons/codicon/codicon.ttf",
-  "base/worker/workerMain.js",
-  "base/common/worker/simpleWorker.nls.js",
-];
-const monacoLanguages = ["php", "css", "lua", "javascript", "csharp", "java", "python", "r", "html", "xml", "typescript", "sql"];
 // vite-plugin-static-copy preserves src path segments unless stripBase is set.
-// Mix used mix.copy(src, dest+file) — strip node_modules/monaco-editor/min/vs (4 segments).
 const monacoStripBase = 4;
 const monacoTargets = [
-  ...monacoFiles.map((file) => ({
-    src: `${monacoSrc}/${file}`,
-    dest: monacoDest,
-    rename: { stripBase: monacoStripBase },
-  })),
-  ...monacoLanguages.map((lang) => ({
-    src: `${monacoSrc}/basic-languages/${lang}/${lang}.js`,
-    dest: monacoDest,
-    rename: { stripBase: monacoStripBase },
-  })),
-  // mirrors mix.copyDirectory(`${monacoSource}language`, `${monacoDestination}language`)
   {
-    src: `${monacoSrc}/language/**/*`,
+    src: `${monacoSrc}/**/*`,
     dest: monacoDest,
     rename: { stripBase: monacoStripBase },
   },
 ];
+const modelerImageTargets = existsSync(
+  path.resolve(__dirname, "node_modules/@processmaker/modeler/dist/img"),
+)
+  ? [{
+    src: "node_modules/@processmaker/modeler/dist/img/**/*",
+    dest: "../js/img",
+    rename: { stripBase: 5 },
+  }]
+  : [];
 
 /**
  * @processmaker/modeler (Vue CLI lib) resolves SVG icons as:
@@ -95,6 +84,35 @@ const stylesImporter = {
  * no global `require`, so we stub it out here. The real loading is always done
  * via the `amdRequire` prop (set to `window.require` in vue-monaco-amd.js).
  */
+// Package CSS bundles a full Bootstrap build after the component rules.
+// Loading it after Mix app.css overrides breadcrumb, buttons, and layout.
+const modelerCssWithoutBootstrap = {
+  name: "pm:modeler-css-without-bootstrap",
+  enforce: "pre",
+  transform(code, id) {
+    const normalized = id.replace(/\\/g, "/").split("?")[0];
+    const isBundledPackageCss = (
+      (normalized.endsWith("/modeler.css") && normalized.includes("/modeler/dist/"))
+      || (normalized.endsWith("/vue-form-elements.css") && normalized.includes("/vue-form-elements/dist/"))
+    );
+    if (!isBundledPackageCss) {
+      return null;
+    }
+
+    const bootstrapStart = code.indexOf("Licensed under MIT (https://github.com/twbs/bootstrap/");
+    const bootstrapEnd = code.indexOf(".b-form-tags{", bootstrapStart);
+    if (bootstrapStart < 0 || bootstrapEnd < 0) {
+      return null;
+    }
+
+    const commentStart = code.lastIndexOf("/*", bootstrapStart);
+    return {
+      code: code.slice(0, commentStart) + code.slice(bootstrapEnd),
+      map: null,
+    };
+  },
+};
+
 const vueMonacoRequireShim = {
   name: "pm:vue-monaco-require-shim",
   transform(code, id) {
@@ -202,6 +220,10 @@ export default defineConfig(({ mode }) => {
           "resources/js/loader/loaderMonaco.js",
 
           "resources/js/vite/auth/login.js",
+          "resources/js/app-login.js",
+          "resources/js/app-layout.js",
+          "resources/js/print-layout.js",
+          "resources/js/app.js",
           "resources/js/translations/index.js",
           "resources/js/vite/tasks/loaderTasks.js",
           "resources/js/vite/tasks/tasks.js",
@@ -312,15 +334,13 @@ export default defineConfig(({ mode }) => {
       }),
       vue({
         template: {
-          transformAssetUrls: true,
-          transformAssetUrlsOptions: {
-            base: null,
-            includeAbsolute: false,
-          },
+          // Laravel owns absolute /img and /css URLs. Do not turn them into
+          // Rollup imports when compiling the Vue 3 SFCs.
+          transformAssetUrls: false,
         },
       }),
-      vue2HmrMainModuleFix,
       vueMonacoRequireShim,
+      modelerCssWithoutBootstrap,
       // dest paths are relative to outDir (public/build), so '../' escapes to public/
       viteStaticCopy({
         targets: [
@@ -338,11 +358,7 @@ export default defineConfig(({ mode }) => {
           { src: "resources/js/components/FilterBar.vue", dest: "../js" },
           { src: "resources/js/timeout.js", dest: "../js" },
           // Modeler SVG icons (referenced by modeler's __webpack_require__.p → /js/img/)
-          {
-            src: "node_modules/@processmaker/modeler/dist/img/**/*",
-            dest: "../js/img",
-            rename: { stripBase: 5 },
-          },
+          ...modelerImageTargets,
           // BPMN font symbols — layout expects /css/bpmn-symbols/css/bpmn.css
           {
             src: "node_modules/bpmn-font/dist/**/*",
@@ -358,15 +374,51 @@ export default defineConfig(({ mode }) => {
       extensions: [".mjs", ".js", ".ts", ".jsx", ".tsx", ".json", ".vue"],
       dedupe: ["vue"],
       alias: {
-        vue: nm("vue/dist/vue.esm.js"),
+        "vue/dist/vue.esm-bundler.js": nm("vue/dist/vue.esm-bundler.js"),
+        vue: path.resolve(__dirname, "resources/js/vue.js"),
+        "vue-router/dist/vue-router.mjs": nm("vue-router/dist/vue-router.mjs"),
+        "vue-router/composables": path.resolve(
+          __dirname,
+          "resources/js/vue-router-composables.js",
+        ),
+        "vue-router": path.resolve(__dirname, "resources/js/vue-router.js"),
         // Bare peers imported by CI-linked screen-builder ESM
         // (/opt/packages/screen-builder/dist/vue-form-builder.es.js)
         "@processmaker/vue-form-elements": nm("@processmaker/vue-form-elements"),
+        "@pm-modeler-bootstrap": path.resolve(
+          __dirname,
+          "../scripts/modeler/src/components/bootstrap/index.js",
+        ),
         lodash: nm("lodash"),
         vuex: nm("vuex"),
         moment: nm("moment"),
         "moment-timezone": nm("moment-timezone"),
         "vue-monaco": path.resolve(__dirname, "resources/js/vue-monaco-amd.js"),
+        "vue-uniq-ids": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-uniq-ids.js",
+        ),
+        "vue-password": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-password.js",
+        ),
+        "vue-cookies": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-cookies.js",
+        ),
+        "vue-simple-uploader": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-simple-uploader.js",
+        ),
+        "vue-color": path.resolve(__dirname, "resources/js/compat/vue-color.js"),
+        "vue-chartjs": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-chartjs.js",
+        ),
+        "vue-html2canvas": path.resolve(
+          __dirname,
+          "resources/js/compat/vue-html2canvas.js",
+        ),
         styles: stylesPath,
         "~styles": stylesPath,
       },

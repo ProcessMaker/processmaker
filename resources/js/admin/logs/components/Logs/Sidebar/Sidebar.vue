@@ -198,10 +198,10 @@ export default {
     "$route.path": {
       handler(path) {
         if (path.startsWith("/agents") && !this.collapseStates.agents) {
-          this.$root.$emit("bv::toggle::collapse", "collapse-agents");
+          window.ProcessMaker.events.$emit("bv::toggle::collapse", "collapse-agents");
         }
         if (path.startsWith("/email") && !this.collapseStates.email) {
-          this.$root.$emit("bv::toggle::collapse", "collapse-email");
+          window.ProcessMaker.events.$emit("bv::toggle::collapse", "collapse-email");
         }
       },
       immediate: true,
@@ -209,7 +209,7 @@ export default {
   },
   mounted() {
     // Listen for collapse events to update icon rotation
-    this.$root.$on("bv::collapse::state", (id, state) => {
+    window.ProcessMaker.events.$on("bv::collapse::state", (id, state) => {
       if (id === "collapse-email") {
         this.collapseStates.email = state;
       } else if (id === "collapse-agents") {

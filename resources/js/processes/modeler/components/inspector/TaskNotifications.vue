@@ -222,13 +222,13 @@ export default {
       return this.node.type;
     },
     process() {
-      return this.$root.$children[0].process;
+      return this.$root.process;
     },
     modelerId() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode._modelerId;
+      return this.$root.$refs.modeler.highlightedNode._modelerId;
     },
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode;
+      return this.$root.$refs.modeler.highlightedNode;
     },
     nodeId() {
       return this.node.definition.id;
@@ -336,7 +336,7 @@ export default {
       return new NotificationTemplate();
     },
     getNode(nodeId) {
-      return this.$root.$children[0].$refs.modeler.nodes.find((node) => node.definition.id === nodeId);
+      return this.$root.$refs.modeler.nodes.find((node) => node.definition.id === nodeId);
     },
   },
 };

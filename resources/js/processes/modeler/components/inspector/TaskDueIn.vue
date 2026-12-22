@@ -53,14 +53,14 @@ export default {
       return _.get(this.node, "dueIn");
     },
     node() {
-      return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+      return this.$root.$refs.modeler.highlightedNode.definition;
     },
     isCheckDueIn: {
       get() {
         return _.get(this.node, "isDueInVariable");
       },
       set(val) {
-        this.$set(this.node, "isDueInVariable", val);
+        this.node.isDueInVariable = val;
       },
     },
     dueInVariableGetter() {
@@ -83,7 +83,7 @@ export default {
       if (!validValue) {
         this.$delete(this.node, "dueIn");
       } else {
-        this.$set(this.node, "dueIn", validValue);
+        this.node.dueIn = validValue;
       }
       this.$emit("input", this.value);
       String(validValue) !== event.target.value
@@ -94,7 +94,7 @@ export default {
      * Updte due in with variable
      */
     dueInVariableSetter(event) {
-      this.$set(this.node, "dueInVariable", event.target.value);
+      this.node.dueInVariable = event.target.value;
       this.showError = this.validateMustache(event.target.value);
     },
     /**

@@ -1,33 +1,173 @@
-/**
- * Replace the default vue-monaco with one that uses AMD modules
- * so we don't have to edit every instance of vue-monaco and add
- * the amdRequire prop.
- *
- * See https://github.com/egoist/vue-monaco#use-amd-version
- *
- */
-/* eslint-disable-next-line */
-import MonacoEditor from "../../node_modules/vue-monaco";
+import { defineComponent, h } from "vue";
+import {
+  loader,
+  VueMonacoDiffEditor,
+  VueMonacoEditor,
+} from "@guolao/vue-monaco-editor";
 
-export default {
-  extends: MonacoEditor,
+// Keep Monaco on the local AMD build already published for the app.
+loader.config({
+  paths: {
+    vs: "/vendor/monaco-editor/min/vs",
+  },
+});
+
+const loadAmdMonaco = () => new Promise((resolve, reject) => {
+  const assignMonaco = () => {
+    if (!window.monaco?.editor) {
+      reject(new Error("Monaco editor API is unavailable"));
+      return;
+    }
+    loader.config({ monaco: window.monaco });
+    resolve(window.monaco);
+  };
+
+  if (window.monaco?.editor) {
+    assignMonaco();
+    return;
+  }
+
+  if (typeof window.require !== "function") {
+    reject(new Error("Monaco loader is unavailable"));
+    return;
+  }
+
+  window.require(["vs/editor/editor.main"], assignMonaco, reject);
+});
+
+const isDiffEditor = (value) => value === true || value === "" || value === "true";
+
+/**
+ * Vue 3-compatible replacement for the Vue 2 `vue-monaco` package.
+ * Templates still use v-model, :value, diff-editor, and ref.getMonaco().
+ */
+export default defineComponent({
+  name: "MonacoEditor",
+  inheritAttrs: false,
   props: {
-    amdRequire: {
-      default() {
-        return window.require;
-      },
+    modelValue: {
+      type: String,
+      default: undefined,
     },
+    value: {
+      type: String,
+      default: undefined,
+    },
+    original: {
+      type: String,
+      default: "",
+    },
+    language: {
+      type: String,
+      default: undefined,
+    },
+    theme: {
+      type: String,
+      default: "vs",
+    },
+    options: {
+      type: Object,
+      default: () => ({}),
+    },
+    diffEditor: {
+      type: [Boolean, String],
+      default: false,
+    },
+  },
+  emits: [
+    "update:modelValue",
+    "update:value",
+    "input",
+    "change",
+    "mount",
+    "editorDidMount",
+  ],
+  data() {
+    return {
+      editor: null,
+      monacoReady: false,
+      loadFailed: false,
+    };
   },
   mounted() {
-    // Workaround for https://github.com/microsoft/monaco-editor/issues/1855
-    const ro = new ResizeObserver(_.debounce(this.resize, 150));
-    ro.observe(this.$el);
+    loadAmdMonaco()
+      .then(() => {
+        this.monacoReady = true;
+      })
+      .catch(() => {
+        this.loadFailed = true;
+      });
   },
-  methods: {
-    resize() {
-      if (this.editor) {
-        this.editor.layout();
+  computed: {
+    resolvedValue() {
+      if (this.modelValue !== undefined && this.modelValue !== null) {
+        return this.modelValue;
       }
+      return this.value ?? "";
+    },
+    isDiff() {
+      return isDiffEditor(this.diffEditor);
     },
   },
-};
+  methods: {
+    getMonaco() {
+      return this.editor;
+    },
+    onMount(editor, monaco) {
+      this.editor = editor;
+      this.$emit("mount", editor, monaco);
+      this.$emit("editorDidMount", editor, monaco);
+    },
+    onUpdate(nextValue) {
+      this.$emit("update:modelValue", nextValue);
+      this.$emit("update:value", nextValue);
+      this.$emit("input", nextValue);
+    },
+    onChange(nextValue, event) {
+      this.$emit("change", nextValue, event);
+    },
+  },
+  render() {
+    if (this.loadFailed) {
+      return h("div", { class: "pm-monaco-editor", style: this.$attrs.style }, "load failed");
+    }
+    if (!this.monacoReady) {
+      return h("div", { class: "pm-monaco-editor", style: this.$attrs.style }, "loading...");
+    }
+
+    const editorProps = {
+      language: this.language,
+      theme: this.theme,
+      options: this.options,
+      width: "100%",
+      height: "100%",
+      onMount: this.onMount,
+    };
+
+    const editor = this.isDiff
+      ? h(VueMonacoDiffEditor, {
+        ...editorProps,
+        original: this.original,
+        modified: this.resolvedValue,
+      })
+      : h(VueMonacoEditor, {
+        ...editorProps,
+        value: this.resolvedValue,
+        "onUpdate:value": this.onUpdate,
+        onChange: this.onChange,
+      });
+
+    return h("div", {
+      ...this.$attrs,
+      class: ["pm-monaco-editor", this.$attrs.class],
+      style: [
+        {
+          width: "100%",
+          height: "100%",
+          minHeight: "inherit",
+        },
+        this.$attrs.style,
+      ],
+    }, [editor]);
+  },
+});

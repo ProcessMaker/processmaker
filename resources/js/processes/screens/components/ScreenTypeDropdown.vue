@@ -16,7 +16,7 @@
     class="screen-type-select mt-2"
     @input="emitSelectedType"
   >
-    <template slot="singleLabel" slot-scope="props">
+    <template v-slot:singleLabel="props">
       <div class="type-container" :data-cy="`type-container-${props.option.typeHuman}`">
         <i class="type-icon-placeholder pr-3" :class="props.option.icon" />
         <span class="type-desc">
@@ -25,7 +25,7 @@
         </span>
       </div>
     </template>
-    <template slot="option" slot-scope="props">
+    <template v-slot:option="props">
       <div class="type-container" :data-cy="`type-container-${props.option.typeHuman}`">
         <i class="type-icon p-3" :class="props.option.icon" />
         <span class="type-desc">

@@ -24,7 +24,7 @@
       </uploader-drop>
 
       <uploader-list>
-        <template slot-scope="{ fileList }">
+        <template v-slot="{ fileList }">
           <ul>
             <li v-if="fileList.length === 0 && value">
               <i class="fas fa-paperclip"></i> {{ displayName }}
@@ -60,7 +60,7 @@ export default {
     this.removeDefaultClasses();
   },
   mounted() {
-    this.$root.$on('set-upload-data-name',
+    window.ProcessMaker.events.$on('set-upload-data-name',
         (recordList, index, id) => this.listenRecordList(recordList, index, id));
 
     this.removeDefaultClasses();
@@ -82,7 +82,7 @@ export default {
       return this.value.name ? this.value.name : this.value;
     },
     mode() {
-      return this.$root.$children[0].mode;
+      return this.$root.mode;
     },
     classList() {
       return {
@@ -214,10 +214,15 @@ export default {
       children.forEach(child => {
         if (_.get(child, '$options.name') === 'FileUpload') {
           child.prefix = prefix;
-        } else if (_.get(child, '$children', []).length > 0) {
-          this.setFileUploadNameForChildren(child.$children, prefix);
+        } else if (this.getComponentChildren(child).length > 0) {
+          this.setFileUploadNameForChildren(this.getComponentChildren(child), prefix);
         }
       });
+    },
+    getComponentChildren(component) {
+      return (component?.$?.subTree?.children || [])
+        .map((vnode) => vnode.component?.proxy)
+        .filter(Boolean);
     },
     addFile(file) {
       if (this.filesAccept) {
@@ -323,10 +328,10 @@ export default {
     },
     checkIfInRecordList() {
       const parent =  this.$parent.$parent.$parent;
-      if (parent.$options._componentTag == 'FormRecordList') {
+      if (parent.$options.name == 'FormRecordList') {
         const recordList = parent;
         const prefix = recordList.name + '.';
-        this.setFileUploadNameForChildren(recordList.$children, prefix);
+        this.setFileUploadNameForChildren(this.getComponentChildren(recordList), prefix);
       }
     }
   }

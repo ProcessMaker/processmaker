@@ -38,7 +38,7 @@ Vue.prototype.$http.interceptors.response.use((response, req) => {
   return response;
 });
 
-window.Bus = new Vue({ name: "Bus" });
+window.Bus = window.mountPmApp({ name: "Bus" });
 
 Vue.component("Loader", require("Horizon/components/Status/Loader.vue"));
 
@@ -84,7 +84,7 @@ Vue.mixin({
   },
 });
 
-new Vue({
+window.mountPmApp({
   el: "#root",
 
   router,

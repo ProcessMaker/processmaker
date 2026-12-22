@@ -66,7 +66,7 @@ const router = new VueRouter({
   ]
 });
 
-new Vue({
+window.mountPmApp({
   el: "#devlink",
   router,
   components: { DevLink },

@@ -278,7 +278,7 @@ export default {
       if (this.dashboard) {
         window.location.href = `/tasks?filter_user_recommendation=${this.userRecommendation.id}`
       } else {
-        this.$root.$emit('load-with-filter', filter);
+        window.ProcessMaker.events.$emit('load-with-filter', filter);
       }
     }
   }

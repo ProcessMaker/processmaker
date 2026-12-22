@@ -4,7 +4,7 @@ import RecentAssets from "./designer/RecentAssets.vue";
 import MyProject from "./designer/MyProject.vue";
 import WelcomeDesigner from "./designer/WelcomeDesigner.vue";
 
-new Vue({
+window.mountPmApp({
   el: "#new-designer",
   components: {
     Assets,

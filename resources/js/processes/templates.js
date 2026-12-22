@@ -3,7 +3,7 @@
 
 // Vue.component("TemplatesListing", ProcessesListing);
 
-// new Vue({
+// window.mountPmApp({
 //   el: "#templatesListing",
 //   data: {
 //     filter: "",

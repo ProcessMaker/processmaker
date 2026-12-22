@@ -93,7 +93,7 @@ export default {
         },
     },
     mounted() {
-        if (this.value === null) {
+        if (this.value == null) {
             this.input = '';
         } else {
             this.input = this.value;

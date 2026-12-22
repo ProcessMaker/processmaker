@@ -32,7 +32,7 @@
     },
     methods: {
       node() {
-        return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+        return this.$root.$refs.modeler.highlightedNode.definition;
       },
       getNodeConfig() {
         const configString = _.get(this.node(), 'errorHandling', null);

@@ -1,7 +1,7 @@
 import Vue from "vue";
 import ProcessTemplatesListing from "./components/ProcessTemplatesListing";
 
-new Vue({
+window.mountPmApp({
   el: "#templatesIndex",
   components: {
     ProcessTemplatesListing,    

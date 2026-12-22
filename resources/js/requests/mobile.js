@@ -3,7 +3,7 @@ import MobileRequests from "./components/MobileRequests.vue";
 import FilterMobile from "../Mobile/FilterMobile.vue";
 import FilterMixin from "../Mobile/FilterMixin";
 
-new Vue({
+window.mountPmApp({
   el: "#requests-mobile",
   mixins: [FilterMixin],
   components: { MobileRequests, FilterMobile },

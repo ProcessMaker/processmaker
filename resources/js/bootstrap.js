@@ -1,5 +1,3 @@
-import "bootstrap-vue/dist/bootstrap-vue.css";
-import { BootstrapVue, BootstrapVueIcons } from "bootstrap-vue";
 import * as bootstrap from "bootstrap";
 import Router from "vue-router";
 import ScreenBuilder, { initializeScreenCache } from "@processmaker/screen-builder";
@@ -12,8 +10,6 @@ import i18next from "i18next";
 import Backend from "i18next-chained-backend";
 import LocalStorageBackend from "i18next-localstorage-backend";
 import XHR from "i18next-xhr-backend";
-import VueI18Next from "@panter/vue-i18next";
-import { install as VuetableInstall } from "vuetable-2";
 import MonacoEditor from "vue-monaco";
 import Vue from "vue";
 import * as vue from "vue";
@@ -39,6 +35,8 @@ import DataTreeToggle from "./components/common/data-tree-toggle.vue";
 import TreeView from "./components/TreeView.vue";
 import FilterTable from "./components/shared/FilterTable.vue";
 import PaginationTable from "./components/shared/PaginationTable.vue";
+import PMVueTable from "./components/PMVueTable.vue";
+import createEventBus from "./next/createEventBus";
 import PMDropdownSuggest from "./components/PMDropdownSuggest";
 import { installApiClientCache } from "./apiClientCache";
 import "@processmaker/screen-builder/dist/vue-form-builder.css";
@@ -88,8 +86,6 @@ window.$ = window.jQuery = require("jquery");
 window.Vue = Vue;
 window.vue = vue;
 window.bootstrap = bootstrap;
-window.Vue.use(BootstrapVue);
-window.Vue.use(BootstrapVueIcons);
 window.Vue.use(ScreenBuilder);
 window.Vue.use(GlobalStore);
 window.Vue.use(VueDeepSet);
@@ -105,9 +101,8 @@ window.Modeler = require("@processmaker/modeler");
 
 window.VueRouter = Router;
 
-window.Vue.use(VueI18Next);
-VuetableInstall(window.Vue);
 window.Vue.component("pagination", Pagination);
+window.Vue.component("pm-vue-table", PMVueTable);
 window.Vue.component("monaco-editor", MonacoEditor);
 window.Vue.component("screen-select", ScreenSelect);
 window.Vue.component("pm-modal", Modal);
@@ -123,7 +118,6 @@ const mdates = JSON.parse(
 );
 
 // Make $t available to all vue instances
-Vue.mixin({ i18n: new VueI18Next(i18next) });
 Vue.mixin(AccessibilityMixin);
 
 window.ProcessMaker = {
@@ -132,7 +126,7 @@ window.ProcessMaker = {
   /**
      * A general use global event bus that can be used
      */
-  EventBus: new Vue(),
+  EventBus: createEventBus(),
   /**
      * A general use global router that can be used
      */
@@ -255,6 +249,7 @@ window.ProcessMaker.apiClient.defaults.withCredentials = true;
 installApiClientCache(window.ProcessMaker.apiClient);
 
 window.ProcessMaker.apiClient.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
+window.ProcessMaker.apiClient.defaults.headers.common["X-ProcessMaker-Web-Session"] = "true";
 
 const token = document.head.querySelector("meta[name=\"csrf-token\"]");
 const isProd = document.head.querySelector("meta[name=\"is-prod\"]")?.content === "true";

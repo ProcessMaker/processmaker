@@ -48,10 +48,10 @@
 
     computed: {
       node() {
-        return this.$root.$children[0].$refs.modeler.highlightedNode.definition;
+        return this.$root.$refs.modeler.highlightedNode.definition;
       },
       modeler() {
-        return this.$root.$children[0].$refs.modeler;
+        return this.$root.$refs.modeler;
       },
       highlightedNode() {
         return this.modeler.highlightedNode;

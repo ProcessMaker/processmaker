@@ -8,8 +8,8 @@ export default {
     // Listen only on the root Vue instance
     if (!this.$parent) {
       // Set the focus within any modal or popover that is instantiated
-      this.$root.$on("bv::modal::shown", this.setFocusWithin);
-      this.$root.$on("bv::popover::shown", this.setFocusWithin);
+      window.ProcessMaker.events.$on("bv::modal::shown", this.setFocusWithin);
+      window.ProcessMaker.events.$on("bv::popover::shown", this.setFocusWithin);
     }
 
     if (this.focusErrors) {

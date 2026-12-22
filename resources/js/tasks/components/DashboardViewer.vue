@@ -1,7 +1,7 @@
 <template>
     <div>
         <vue-form-renderer
-          v-model="formData"
+          v-model="localFormData"
           :config="screen.config"
           :computed="screen.computed"
           :custom-css="screen.custom_css"
@@ -18,6 +18,17 @@
       return {
         disabled: false,
       };
+    },
+    computed: {
+      localFormData: {
+        get() {
+          return this.formData;
+        },
+        set(value) {
+          this.$emit("input", value);
+          this.$emit("update:formData", value);
+        },
+      },
     },
     methods: {},
     watch: {
