@@ -19,6 +19,25 @@ use Throwable;
 
 class PluginManager
 {
+    public const EMPTY_REPOSITORY_MESSAGE = 'The repository has no plugin code yet (there is no composer.json). '
+        . 'Push the plugin skeleton to it first (use "Copy prompt" in the Create Plugin dialog and let your '
+        . 'coding agent do it), then install again.';
+
+    public const EMPTY_REPOSITORY_MESSAGE_WITHOUT_STUDIO = 'The repository has no plugin code yet (there is no '
+        . 'composer.json). Push the plugin code to it first, then install again.';
+
+    public static function emptyRepositoryMessage(): string
+    {
+        return filter_var(config('mcp-studio.enabled', false), FILTER_VALIDATE_BOOLEAN)
+            ? self::EMPTY_REPOSITORY_MESSAGE
+            : self::EMPTY_REPOSITORY_MESSAGE_WITHOUT_STUDIO;
+    }
+
+    public static function redactHttpUserInfoFromString(string $message): string
+    {
+        return PluginLogService::redactHttpUserInfoFromString($message);
+    }
+
     private ?string $incompleteInstallPath = null;
 
     private readonly PluginGitService $git;
@@ -81,6 +100,7 @@ class PluginManager
             throw PluginReinstallException::notOnNamedBranch();
         }
         $canonical = $this->git->stripCredentials(Plugin::fromPath($path)->getUrl());
+        [$cleanUrl, $gitEnv] = $this->git->splitGitAuthentication($canonical, $gitUsername, $gitToken);
         $ref = $tag ?? $branch ?? 'current branch';
         $this->log->running("Starting reinstall of plugin: {$pluginName} on {$ref}", $pluginName, $userId);
         $this->git->update(
@@ -91,8 +111,9 @@ class PluginManager
             new PluginGitUpdateOptions(
                 $tag !== null ? null : $branch,
                 $tag,
-                $canonical,
-                $this->git->prepareUrl($canonical, $gitUsername, $gitToken),
+                $cleanUrl,
+                null,
+                $gitEnv,
             ),
         );
         $this->setup->finish($path, $pluginName, $userId);
@@ -214,7 +235,7 @@ class PluginManager
     {
         $name = $this->git->repositoryName($url);
         $path = storage_path('plugins') . '/' . $name;
-        $authenticated = $this->git->prepareUrl($url, $username, $token);
+        [$cleanUrl, $gitEnv] = $this->git->splitGitAuthentication($url, $username, $token);
         $this->log->running("Starting installation of plugin: {$name}", $name, $userId);
         if (is_dir($path)) {
             $this->git->update(
@@ -222,16 +243,36 @@ class PluginManager
                 $name,
                 $userId,
                 $this->log,
-                new PluginGitUpdateOptions($branch, $tag, $url, $authenticated),
+                new PluginGitUpdateOptions($branch, $tag, $cleanUrl, null, $gitEnv),
             );
         } else {
             $this->markForRollback($path);
             $this->log->running('Cloning repository...', $name, $userId);
-            $this->git->clone($authenticated, $path, $name, $userId, $url, $this->log);
+            $this->git->clone($cleanUrl, $path, $name, $userId, $cleanUrl, $this->log, $gitEnv);
+            if (($branch || $tag) && $this->git->isEmptyRepository($path)) {
+                $this->log->error(self::emptyRepositoryMessage(), $name, $userId);
+                throw PluginInstallException::emptyRepository();
+            }
             $branch && $this->git->checkoutBranch($path, $branch, $name, $userId, $this->log);
             $tag && $this->git->checkoutTag($path, $tag, $name, $userId, $this->log);
         }
         return [$path, $name];
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, string>}
+     */
+    protected function splitGitAuthentication(string $url, ?string $username = null, ?string $token = null): array
+    {
+        return $this->git->splitGitAuthentication($url, $username, $token);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function gitAuthEnvironment(string $url, ?string $username = null, ?string $token = null): array
+    {
+        return $this->git->gitAuthEnvironment($url, $username, $token);
     }
 
     private function installedPath(string $name): string
@@ -271,6 +312,16 @@ class PluginManager
         if (!is_dir($path) && !is_link($path)) {
             $this->incompleteInstallPath = $path;
         }
+    }
+
+    protected function publishTenantPluginAssetsIfApplicable(string $path, string $name, ?int $userId = null): void
+    {
+        $this->setup->publishAssets($path, $name, $userId);
+    }
+
+    protected function removeTenantPluginAssetsIfApplicable(string $path, string $name, ?int $userId = null): void
+    {
+        $this->removeAssets($path, $name, $userId);
     }
 
     private function removeAssets(string $path, string $name, ?int $userId): void

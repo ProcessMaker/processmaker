@@ -8,12 +8,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Process;
 use ProcessMaker\Exception\PluginInstallException;
 use ProcessMaker\Exception\PluginValidationException;
+use ProcessMaker\Managers\PluginManager;
 
 class PluginSetupService
 {
     public function __construct(
         private readonly PluginLogService $log,
         private readonly PluginRuntimeService $runtime,
+        private readonly ?PluginGitService $git = null,
     ) {
     }
 
@@ -25,7 +27,7 @@ class PluginSetupService
         set_time_limit(0);
         $process = Process::path($path)->forever()->env([
             'PATH' => '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:' . (getenv('PATH') ?: ''),
-        ])->run(['composer', 'install', '--no-interaction']);
+        ])->run(['composer', 'install', '--no-interaction', '--no-dev']);
         if (!$process->successful()) {
             $this->log->error('Failed to run composer install: ' . $process->errorOutput(), $name, $userId);
             throw PluginInstallException::failedToRunComposerInstall($process->errorOutput());
@@ -42,6 +44,12 @@ class PluginSetupService
     {
         $composerPath = $path . '/composer.json';
         if (!file_exists($composerPath)) {
+            $git = $this->git ?? app(PluginGitService::class);
+            if ($git->isEmptyRepository($path) || $git->hasOnlyPlaceholderFiles($path)) {
+                $this->log->error(PluginManager::emptyRepositoryMessage(), $name, $userId);
+                throw PluginInstallException::emptyRepository();
+            }
+
             $this->log->error('composer.json not found in plugin: ' . $path, $name, $userId);
             throw PluginValidationException::composerJsonNotFound($path);
         }
@@ -80,7 +88,7 @@ class PluginSetupService
         }
     }
 
-    private function publishAssets(string $path, string $name, ?int $userId): void
+    public function publishAssets(string $path, string $name, ?int $userId = null): void
     {
         if (!\ProcessMaker\Support\PluginVendorAssets::isEnabled()) {
             return;

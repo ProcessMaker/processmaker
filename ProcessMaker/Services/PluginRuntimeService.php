@@ -42,7 +42,7 @@ class PluginRuntimeService
         }
         $this->log->running('Recycling local Octane and Horizon on this pod...', $pluginName, $userId);
         try {
-            if ($this->reload->recycleLocalRuntime()) {
+            if (app(PluginRuntimeSupervisorRestart::class)->recycleLocalRuntime()) {
                 $this->log->running('Local Octane and Horizon recycle completed on this pod.', $pluginName, $userId);
                 return;
             }

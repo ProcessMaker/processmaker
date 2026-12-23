@@ -37,7 +37,8 @@ class PluginLogService
     public static function redactHttpUserInfoFromString(string $message): string
     {
         $message = preg_replace('#://[^/\s:@]+:[^/\s@]+@#', '://', $message) ?? $message;
+        $message = preg_replace('#://[^/\s@]+@#', '://', $message) ?? $message;
 
-        return preg_replace('#://[^/\s@]+@#', '://', $message) ?? $message;
+        return preg_replace('#(Authorization:\s*(?:Basic|Bearer)\s+)\S+#i', '$1[redacted]', $message) ?? $message;
     }
 }

@@ -10,7 +10,8 @@ final class PluginGitUpdateOptions
         public readonly ?string $branch,
         public readonly ?string $tag,
         public readonly ?string $canonicalUrl,
-        public readonly ?string $authenticatedUrl,
+        public readonly ?string $authenticatedUrl = null,
+        public readonly ?array $gitEnv = null,
     ) {
     }
 }
