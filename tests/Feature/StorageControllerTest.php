@@ -21,6 +21,16 @@ class StorageControllerTest extends TestCase
         $this->assertStringContainsString('avatar-bytes', $response->streamedContent());
     }
 
+    public function testAllowsVendorFiles(): void
+    {
+        Storage::disk('public')->put('vendor/some-package/app.js', 'vendor-bytes');
+
+        $response = $this->get('/storage/vendor/some-package/app.js');
+
+        $response->assertOk();
+        $this->assertStringContainsString('vendor-bytes', $response->streamedContent());
+    }
+
     public function testDeniesNumericMediaPaths(): void
     {
         Storage::disk('public')->put('12345/secret.pdf', 'secret-bytes');

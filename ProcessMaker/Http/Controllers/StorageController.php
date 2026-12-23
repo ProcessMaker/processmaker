@@ -91,6 +91,7 @@ class StorageController extends Controller
             'setting',
             'tmp',
             'data_sources',
+            'vendor',
         ]);
 
         $firstSegment = explode('/', $path, 2)[0];
