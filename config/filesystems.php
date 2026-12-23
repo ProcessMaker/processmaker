@@ -160,6 +160,7 @@ return [
         'setting',
         'tmp',
         'data_sources',
+        'vendor',
     ],
 
     /*
