@@ -355,7 +355,8 @@ import {
   isSpeechRecognitionSupported,
 } from "../../shared/speechRecognition";
 import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
-import { createPromptLoader, variantForProfile } from "../promptsApi";
+import { createPromptLoader } from "../promptsApi";
+import buildRequestPayload from "../requestPayload";
 import {
   availableProjectTypes,
   DEFAULT_PROJECT_TYPE,
@@ -822,41 +823,23 @@ export default {
         el.setSelectionRange(0, el.value.length);
       }
     },
-    /** Fields of the prompt request. Creating a project also asks for the workspace setup. */
+    /** Fields of the prompt request. */
     buildPromptPayload() {
-      const context = this.assetContext;
-      const title = context.designerProjectTitle || (this.isCreateProjectMode ? context.assetName : "");
-      const payload = {
-        scenario: "request",
-        pm_base_url: this.origin,
-        asset_type: String(context.assetType || "").toLowerCase(),
-        asset_id: context.assetId,
-        asset_name: context.assetName,
-        designer_project_id: context.designerProjectId,
-        designer_project_title: title,
-        user_request: this.userRequest,
-        attachment_names: this.attachmentNames,
-        process_strategy: this.showProcessStrategy
+      return buildRequestPayload({
+        origin: this.origin,
+        context: this.assetContext,
+        userRequest: this.userRequest,
+        attachmentNames: this.attachmentNames,
+        processStrategy: this.showProcessStrategy
           ? this.processStrategy
           : PROCESS_STRATEGY.CREATE_INDEPENDENT,
-      };
-
-      if (!this.isCreateProjectMode) {
-        return { ...payload, improvement_type: this.improvementType };
-      }
-
-      payload.variant = variantForProfile(this.setupProfile);
-      if (!this.setupUsesPluginWorkspace) {
-        return payload;
-      }
-
-      return {
-        ...payload,
-        plugin_name: this.effectivePluginName,
-        repo_url: stripUrlUserInfo(this.pluginRepositoryUrl),
-        branch: this.pluginBranch.trim(),
-        plugin_mode: "create",
-      };
+        isCreateProjectMode: this.isCreateProjectMode,
+        improvementType: this.improvementType,
+        setupProfile: this.setupProfile,
+        pluginName: this.effectivePluginName,
+        repoUrl: this.pluginRepositoryUrl,
+        branch: this.pluginBranch,
+      });
     },
     copyPrompt() {
       const previewEl = this.$refs.promptEditor;
