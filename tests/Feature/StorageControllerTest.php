@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use ProcessMaker\Models\Process;
 use ProcessMaker\Models\ProcessRequest;
+use ProcessMaker\Models\ProcessRequestToken;
+use ProcessMaker\Models\TaskDraft;
 use ProcessMaker\Models\User;
 use Tests\TestCase;
 
@@ -70,7 +73,88 @@ class StorageControllerTest extends TestCase
         $media = $this->createRequestMedia(null);
         $admin = User::factory()->create(['is_administrator' => true]);
 
+        $response = $this->actingAs($admin)->get('/storage/' . $media->id . '/' . $media->file_name);
+        $response->assertOk();
+        $this->assertStringContainsString('file-contents', $response->streamedContent());
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertSame('inline', $response->headers->get('Content-Disposition'));
+
         $this->actingAs($admin)->get('/files/' . $media->id . '/contents')->assertOk();
+    }
+
+    public function testRequestParticipantCanAccessPrivateStorageMedia(): void
+    {
+        $participant = User::factory()->create(['is_administrator' => false]);
+        $process = Process::factory()->create();
+        $request = ProcessRequest::factory()->create([
+            'process_id' => $process->id,
+            'user_id' => $participant->id,
+        ]);
+        $media = $request
+            ->addMediaFromString('file-contents')
+            ->usingFileName('doc.txt')
+            ->withCustomProperties(['data_name' => 'doc.txt'])
+            ->toMediaCollection();
+
+        $response = $this->actingAs($participant)->get('/storage/' . $media->id . '/' . $media->file_name);
+
+        $response->assertOk();
+        $this->assertStringContainsString('file-contents', $response->streamedContent());
+    }
+
+    public function testAuthenticatedUserWithoutAccessCannotReadPrivateStorageMedia(): void
+    {
+        $media = $this->createRequestMedia(null);
+        $stranger = User::factory()->create(['is_administrator' => false]);
+
+        $this->actingAs($stranger)
+            ->get('/storage/' . $media->id . '/' . $media->file_name)
+            ->assertForbidden();
+    }
+
+    public function testDeniesMismatchedPrivateMediaFileName(): void
+    {
+        $media = $this->createRequestMedia(null);
+        $admin = User::factory()->create(['is_administrator' => true]);
+
+        $this->actingAs($admin)
+            ->get('/storage/' . $media->id . '/other-name.txt')
+            ->assertForbidden();
+    }
+
+    public function testAssigneeCanAccessTaskDraftStorageMedia(): void
+    {
+        $assignee = User::factory()->create(['is_administrator' => false]);
+        $stranger = User::factory()->create(['is_administrator' => false]);
+
+        $processRequest = ProcessRequest::factory()->create();
+        $task = ProcessRequestToken::factory()->create([
+            'process_request_id' => $processRequest->id,
+            'process_id' => $processRequest->process_id,
+            'user_id' => $assignee->id,
+            'status' => 'ACTIVE',
+        ]);
+        $draft = TaskDraft::factory()->create([
+            'task_id' => $task->id,
+            'data' => [],
+        ]);
+
+        $media = $draft
+            ->addMedia(UploadedFile::fake()->create('draft.pdf', 1))
+            ->withCustomProperties([
+                'data_name' => 'upload',
+                'parent_process_request_id' => $processRequest->id,
+            ])
+            ->toMediaCollection();
+
+        $this->actingAs($assignee)
+            ->get('/storage/' . $media->id . '/' . $media->file_name)
+            ->assertOk();
+
+        $this->actingAs($stranger)
+            ->get('/storage/' . $media->id . '/' . $media->file_name)
+            ->assertForbidden();
     }
 
     private function createRequestMedia(?string $packageKey)
