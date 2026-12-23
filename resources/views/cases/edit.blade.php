@@ -106,6 +106,16 @@
                       </a>
                     </p>
                   </li>
+                  @can('view', $request)
+                    <li class="tw-px-4 tw-py-3 tw-border-b tw-border-gray-300" data-test="case-request-link">
+                      <p class="section-title">@{{ $t('Request') }}:</p>
+                      <p class="launchpad-link">
+                        <a href="{{ route('requests.show', [$request->id]) }}">
+                          #{{ $request->id }}
+                        </a>
+                      </p>
+                    </li>
+                  @endcan
                   @if ($request->participants->count())
                     <li class="tw-px-4 tw-py-3 tw-border-b tw-border-gray-300" data-test="case-participants">
                       <p class="section-title">@{{ $t('PARTICIPANTS') }}:</p>
