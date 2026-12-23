@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers\Api;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,7 @@ use ProcessMaker\Events\UserRestored;
 use ProcessMaker\Events\UserUpdated;
 use ProcessMaker\Exception\ReferentialIntegrityException;
 use ProcessMaker\Filters\SaveSession;
+use ProcessMaker\Http\Controllers\Auth\TwoFactorAuthController;
 use ProcessMaker\Http\Controllers\Controller;
 use ProcessMaker\Http\Resources\ApiCollection;
 use ProcessMaker\Http\Resources\Users as UserResource;
@@ -82,7 +84,7 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users",
@@ -188,7 +190,7 @@ class UserController extends Controller
      * Display a listing of users and their task counts.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users_task_count",
@@ -342,7 +344,7 @@ class UserController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  id  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Post(
      *     path="/users",
@@ -366,7 +368,7 @@ class UserController extends Controller
         $request->validate(User::rules());
 
         $user = new User();
-        $fields = $request->json()->all();
+        $fields = $this->withoutAuthenticatorEnrollment($request->json()->all());
         // Enable this parameter if the parameter is not sent
         $fields['email_task_notification'] = $request->input('email_task_notification', true);
 
@@ -397,7 +399,7 @@ class UserController extends Controller
      * Display the specified resource.
      *
      * @param  Request  $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}",
@@ -434,7 +436,7 @@ class UserController extends Controller
      * Return the user's pinned nodes.
      *
      * @param  User $user
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      *     @OA\Get(
      *     path="/users/{user_id}/get_pinned_controls",
@@ -508,21 +510,47 @@ class UserController extends Controller
      */
     public function update(User $user, Request $request)
     {
+        $fields = $this->prepareUpdateFields($user, $request);
+        $original = $user->getOriginal();
+        $isLdapUser = isset($user->meta?->authenticationType)
+            && $user->meta->authenticationType === 'ldap';
+        $user->fill($fields);
+
+        $authenticatedUser = Auth::user();
+        $validationResponse = $this->resolveUserUpdateValidationResponse(
+            $authenticatedUser,
+            $user,
+            $fields,
+            $original,
+            $isLdapUser
+        );
+        if ($validationResponse !== null) {
+            return $validationResponse;
+        }
+
+        return $this->completeUserUpdate($user, $request, $fields, $original);
+    }
+
+    private function prepareUpdateFields(User $user, Request $request): array
+    {
         $authenticatedUser = Auth::user();
         if (!$authenticatedUser->can('edit', $user)) {
             throw new AuthorizationException(__('Not authorized to update this user.'));
         }
 
-        $fields = $request->json()->all();
+        $fields = $this->withoutAuthenticatorEnrollment($request->json()->all());
         $isSelfServiceUpdate = $this->authorizeSelfServiceUpdate($authenticatedUser, $user, $fields);
+        $isProfileFormUpdate = $authenticatedUser->id === $user->id
+            && $request->header('X-ProcessMaker-Profile-Update') === '1';
+        $mergeProfileMeta = $isSelfServiceUpdate || $isProfileFormUpdate;
         $rules = User::rules($user);
-        if ($isSelfServiceUpdate) {
-            $rules['meta'] = ['sometimes', 'array'];
+        if ($mergeProfileMeta) {
+            $rules['meta'] = ['sometimes', 'array:disableRecommendations'];
             $rules['meta.disableRecommendations'] = ['sometimes', 'boolean'];
         }
         $request->validate($rules);
-        if ($isSelfServiceUpdate) {
-            $fields = $this->normalizeSelfServiceMeta($user, $fields);
+        if ($mergeProfileMeta) {
+            $fields = $this->mergeProfileMeta($user, $fields);
         }
         if (isset($fields['password'])) {
             $fields['password'] = Hash::make($fields['password']);
@@ -531,56 +559,205 @@ class UserController extends Controller
             // Remove login error message related to password expired if exists
             session()->forget('login-error');
         }
-        $original = $user->getOriginal();
-        $isLdapUser = isset($user->meta?->authenticationType)
-            && $user->meta->authenticationType === 'ldap';
-        $user->fill($fields);
+
+        return $fields;
+    }
+
+    private function validateContactUpdate(User $user, array $fields, ?string $originalEmail, bool $isLdapUser): ?Response
+    {
         if (array_key_exists('cell', $fields)) {
             $response = $this->validateCellPhoneNumber($user, $fields['cell']);
             if ($response) {
                 return $response;
             }
         }
-        if ($fields['email'] !== $original['email']) {
-            $ssoUser = $isLdapUser;
-            if (class_exists(SsoUser::class)) {
-                // Check if the user is an SSO user (including SAML)
-                $ssoUser = $ssoUser || SsoUser::where('user_id', $user->id)->exists();
-            }
-            if ($ssoUser) {
-                return response([
-                    'message' => __(
-                        "The email can't be edited. This action is only available for SSO-synced users."
-                    ),
-                    'errors' => [
-                        'email' => [
-                            __(
-                                "The email can't be edited. This action is only available for SSO-synced users."
-                            ),
-                        ],
+
+        if ($fields['email'] === $originalEmail) {
+            return null;
+        }
+
+        return $this->validateEmailChange($user, $fields['valpassword'] ?? null, $isLdapUser);
+    }
+
+    private function validateEmailChange(User $user, mixed $confirmationPassword, bool $isLdapUser): ?Response
+    {
+        $ssoUser = $isLdapUser || (class_exists(SsoUser::class) && SsoUser::where('user_id', $user->id)->exists());
+        if ($ssoUser) {
+            return response([
+                'message' => __(
+                    "The email can't be edited. This action is only available for SSO-synced users."
+                ),
+                'errors' => [
+                    'email' => [
+                        __(
+                            "The email can't be edited. This action is only available for SSO-synced users."
+                        ),
                     ],
-                ], 422);
-            }
-            if (!isset($fields['valpassword'])) {
-                return response([
-                    'message' => __(
-                        'A valid authentication is required for for update the email.'
-                    ),
-                    'errors' => [
-                        'email' => [
-                            __(
-                                'The password is required.'
-                            ),
-                        ],
+                ],
+            ], 422);
+        }
+
+        if ($confirmationPassword === null) {
+            return response([
+                'message' => __(
+                    'A valid authentication is required for for update the email.'
+                ),
+                'errors' => [
+                    'email' => [
+                        __('The password is required.'),
                     ],
-                ], 422);
-            } else {
-                $response = $this->validateBeforeChange(Auth::user(), $fields['valpassword']);
-                if ($response) {
-                    return $response;
-                }
+                ],
+            ], 422);
+        }
+
+        return $this->validateBeforeChange(Auth::user(), $confirmationPassword) ?: null;
+    }
+
+    /**
+     * Authorize and constrain self-service profile updates.
+     */
+    private function authorizeSelfServiceUpdate(User $authenticatedUser, User $targetUser, array $fields): bool
+    {
+        $isSelfServiceUpdate = $authenticatedUser->id === $targetUser->id
+            && !$authenticatedUser->is_administrator
+            && !$authenticatedUser->hasPermission('edit-users');
+
+        if (!$isSelfServiceUpdate) {
+            return false;
+        }
+
+        if (!$authenticatedUser->hasPermission('edit-personal-profile')) {
+            throw new AuthorizationException(__('Not authorized to update this user.'));
+        }
+
+        $disallowedFields = array_diff(array_keys($fields), self::SELF_SERVICE_UPDATE_FIELDS);
+        if ($disallowedFields !== []) {
+            throw new AuthorizationException(__('Not authorized to update one or more user fields.'));
+        }
+
+        if (isset($fields['meta']) && is_array($fields['meta'])) {
+            $disallowedMetaFields = array_diff(array_keys($fields['meta']), self::SELF_SERVICE_META_FIELDS);
+            if ($disallowedMetaFields !== []) {
+                throw new AuthorizationException(__('Not authorized to update one or more user fields.'));
             }
         }
+
+        return true;
+    }
+
+    /**
+     * Drop authenticator enrollment from profile create/update payloads.
+     *
+     * The column is not mass assignable. Enrollment is recorded only after a
+     * verified authenticator code, and cleared only by the reset endpoint or
+     * a username change. Admin edit posts the full user snapshot, so a stale
+     * page must not be able to set or clear this lock.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function withoutAuthenticatorEnrollment(array $fields): array
+    {
+        unset($fields['auth_app_configured_at']);
+
+        return $fields;
+    }
+
+    /**
+     * Merge profile preferences into the persisted server-managed values.
+     */
+    private function mergeProfileMeta(User $user, array $fields): array
+    {
+        $meta = (array) $user->meta;
+        if (
+            array_key_exists('meta', $fields)
+            && array_key_exists('disableRecommendations', $fields['meta'])
+        ) {
+            if ($fields['meta']['disableRecommendations']) {
+                $meta['disableRecommendations'] = true;
+            } else {
+                unset($meta['disableRecommendations']);
+            }
+        }
+        $fields['meta'] = $meta ?: null;
+
+        return $fields;
+    }
+
+    private function resolveUserUpdateValidationResponse(
+        User $authenticatedUser,
+        User $user,
+        array $fields,
+        array $original,
+        bool $isLdapUser
+    ) {
+        $response = $this->selfServiceTwoFactorSensitiveUpdateBlocked(
+            $authenticatedUser,
+            $user,
+            $fields,
+            $original
+        );
+        if ($response !== null) {
+            return $response;
+        }
+
+        return $this->validateContactUpdate($user, $fields, $original['email'], $isLdapUser);
+    }
+
+    private function selfServiceTwoFactorSensitiveUpdateBlocked(
+        User $authenticatedUser,
+        User $user,
+        array $fields,
+        array $original
+    ) {
+        if ($authenticatedUser->id !== $user->id || !$this->touchesTwoFactorDestinations($fields, $original)) {
+            return null;
+        }
+
+        $twoFa = new TwoFactorAuthentication();
+        if (!$twoFa->selfServiceUpdateRequiresTwoFactorCompletion($authenticatedUser)) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => __('Two-factor authentication must be completed before updating 2FA preferences.'),
+        ], 422);
+    }
+
+    private function touchesTwoFactorDestinations(array $fields, array $original): bool
+    {
+        if ($this->preferences2faChanged($fields, $original)) {
+            return true;
+        }
+
+        if (array_key_exists('cell', $fields) && ($fields['cell'] ?? null) !== ($original['cell'] ?? null)) {
+            return true;
+        }
+
+        return array_key_exists('email', $fields)
+            && ($fields['email'] ?? null) !== ($original['email'] ?? null);
+    }
+
+    private function preferences2faChanged(array $fields, array $original): bool
+    {
+        if (!array_key_exists('preferences_2fa', $fields)) {
+            return false;
+        }
+
+        $normalize = static function ($value): array {
+            $items = is_array($value) ? $value : [];
+
+            sort($items);
+
+            return array_values($items);
+        };
+
+        return $normalize($fields['preferences_2fa'] ?? null)
+            !== $normalize($original['preferences_2fa'] ?? null);
+    }
+
+    private function completeUserUpdate(User $user, Request $request, array $fields, array $original)
+    {
         if (Auth::user()->is_administrator && $request->has('is_administrator')) {
             // user must be an admin to make another user an admin
             $user->is_administrator = $request->get('is_administrator');
@@ -626,59 +803,6 @@ class UserController extends Controller
         RecommendationEngine::handleUserSettingChanges($user, $original);
 
         return response([], 204);
-    }
-
-    /**
-     * Authorize and constrain self-service profile updates.
-     */
-    private function authorizeSelfServiceUpdate(User $authenticatedUser, User $targetUser, array $fields): bool
-    {
-        $isSelfServiceUpdate = $authenticatedUser->id === $targetUser->id
-            && !$authenticatedUser->is_administrator
-            && !$authenticatedUser->hasPermission('edit-users');
-
-        if (!$isSelfServiceUpdate) {
-            return false;
-        }
-
-        if (!$authenticatedUser->hasPermission('edit-personal-profile')) {
-            throw new AuthorizationException(__('Not authorized to update this user.'));
-        }
-
-        $disallowedFields = array_diff(array_keys($fields), self::SELF_SERVICE_UPDATE_FIELDS);
-        if ($disallowedFields !== []) {
-            throw new AuthorizationException(__('Not authorized to update one or more user fields.'));
-        }
-
-        if (isset($fields['meta']) && is_array($fields['meta'])) {
-            $disallowedMetaFields = array_diff(array_keys($fields['meta']), self::SELF_SERVICE_META_FIELDS);
-            if ($disallowedMetaFields !== []) {
-                throw new AuthorizationException(__('Not authorized to update one or more user fields.'));
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Merge self-service metadata into the persisted server-managed values.
-     */
-    private function normalizeSelfServiceMeta(User $user, array $fields): array
-    {
-        $meta = (array) $user->meta;
-        if (
-            array_key_exists('meta', $fields)
-            && array_key_exists('disableRecommendations', $fields['meta'])
-        ) {
-            if ($fields['meta']['disableRecommendations']) {
-                $meta['disableRecommendations'] = true;
-            } else {
-                unset($meta['disableRecommendations']);
-            }
-        }
-        $fields['meta'] = $meta ?: null;
-
-        return $fields;
     }
 
     /**
@@ -1079,7 +1203,7 @@ class UserController extends Controller
      * Get filter configuration.
      *
      * @param string $name
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/get_filter_configuration/{name}",
@@ -1114,7 +1238,7 @@ class UserController extends Controller
      *
      * @param string $name
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return Response
      *
      * @OA\Get(
      *     path="/users/store_filter_configuration/{name}",
@@ -1164,5 +1288,30 @@ class UserController extends Controller
         RecommendationEngine::handleUserSettingChanges($user, $original);
 
         return response([], 204);
+    }
+
+    public function resetAuthApp(User $user)
+    {
+        if (!Auth::user()->can('edit', $user)) {
+            throw new AuthorizationException(__('Not authorized to update this user.'));
+        }
+
+        if (!$user->hasAuthAppConfigured() && empty($user->two_factor_secret)) {
+            return response([
+                'message' => __('Authenticator app is not configured for this user.'),
+            ], 422);
+        }
+
+        $original = $user->getOriginal();
+        $user->auth_app_configured_at = null;
+        $user->two_factor_secret = null;
+        $user->saveOrFail();
+
+        UserUpdated::dispatch($user, $user->getChanges(), $original);
+
+        return response([
+            'message' => __('Authenticator app reset successfully.'),
+            'auth_app_configured_at' => null,
+        ]);
     }
 }

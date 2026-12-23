@@ -1057,6 +1057,72 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     }
 
     /**
+     * Recalculate case_title / case_title_formatted on this request only.
+     * Does not update child requests; call propagateCaseTitleToChildRequests() after persist.
+     */
+    public function refreshCaseTitleFromData(): void
+    {
+        $dm = new DataManager();
+        $data = $dm->getRequestData($this);
+        $data = $dm->updateRequestMagicVariable($data, $this);
+
+        if (!$this->parent_request_id) {
+            $mustacheTitle = $this->getCaseTitleFromProcess();
+            $this->case_title = $this->evaluateCaseTitle($mustacheTitle, $data, false);
+            $this->case_title_formatted = $this->evaluateCaseTitle($mustacheTitle, $data, true);
+
+            return;
+        }
+
+        $parent = $this->relationLoaded('parentRequest')
+            ? $this->parentRequest
+            : $this->parentRequest()->select('id', 'case_title', 'case_title_formatted')->first();
+
+        if ($parent === null) {
+            return;
+        }
+
+        $this->case_title = $parent->case_title;
+        $this->case_title_formatted = $parent->case_title_formatted;
+    }
+
+    /**
+     * Fire Eloquent "saving" for raw SQL persistence paths that skip save().
+     * Call while attributes are still dirty (e.g. before syncChanges).
+     *
+     * @return mixed False when a listener aborts the save, otherwise the dispatcher result.
+     */
+    public function dispatchSavingForRawPersist(): mixed
+    {
+        return $this->fireModelEvent('saving');
+    }
+
+    /**
+     * Fire Eloquent "updated"/"saved" after raw SQL persistence and syncChanges().
+     * Also runs Searchable/Scout listeners registered on saved.
+     */
+    public function dispatchUpdatedAndSavedForRawPersist(): void
+    {
+        $this->fireModelEvent('updated', false);
+        $this->fireModelEvent('saved', false);
+    }
+
+    /**
+     * Copy this request's case title fields to child subprocess requests.
+     */
+    public function propagateCaseTitleToChildRequests(): void
+    {
+        if ($this->parent_request_id || empty($this->id)) {
+            return;
+        }
+
+        $this->childRequests()->update([
+            'case_title' => $this->case_title,
+            'case_title_formatted' => $this->case_title_formatted,
+        ]);
+    }
+
+    /**
      * Evaluate the case title mustache expression
      *
      * @param string $mustacheTitle
@@ -1076,32 +1142,44 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
             ]);
             $title = $mustache->render($mustacheTitle, $data);
             // multi-byte 200 characters limit
-            $titleParts = preg_split('/(<b>|<\/b>)/', $title, -1, PREG_SPLIT_DELIM_CAPTURE);
-            $title = '';
-            $size = 200;
-            $len = 0;
-            foreach ($titleParts as $i => $part) {
-                if ($part === '<b>' || $part === '</b>') {
-                    $title .= $part;
-                    continue;
-                }
-                if ($len + mb_strlen($part) >= $size) {
-                    $part = mb_substr($part, 0, $size - $len);
-                    $title .= $part;
-                    $nextPart = $titleParts[$i + 1] ?? '';
-                    if ($nextPart === '</b>') {
-                        $title .= $nextPart;
-                    }
-                    break;
-                }
-                $title .= $part;
-                $len += mb_strlen($part);
-            }
+            $title = $this->truncateFormattedCaseTitle($title);
         } else {
-            $mustache = new MustacheExpressionEvaluator();
+            $mustache = new MustacheExpressionEvaluator([
+                'escape' => function ($value) {
+                    return is_scalar($value) || $value === null
+                        ? (string) $value
+                        : '';
+                },
+            ]);
             $title = $mustache->render($mustacheTitle, $data);
             // multi-byte 200 characters limit
             $title = mb_substr($title, 0, 200);
+        }
+
+        return $title;
+    }
+
+    private function truncateFormattedCaseTitle(string $renderedTitle, int $size = 200): string
+    {
+        $titleParts = preg_split('/(<b>|<\/b>)/', $renderedTitle, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $title = '';
+        $len = 0;
+        foreach ($titleParts as $i => $part) {
+            if ($part === '<b>' || $part === '</b>') {
+                $title .= $part;
+                continue;
+            }
+            if ($len + mb_strlen($part) >= $size) {
+                $part = mb_substr($part, 0, $size - $len);
+                $title .= $part;
+                $nextPart = $titleParts[$i + 1] ?? '';
+                if ($nextPart === '</b>') {
+                    $title .= $nextPart;
+                }
+                break;
+            }
+            $title .= $part;
+            $len += mb_strlen($part);
         }
 
         return $title;

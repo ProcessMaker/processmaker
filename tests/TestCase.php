@@ -155,11 +155,16 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Run additional tearDowns from traits.
+     *
+     * Trait tearDown* hooks (e.g. Collections tearDownUsers) must run while the
+     * app and DB connections are still alive. Laravel 13.45+ disconnects every
+     * connection in tearDownTheTestEnvironment() before flush; running those
+     * hooks after parent::tearDown() forces a reconnect against a flushed
+     * container, which resolves "config" to the Config facade and errors with
+     * "Cannot use object of type Illuminate\Support\Facades\Config as array".
      */
     protected function tearDown(): void
     {
-        parent::tearDown();
-
         $classMethods = get_class_methods($this);
         foreach (array_diff($classMethods, $this->skipTearDownMethods) as $method) {
             $imethod = strtolower($method);
@@ -167,6 +172,8 @@ abstract class TestCase extends BaseTestCase
                 $this->$method();
             }
         }
+
+        parent::tearDown();
     }
 
     protected function withPersonalAccessClient()
@@ -253,7 +260,11 @@ abstract class TestCase extends BaseTestCase
         $filename = 'snapshot_' . $id . '.db';
 
         $snapshotFile = base_path($filename);
-        $command = $this->getDumpCommand() . $this->mysqlConnectionString();
+        // The snapshot is taken while the test transaction is already open (and may have uncommitted
+        // writes from the setUp* hooks). A plain dump runs LOCK TABLES ... READ, which waits forever
+        // for that transaction while this process waits for the dump: a deadlock. Use a consistent
+        // InnoDB read view instead so the dump never blocks on locks.
+        $command = $this->getDumpCommand() . '--single-transaction --skip-lock-tables ' . $this->mysqlConnectionString();
         $command .= ' ' . env('DB_DATABASE') . ' > ' . $snapshotFile;
         exec($command, $output, $return);
         if ($return !== 0) {

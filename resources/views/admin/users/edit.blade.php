@@ -160,11 +160,15 @@
             <div align="center">
                 {{__('Image types accepted: .gif, .jpg, .jpeg, .png')}}
             </div>
-            <vue-croppie :style="{display: (image) ? 'block' : 'none' }" ref="croppie"
-                         :viewport="{ width: 380, height: 380, type: 'circle' }"
-                         :boundary="{ width: 400, height: 400 }" :enable-orientation="false"
-                         :enable-resize="false">
-            </vue-croppie>
+            <vue-croppie
+                v-show="image"
+                ref="croppie"
+                :viewport="{ width: 380, height: 380, type: 'circle' }"
+                :boundary="{ width: 400, height: 400 }"
+                :enableOrientation="false"
+                :enableResize="false"
+                :showZoomer="true"
+            />
         </div>
         <input id="upload-image" type="file" class="custom-file-input" accept=".gif,.jpg,.jpeg,.png,image/jpeg,image/gif,image/png" ref="customFile" @change="onFileChange" aria-label="{{__('Select a file')}}">
     </pm-modal>
@@ -190,13 +194,21 @@
           };
         },
         methods: {
+          avatarCropOptions() {
+            return {
+              type: 'base64',
+              format: 'png',
+              size: { width: 380, height: 380 },
+              circle: true,
+            };
+          },
           // Called when the croppie instance is completed
           cropResult() {
           },
           saveAndEmit() {
             // We will close our modal, but we will ALSO emit a message stating the image has been updated
             // The parent component will listen for that message and update it's data to reflect the new image
-            this.$refs.croppie.result({}, (selectedImage) => {
+            this.$refs.croppie.result(this.avatarCropOptions(), (selectedImage) => {
               // Update the profile's avatar image with the selected one
               let optionValues = formVueInstance.$data.options[0];
               optionValues.src = selectedImage;
@@ -237,8 +249,10 @@
             reader.onload = e => {
               // Show we now have an image in our modal to use
               this.image = true;
-              this.$refs.croppie.bind({
-                url: e.target.result
+              this.$nextTick(() => {
+                this.$refs.croppie.bind({
+                  url: e.target.result
+                });
               });
             };
             // Now actually read it, calling the onload after it's read
@@ -291,6 +305,7 @@
             originalEmail: '',
             emailHasChanged: false,
             canCreateTokens: @json($canCreateTokens),
+            resettingAuthApp: false,
           }
         },
         created() {
@@ -560,6 +575,27 @@
               this.errors = error.response.data.errors;
             });
           },
+          resetAuthApp() {
+            if (!confirm(this.$t('Reset the authenticator app for this user?'))) {
+              return;
+            }
+
+            this.resettingAuthApp = true;
+
+            ProcessMaker.apiClient.put(`users/${this.formData.id}/reset_auth_app`)
+              .then(() => {
+                this.formData.auth_app_configured_at = null;
+                ProcessMaker.alert(this.$t('Authenticator app reset successfully.'), 'success');
+              })
+              .catch(error => {
+                const message = error.response?.data?.message
+                  || this.$t('Unable to reset authenticator app.');
+                ProcessMaker.alert(message, 'danger');
+              })
+              .finally(() => {
+                this.resettingAuthApp = false;
+              });
+          },
           loadGroups(filter) {
             filter = typeof filter === 'string' ? '?filter=' + filter + '&' : '?';
             ProcessMaker.apiClient
@@ -591,7 +627,9 @@
             if (!this.validatePassword()) return false;
             if (@json($enabled2FA) && typeof this.formData.preferences_2fa != "undefined" &&
               this.formData.preferences_2fa != null && this.formData.preferences_2fa.length < 1) return false;
-            ProcessMaker.apiClient.put('users/' + this.formData.id, this.formData)
+            const payload = { ...this.formData };
+            delete payload.auth_app_configured_at;
+            ProcessMaker.apiClient.put('users/' + this.formData.id, payload)
               .then(response => {
                 ProcessMaker.alert(this.$t('User Updated Successfully '), 'success');
                 this.originalEmail = this.formData.email;

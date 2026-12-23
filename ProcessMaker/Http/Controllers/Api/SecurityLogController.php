@@ -18,6 +18,20 @@ use ProcessMaker\Models\User;
 class SecurityLogController extends Controller
 {
     /**
+     * Allowed order_by values and their safe SQL expressions.
+     * JSON paths must be hardcoded; never interpolate user input into DB::raw().
+     */
+    private const ALLOWED_ORDER_BY = [
+        'id' => 'id',
+        'event' => 'event',
+        'ip' => 'ip',
+        'user_id' => 'user_id',
+        'occurred_at' => 'occurred_at',
+        'meta.browser.name' => "meta->>'$.browser.name'",
+        'meta.os.name' => "meta->>'$.os.name'",
+    ];
+
+    /**
      * Get a list of Security Logs.
      *
      * @param Request $request
@@ -65,17 +79,7 @@ class SecurityLogController extends Controller
                   ->orWhere(DB::raw("LOWER(meta->>'$.os.name')"), 'like', $filter);
         }
 
-        if ($orderBy = $request->input('order_by')) {
-            $orderBy = DB::raw(preg_replace('/\.(.+)/', "->>'\$.$1'", $orderBy, 1));
-
-            $orderDirection = $request->input('order_direction');
-
-            if (!$orderDirection) {
-                $orderDirection = 'asc';
-            }
-
-            $query->orderBy($orderBy, $orderDirection);
-        }
+        $this->applyColumnOrdering($query, $request);
 
         if ($pmql = $request->input('pmql')) {
             $query->pmql($pmql);
@@ -91,6 +95,29 @@ class SecurityLogController extends Controller
         $response = $query->get();
 
         return new ApiCollection($response, $totalCount);
+    }
+
+    /**
+     * Apply ORDER BY using a whitelist so user input never reaches DB::raw().
+     */
+    private function applyColumnOrdering($query, Request $request): void
+    {
+        $orderBy = $request->input('order_by');
+        if (!$orderBy || !array_key_exists($orderBy, self::ALLOWED_ORDER_BY)) {
+            return;
+        }
+
+        $orderDirection = strtolower((string) $request->input('order_direction', 'asc'));
+        if (!in_array($orderDirection, ['asc', 'desc'], true)) {
+            $orderDirection = 'asc';
+        }
+
+        $column = self::ALLOWED_ORDER_BY[$orderBy];
+        if (str_contains($column, '->>')) {
+            $query->orderBy(DB::raw($column), $orderDirection);
+        } else {
+            $query->orderBy($column, $orderDirection);
+        }
     }
 
     /**

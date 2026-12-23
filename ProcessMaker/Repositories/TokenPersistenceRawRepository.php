@@ -7,8 +7,6 @@ namespace ProcessMaker\Repositories;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Laravel\Scout\ModelObserver;
-use Laravel\Scout\Searchable;
 use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
 use ProcessMaker\Models\ScheduledTask;
@@ -20,6 +18,7 @@ class TokenPersistenceRawRepository
      */
     public function saveActivatedToken(ProcessRequestToken $token): void
     {
+        // The Eloquent path uses saveOrFail() here (transaction); completed/closed use save().
         $this->updateToken($token, [
             'status',
             'element_id',
@@ -36,7 +35,7 @@ class TokenPersistenceRawRepository
             'token_properties',
             'stage_id',
             'stage_name',
-        ]);
+        ], true);
     }
 
     /**
@@ -58,7 +57,7 @@ class TokenPersistenceRawRepository
      */
     public function saveClosedToken(ProcessRequestToken $token): void
     {
-        $this->updateToken($token, [
+        $persisted = $this->updateToken($token, [
             'status',
             'element_id',
             'element_type',
@@ -69,7 +68,9 @@ class TokenPersistenceRawRepository
             'token_properties',
         ]);
 
-        $this->deleteScheduledTasksForToken($token);
+        if ($persisted) {
+            $this->deleteScheduledTasksForToken($token);
+        }
     }
 
     /**
@@ -94,10 +95,28 @@ class TokenPersistenceRawRepository
         $instance->data = $mergedData;
         $instance->execution_revision = $newRevision;
 
+        // Raw UPDATE skips Eloquent save(); fire saving while dirty so observers
+        // (case title, packages) run as they would on saveOrFail().
+        if ($instance->dispatchSavingForRawPersist() === false) {
+            return;
+        }
+
+        // Rebuild payload after saving so listener mutations are persisted.
+        // Use the casted attribute string (same as saveOrFail) to keep JSON object shapes.
+        $dataAttribute = $instance->getAttributes()['data'] ?? null;
+        if (!is_string($dataAttribute)) {
+            $dataAttribute = json_encode(is_array($instance->data) ? $instance->data : []);
+        }
+
+        $updatedAt = Carbon::now();
+        $instance->updated_at = $updatedAt;
+
         $payload = [
-            'data' => json_encode($mergedData),
-            'execution_revision' => $newRevision,
-            'updated_at' => Carbon::now(),
+            'data' => $dataAttribute,
+            'execution_revision' => $instance->execution_revision,
+            'case_title' => $instance->case_title,
+            'case_title_formatted' => $instance->case_title_formatted,
+            'updated_at' => $updatedAt,
         ];
 
         foreach (['status', 'last_stage_id', 'last_stage_name', 'progress', 'completed_at'] as $field) {
@@ -106,36 +125,93 @@ class TokenPersistenceRawRepository
             }
         }
 
-        $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
-        $instance->syncChanges();
-        $this->syncSearchIndexAfterRawPersist($instance);
+        DB::transaction(function () use ($instance, $payload): void {
+            $this->runUpdate('process_requests', (int) $instance->getKey(), $payload);
+            $instance->syncChanges();
+            // updated/saved: core + package observers (acol_transcripts, cancel, etc.) and Scout.
+            $instance->dispatchUpdatedAndSavedForRawPersist();
+            $this->syncPersistedOriginal($instance, array_keys($payload));
+        });
     }
 
     /**
      * @param list<string> $fields
      */
-    private function updateToken(ProcessRequestToken $token, array $fields): void
+    private function updateToken(ProcessRequestToken $token, array $fields, bool $useTransaction = false): bool
     {
+        $tokenId = (int) $token->getKey();
+        if ($tokenId <= 0) {
+            $token->saveOrFail();
+
+            return true;
+        }
+
+        // Raw UPDATE skips Eloquent save(); fire saving while dirty so observers
+        // (version_id, completed_at_ms, packages) run as they would on saveOrFail().
+        if ($token->dispatchSavingForRawPersist() === false) {
+            return false;
+        }
+
+        $fieldsToPersist = $fields;
+        foreach (['version_id', 'version_type', 'completed_at_ms'] as $observerField) {
+            if (
+                !in_array($observerField, $fieldsToPersist, true)
+                && array_key_exists($observerField, $token->getDirty())
+            ) {
+                $fieldsToPersist[] = $observerField;
+            }
+        }
+
+        if ($token->isDirty($fieldsToPersist)) {
+            $this->writeToken($token, $tokenId, $fieldsToPersist, $useTransaction);
+        } else {
+            // Clean save: Eloquent skips the UPDATE and fires only "saved".
+            $token->dispatchUpdatedAndSavedForRawPersist(false);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param list<string> $fieldsToPersist
+     */
+    private function writeToken(ProcessRequestToken $token, int $tokenId, array $fieldsToPersist, bool $useTransaction): void
+    {
+        $updatedAt = Carbon::now();
+        $token->updated_at = $updatedAt;
+
         $payload = [];
-        foreach ($fields as $field) {
+        foreach ($fieldsToPersist as $field) {
             if (!array_key_exists($field, $token->getAttributes())) {
                 continue;
             }
             $payload[$field] = $this->serializeColumnValue($token->getAttributes()[$field]);
         }
+        $payload['updated_at'] = $updatedAt;
 
-        $payload['updated_at'] = Carbon::now();
+        $persist = function () use ($token, $tokenId, $payload): void {
+            $this->runUpdate('process_request_tokens', $tokenId, $payload);
+            $token->syncChanges();
+            // updated/saved: core + package observers and Scout.
+            $token->dispatchUpdatedAndSavedForRawPersist();
+            $this->syncPersistedOriginal($token, array_keys($payload));
+        };
 
-        $tokenId = (int) $token->getKey();
-        if ($tokenId <= 0) {
-            $token->saveOrFail();
+        $useTransaction ? DB::transaction($persist) : $persist();
+    }
 
-            return;
-        }
-
-        $this->runUpdate('process_request_tokens', $tokenId, $payload);
-        $token->syncChanges();
-        $this->syncSearchIndexAfterRawPersist($token);
+    /**
+     * Mark only the written columns as persisted, like Eloquent's syncOriginal() after saved.
+     * Dirty columns outside the raw payload stay dirty so a later save() still writes them.
+     *
+     * @param list<string> $columns
+     */
+    private function syncPersistedOriginal(Model $model, array $columns): void
+    {
+        $attributes = $model->getAttributes();
+        $model->syncOriginalAttributes(
+            array_values(array_filter($columns, static fn (string $column): bool => array_key_exists($column, $attributes)))
+        );
     }
 
     /**
@@ -162,18 +238,6 @@ class TokenPersistenceRawRepository
         }
 
         return $value;
-    }
-
-    /**
-     * Raw UPDATE bypasses Eloquent save(); run Scout's saved handler on searchable models.
-     */
-    private function syncSearchIndexAfterRawPersist(Model $model): void
-    {
-        if (!in_array(Searchable::class, class_uses_recursive($model), true)) {
-            return;
-        }
-
-        (new ModelObserver)->saved($model);
     }
 
     private function deleteScheduledTasksForToken(ProcessRequestToken $token): void

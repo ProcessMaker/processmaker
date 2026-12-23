@@ -42,7 +42,7 @@ class ProcessMakerModel extends Model
         return $query->select($columnsToShow);
     }
 
-    private function getTableColumns()
+    public function getTableColumns()
     {
         $key = 'MigrMod:' . $this->getTable();
 
