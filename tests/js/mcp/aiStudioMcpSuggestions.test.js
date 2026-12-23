@@ -29,6 +29,11 @@ describe("buildSuggestionChips", () => {
     expect(chips[3].label).toBe("Improve form");
   });
 
+  it("leaves the choice of controls to the improvement type in the Improve form chip", () => {
+    const chips = buildSuggestionChips({ assetType: "Screen", assetName: "Request Form", translate: t });
+    expect(chips[3].text).not.toMatch(/standard Screen Builder controls/i);
+  });
+
   describe("in create-project mode", () => {
     const chipsFor = (migrationEnabled) => buildSuggestionChips({
       assetType: "Project",
