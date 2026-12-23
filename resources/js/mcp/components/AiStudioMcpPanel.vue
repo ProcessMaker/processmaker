@@ -139,6 +139,26 @@
         </span>
       </div>
 
+      <div
+        v-if="!isCreateProjectMode"
+        class="ai-studio-mcp-improvement-types"
+        data-cy="ai-studio-mcp-improvement-types"
+      >
+        <div class="ai-studio-mcp-more-panel__label">{{ $t("Improvement type") }}</div>
+        <b-form-radio
+          v-for="type in improvementTypes"
+          :key="type.value"
+          v-model="improvementType"
+          name="ai-studio-mcp-improvement-type"
+          :value="type.value"
+          class="mb-2"
+          :data-cy="`ai-studio-mcp-type-${type.value}`"
+        >
+          {{ $t(type.label) }}
+          <small class="text-muted d-block">{{ $t(type.description) }}</small>
+        </b-form-radio>
+      </div>
+
       <div class="ai-studio-mcp-suggestions">
         <button
           v-for="chip in suggestionChips"
@@ -342,6 +362,7 @@ import {
   findProjectType,
   projectTypeUsesPlugin,
 } from "../projectTypes";
+import { DEFAULT_IMPROVEMENT_TYPE, IMPROVEMENT_TYPES } from "../improvementTypes";
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";
 import { AI_STUDIO_SPARKLES_ICON } from "../aiStudioMcpIcons";
@@ -391,6 +412,8 @@ export default {
       processStrategyCreate: PROCESS_STRATEGY.CREATE_INDEPENDENT,
       processStrategyUpdate: PROCESS_STRATEGY.UPDATE_EXISTING,
       setupProfile: DEFAULT_PROJECT_TYPE,
+      improvementType: DEFAULT_IMPROVEMENT_TYPE,
+      improvementTypes: IMPROVEMENT_TYPES,
       pluginName: "",
       pluginNameTouched: false,
       pluginRepositoryUrl: "",
@@ -585,6 +608,7 @@ export default {
       this.attachmentFileList = [];
       this.processStrategy = PROCESS_STRATEGY.CREATE_INDEPENDENT;
       this.setupProfile = DEFAULT_PROJECT_TYPE;
+      this.improvementType = DEFAULT_IMPROVEMENT_TYPE;
       this.pluginName = "";
       this.pluginNameTouched = false;
       this.pluginRepositoryUrl = "";
@@ -818,7 +842,7 @@ export default {
       };
 
       if (!this.isCreateProjectMode) {
-        return payload;
+        return { ...payload, improvement_type: this.improvementType };
       }
 
       payload.variant = variantForProfile(this.setupProfile);
@@ -1132,6 +1156,10 @@ export default {
   &:hover {
     color: #374151;
   }
+}
+
+.ai-studio-mcp-improvement-types {
+  margin-top: 1rem;
 }
 
 .ai-studio-mcp-suggestions {

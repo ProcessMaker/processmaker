@@ -80,7 +80,7 @@ const fourthChipByType = {
     id: "form",
     label: t("Improve form"),
     text: t(
-      "Improve screen {{name}}: fields, validation, labels, and layout. Use standard Screen Builder controls only:",
+      "Improve screen {{name}}: fields, validation, labels, and layout:",
       { name },
     ),
   }),
