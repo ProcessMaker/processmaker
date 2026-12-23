@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use ProcessMaker\Models\Media;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,35 +16,32 @@ class StorageController extends Controller
     private const CACHE_MAX_AGE = 604800; // 1 week in seconds
 
     /**
-     * Serve files from the public storage disk.
-     * This controller handles all storage requests, including tenant paths.
+     * Serve intentionally public files from the public storage disk.
      *
-     * @param Request $request
-     * @param string $path The path to the file in storage/app/public
+     * Request uploads and other media stored under numeric IDs are not served here,
+     * except files in the file manager's public files request.
+     * Those must go through authenticated download routes.
+     *
+     * @param  Request  $request
+     * @param  string  $path  The path to the file in storage/app/public
      *
      * @return BinaryFileResponse
+     *
      * @throws NotFoundHttpException
      * @throws AccessDeniedHttpException
      */
     public function serve(Request $request, string $path): BinaryFileResponse
     {
         try {
-            // Validate and sanitize the path
             $path = $this->validateAndSanitizePath($path);
+            $this->assertPubliclyServable($path);
 
-            // Get tenant context
-            $tenant = app()->bound('currentTenant') ? app('currentTenant') : null;
-
-            // Get storage disk
-            // If there were no tenant, the default storage disk is used
             $disk = Storage::disk('public');
 
-            // Validate file exists and is accessible
             if (!$this->validateFile($disk, $path)) {
                 throw new NotFoundHttpException('File not found or not accessible');
             }
 
-            // Get file metadata
             $metadata = $this->getFileMetadata($disk, $path);
 
             return $this->createFileResponse($metadata);
@@ -63,20 +61,17 @@ class StorageController extends Controller
     /**
      * Validate and sanitize the file path
      *
-     * @param string $path
-     *
-     * @return string
      * @throws NotFoundHttpException
      */
     private function validateAndSanitizePath(string $path): string
     {
-        // Remove any directory traversal attempts
         $path = str_replace(['..', './'], '', $path);
-
-        // Ensure path is not empty and doesn't start with a slash
         $path = trim($path, '/');
 
-        if (empty($path)) {
+        // Tenant disk URLs may prefix the path; the public disk root is already tenant-scoped.
+        $path = preg_replace('#^tenant_\d+/#', '', $path) ?? $path;
+
+        if ($path === '') {
             throw new NotFoundHttpException('Invalid file path');
         }
 
@@ -84,12 +79,38 @@ class StorageController extends Controller
     }
 
     /**
+     * Only allow known public prefixes (avatars, branding, tmp, etc.)
+     * and media stored in the file manager's public files request.
+     *
+     * @throws AccessDeniedHttpException
+     */
+    private function assertPubliclyServable(string $path): void
+    {
+        $allowedPrefixes = config('filesystems.public_storage_prefixes', [
+            'profile',
+            'setting',
+            'tmp',
+            'data_sources',
+            'vendor',
+        ]);
+
+        $firstSegment = explode('/', $path, 2)[0];
+
+        if (in_array($firstSegment, $allowedPrefixes, true)) {
+            return;
+        }
+
+        if (ctype_digit($firstSegment) && Media::find($firstSegment)?->isPublicFile()) {
+            return;
+        }
+
+        throw new AccessDeniedHttpException('This storage path is not publicly accessible');
+    }
+
+    /**
      * Validate file exists and is accessible
      *
-     * @param \Illuminate\Filesystem\FilesystemAdapter $disk
-     * @param string $path
-     *
-     * @return bool
+     * @param  \Illuminate\Filesystem\FilesystemAdapter  $disk
      */
     private function validateFile($disk, string $path): bool
     {
@@ -105,10 +126,7 @@ class StorageController extends Controller
     /**
      * Get file metadata
      *
-     * @param \Illuminate\Filesystem\FilesystemAdapter $disk
-     * @param string $path
-     *
-     * @return array
+     * @param  \Illuminate\Filesystem\FilesystemAdapter  $disk
      */
     private function getFileMetadata($disk, string $path): array
     {
@@ -135,7 +153,6 @@ class StorageController extends Controller
             'Cache-Control' => 'public, max-age=' . self::CACHE_MAX_AGE,
         ]);
 
-        // Add security headers
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Content-Disposition', 'inline');

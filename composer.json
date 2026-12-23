@@ -1,6 +1,6 @@
 {
     "name": "processmaker/processmaker",
-    "version": "2026.17.7",
+    "version": "2026.17.8",
     "description": "BPM PHP Software",
     "keywords": [
         "php bpm processmaker"
@@ -121,7 +121,7 @@
             "Gmail"
         ],
         "processmaker": {
-            "build": "c93b57f4",
+            "build": "df4adfe7",
             "cicd-enabled": true,
             "custom": {
                 "package-ellucian-ethos": "1.19.12",
@@ -162,10 +162,10 @@
                 "connector-slack": "1.9.7",
                 "docker-executor-node-ssr": "1.7.6",
                 "package-ab-testing": "1.4.3",
-                "package-academic-catalog": "0.0.1",
+                "package-academic-catalog": "0.0.2",
                 "package-actions-by-email": "1.22.20",
                 "package-advanced-user-manager": "1.13.5",
-                "package-ai": "1.16.31",
+                "package-ai": "1.16.32",
                 "package-analytics-reporting": "1.11.6",
                 "package-auth": "1.24.22",
                 "package-collections": "2.27.17",

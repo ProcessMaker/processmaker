@@ -546,6 +546,7 @@ Still Mix: `templates/export-screen`, `templates/import-screen`, `templates/list
 - Route: `/process-browser` (`process.browser.index`)
 - View: `resources/views/processes-catalogue/index.blade.php` → `layoutnextvite`
 - Entries: `resources/js/processes-catalogue/loaderProcessesCatalogue.js` → `$manager->getScripts()` → `processesCatalogue.js`
+- The desktop catalogue can render Launchpad screens with Data Connector Select Lists. Call `initializeScreenCacheFromMeta()` after `setupMain()` and before registering Screen Builder.
 - Mobile still Mix
 
 **Cases**
@@ -568,6 +569,7 @@ Still Mix: `templates/export-screen`, `templates/import-screen`, `templates/list
 
 - View: `resources/views/processes/modeler/index.blade.php` → `layoutnextvite`
 - Boot: `window.temporal` (breadcrumbData, modeler payload, warnings, packages) before loader — `setupMain()` replaces `window.ProcessMaker`
+- In the editable Modeler, call `initializeScreenCacheFromMeta()` after `setupMain()` and before starting the Modeler and registering Screen Builder. This prepares `ProcessMaker.screen` for Data Connector Select Lists in PM Block inspectors. The separate inflight map uses `loaderInflight.js` and renders the Modeler in read-only mode with the inspector disabled.
 - Entries: `modeler/loaderModeler.js` (`setupMain` + monaco + nodeTypes + ScreenBuilder/VueFormElements + dynamic `import('./initialLoad.js')`) → skip Mix `initialLoad.js` from `$manager->getScriptWithParams()` → remaining package Mix scripts (`defer`) → `leave-warning.js` → `modeler/index.js` mounts `#modeler-app` on `window` `load`
 - Mix: no longer builds `processes/modeler/index.js`. Keep Mix `initialLoad.js` and `process-map.js` for inflight pages; `requests/show` loads modeler `initialLoad.js` through its Vite loader
 - Pitfall: `initialLoad.js` uses `window.Vue` / `window.ProcessMaker`; must run after `setupMain()`. Inspector extensions listen on `modeler-init` before the Vue app mounts

@@ -46,6 +46,7 @@ use ProcessMaker\Http\Controllers\TaskController;
 use ProcessMaker\Http\Controllers\TemplateController;
 use ProcessMaker\Http\Controllers\TestStatusController;
 use ProcessMaker\Http\Controllers\UnavailableController;
+use ProcessMaker\Http\Middleware\AuthenticateUnlessPublicFile;
 use ProcessMaker\Http\Middleware\NoCache;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -54,10 +55,12 @@ Route::get('storage/{path}', [StorageController::class, 'serve'])
     ->where('path', '.*')  // Allow any characters including slashes for nested paths
     ->name('storage.serve');
 
+// Files from the file manager's public files request are served without authentication
+Route::get('files/{file}/contents', [ApiFileController::class, 'download'])
+    ->name('web.files.download')
+    ->middleware('sanitize', AuthenticateUnlessPublicFile::class);
+
 Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '2fa')->group(function () {
-    Route::get('files/{file}/contents', [ApiFileController::class, 'download'])
-        ->name('web.files.download')
-        ->middleware('can:view,file');
 
     // Routes related to Authentication (password reset, etc)
     // Auth::routes();
