@@ -71,6 +71,55 @@
                       </button>
                     </li>
                   @endif
+                  @if ($canManuallyComplete === true)
+                    <li class="tw-flex tw-items-center tw-justify-center">
+                      <button
+                        type="button"
+                        class="tw-flex tw-justify-center tw-items-center tw-gap-2
+                          tw-w-full tw-border tw-border-solid tw-border-gray-300 tw-px-3 tw-py-2 tw-shadow-sm tw-rounded-md tw-text-gray-600
+                          tw-bg-gradient-to-b tw-from-white tw-to-transparent tw-via-white/5 tw-bg-gray-50"
+                        @click="onComplete"
+                        data-test="complete-case-button"
+                      >
+                        <i class="fas fa-stop-circle"></i>
+                        <span>@{{ $t('Complete') }}</span>
+                      </button>
+                    </li>
+                  @endif
+                  @if ($canRetry === true)
+                    <li class="tw-flex tw-items-center tw-justify-center">
+                      <button
+                        type="button"
+                        class="tw-flex tw-justify-center tw-items-center tw-gap-2
+                          tw-w-full tw-border tw-border-solid tw-border-gray-300 tw-px-3 tw-py-2 tw-shadow-sm tw-rounded-md tw-text-gray-600
+                          tw-bg-gradient-to-b tw-from-white tw-to-transparent tw-via-white/5 tw-bg-gray-50"
+                        :disabled="retryDisabled"
+                        @click="onRetry"
+                        data-test="retry-case-button"
+                      >
+                        <i class="fas fa-sync"></i>
+                        <span>@{{ $t('Retry') }}</span>
+                      </button>
+                    </li>
+                  @endif
+                  @if ($eligibleRollbackTask)
+                    @can('rollback', $errorTask)
+                      <li class="tw-flex tw-flex-col tw-items-center tw-justify-center tw-gap-1">
+                        <button
+                          type="button"
+                          class="tw-flex tw-justify-center tw-items-center tw-gap-2
+                            tw-w-full tw-border tw-border-solid tw-border-gray-300 tw-px-3 tw-py-2 tw-shadow-sm tw-rounded-md tw-text-gray-600
+                            tw-bg-gradient-to-b tw-from-white tw-to-transparent tw-via-white/5 tw-bg-gray-50"
+                          @click="onRollback"
+                          data-test="rollback-case-button"
+                        >
+                          <i class="fas fa-undo"></i>
+                          <span>@{{ $t('Rollback') }}</span>
+                        </button>
+                        <small>{{ __('Rollback to task') }}: <b>@{{ rollbackToName }}</b> ({{ $eligibleRollbackTask->element_id }})</small>
+                      </li>
+                    @endcan
+                  @endif
                   <div :class="classStatusCard" data-test="case-status">
                     <span style="margin:0; padding:0; line-height:1">@{{ $t(statusLabel) }}</span>
                   </div>
@@ -160,6 +209,8 @@
     temporal.requestId = requestId;
     temporal.request = request;
     temporal.canCancel = @json($canCancel);
+    temporal.errorTaskId = @json($errorTask?->id);
+    temporal.rollbackToName = @json($eligibleRollbackTask?->element_name);
     temporal.canViewPrint = @json($canPrintScreens);
     temporal.data = @json($request->getRequestData());
     temporal.bpmn = @json($bpmn);

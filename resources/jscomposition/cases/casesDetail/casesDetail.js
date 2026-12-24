@@ -6,7 +6,7 @@ import StageBar from "./components/StageBar.vue";
 import { CollapsableContainer } from "../../base";
 import { cases } from "./store";
 import {
-  updateUserConfiguration, getUserConfiguration, getCommentsData, updateRequest,
+  updateUserConfiguration, getUserConfiguration, getCommentsData, updateRequest, retryRequest, rollbackTask,
 } from "./api";
 import {
   useStore, getRequest, getRequestId, getStageName, getProgressStage,
@@ -27,6 +27,8 @@ window.addEventListener("load", () => {
         request: t.request,
         canCancel: t.canCancel,
         canViewPrint: t.canViewPrint,
+        errorTaskId: t.errorTaskId,
+        rollbackToName: t.rollbackToName,
         status: "ACTIVE",
         userRequested: [],
         errorLogs: t.errorLogs,
@@ -180,6 +182,64 @@ window.addEventListener("load", () => {
         } catch (error) {
           this.disabled = false;
         }
+      },
+      onComplete() {
+        ProcessMaker.confirmModal(
+          this.$t("Caution!"),
+          this.$t("Are you sure you want to complete this request?"),
+          "",
+          async () => {
+            await updateRequest(getRequestId(), {
+              status: "COMPLETED",
+            });
+            ProcessMaker.alert(this.$t("Request Completed"), "success");
+            window.location.reload();
+          },
+        );
+      },
+      onRetry() {
+        const apiRequest = async () => {
+          this.retryDisabled = true;
+          let success = false;
+
+          try {
+            const response = await retryRequest(getRequestId());
+            const { message } = response.data;
+            success = response.data.success || false;
+
+            if (success) {
+              if (Array.isArray(message)) {
+                message.forEach((line) => ProcessMaker.alert(this.$t(line), "success"));
+              }
+            } else {
+              ProcessMaker.alert(this.$t("Request could not be retried"), "danger");
+            }
+          } finally {
+            setTimeout(() => window.location.reload(), success ? 3000 : 1000);
+          }
+        };
+
+        ProcessMaker.confirmModal(
+          this.$t("Confirm"),
+          this.$t("Are you sure you want to retry this request?"),
+          "default",
+          apiRequest,
+        );
+      },
+      onRollback() {
+        ProcessMaker.confirmModal(
+          this.$t("Confirm"),
+          this.$t(
+            "Are you sure you want to rollback to the task {{name}}? "
+            + "Warning! This request will continue as the current published process version.",
+            { name: this.rollbackToName },
+          ),
+          "default",
+          async () => {
+            await rollbackTask(this.errorTaskId);
+            window.location.reload();
+          },
+        );
       },
     },
   });
