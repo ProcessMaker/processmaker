@@ -664,6 +664,58 @@ class UsersTest extends TestCase
         $this->assertFileExists($media->getPath());
     }
 
+    // BEGIN: avatar LFI / path rejection (FOUR-34673)
+    /**
+     * Local filesystem paths must not be accepted as avatar values.
+     */
+    public function testUpdateUserRejectsAvatarLocalPath(): void
+    {
+        $user = User::factory()->create();
+        $url = self::API_TEST_URL . '/' . $user->id;
+        $mediaCountBefore = $user->getMedia('profile')->count();
+
+        $response = $this->apiCall('PUT', $url, [
+            'username' => $user->username,
+            'firstname' => $user->firstname,
+            'lastname' => $user->lastname,
+            'email' => $user->email,
+            'status' => 'ACTIVE',
+            'avatar' => '/tmp/pm-poc.env',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonPath('errors.avatar.0', 'invalid avatar format');
+        $user->refresh();
+        $this->assertEquals($mediaCountBefore, $user->getMedia('profile')->count());
+    }
+
+    /**
+     * Self-service profile updates must reject avatar values that are local paths.
+     */
+    public function testSelfServiceUpdateRejectsAvatarLocalPath(): void
+    {
+        $this->user = User::factory()->create(['is_administrator' => false, 'status' => 'ACTIVE']);
+        $this->user->giveDirectPermission('edit-personal-profile');
+        $this->user->refresh();
+        $this->flushSession();
+
+        $mediaCountBefore = $this->user->getMedia('profile')->count();
+
+        $response = $this->apiCall(
+            'PUT',
+            self::API_TEST_URL . '/' . $this->user->id,
+            $this->getSelfServiceUpdateData($this->user, [
+                'avatar' => '/var/www/html/.env',
+            ])
+        );
+
+        $response->assertStatus(422);
+        $response->assertJsonPath('errors.avatar.0', 'invalid avatar format');
+        $this->user->refresh();
+        $this->assertEquals($mediaCountBefore, $this->user->getMedia('profile')->count());
+    }
+    // END: avatar LFI / path rejection (FOUR-34673)
+
     /**
      * Tests the archiving and restoration of a process
      * @group agustin
