@@ -235,6 +235,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/ProcessMaker/SocialiteProviders"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/ProcessMaker/mcp-studio"
         }
     ],
     "config": {
