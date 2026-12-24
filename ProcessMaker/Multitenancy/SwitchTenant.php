@@ -47,35 +47,13 @@ class SwitchTenant implements SwitchTenantTask
     /**
      * Forget the current tenant.
      *
+     * Tenant work runs in a forked child that exits afterward, so landlord
+     * config and tenant-specific settings do not need to be restored.
+     *
      * @return void
      */
     public function forgetCurrent(): void
     {
-        $app = app();
-        $app->useStoragePath(base_path('storage'));
-
-        // Restore landlord disk roots. Cached adapters still point at the previous
-        // tenant until flushFilesystemDisks() runs below.
-        foreach ($this->landlordConfig('filesystems.disks') ?? [] as $disk => $config) {
-            if (isset($config['root'])) {
-                $this->setConfig('filesystems.disks.' . $disk . '.root', $config['root']);
-            }
-            if (isset($config['url'])) {
-                $this->setConfig('filesystems.disks.' . $disk . '.url', $config['url']);
-            }
-        }
-
-        $app->useLangPath(resource_path('lang'));
-        $this->setConfig('filesystems.disks.lang.root', lang_path());
-        $this->flushFilesystemDisks($app);
-
-        $this->setConfig('logging.channels.daily.path', storage_path('logs/processmaker.log'));
-        $app->make('log')->reset();
-        $app->forgetInstance('log');
-
-        // app key / encrypter
-        $this->setConfig('app.key', $this->landlordConfig('app.key'));
-        $this->flushTenantSensitiveSingletons($app);
     }
 
     /**

@@ -1,0 +1,139 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * ProcessMaker RoadRunner worker with per-request forking for multitenancy.
+ *
+ * Forks around $worker->handle() so tenant-specific classes, bindings, and
+ * events loaded during a request cannot pollute the long-lived parent worker.
+ */
+
+use Laminas\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\StreamFactory;
+use Laminas\Diactoros\UploadedFileFactory;
+use Laravel\Octane\ApplicationFactory;
+use Laravel\Octane\RequestContext;
+use Laravel\Octane\RoadRunner\RoadRunnerClient;
+use Laravel\Octane\Stream;
+use Laravel\Octane\Worker;
+use ProcessMaker\Support\ForkIsolation;
+use Psr\Http\Message\ServerRequestInterface;
+use Spiral\Goridge\Exception\RelayException;
+use Spiral\Goridge\Relay;
+use Spiral\RoadRunner\Http\PSR7Worker;
+use Spiral\RoadRunner\Worker as RoadRunnerWorker;
+
+$basePath = dirname(__DIR__);
+$_SERVER['APP_BASE_PATH'] = $_ENV['APP_BASE_PATH'] = $basePath;
+
+$ddFix = $basePath.'/vendor/laravel/octane/fixes/fix-symfony-dd.php';
+if (is_file($ddFix)) {
+    require $ddFix;
+}
+
+$basePath = require $basePath.'/vendor/laravel/octane/bin/bootstrap.php';
+
+$roadRunnerClient = new RoadRunnerClient($psr7Client = new PSR7Worker(
+    new RoadRunnerWorker(Relay::create($_ENV['LARAVEL_OCTANE_ROADRUNNER_RELAY'] ?? 'pipes')),
+    new ServerRequestFactory,
+    new StreamFactory,
+    new UploadedFileFactory,
+));
+
+$worker = null;
+$isChild = false;
+$shouldFork = ForkIsolation::enabledFromEnvironment();
+
+/**
+ * @return \Illuminate\Foundation\Application
+ */
+$workerApp = function (Worker $worker) {
+    static $property = null;
+
+    $property ??= new ReflectionProperty(Worker::class, 'app');
+
+    return $property->getValue($worker);
+};
+
+try {
+    while ($psr7Request = $psr7Client->waitRequest()) {
+        $worker = $worker ?: tap((new Worker(
+            new ApplicationFactory($basePath), $roadRunnerClient
+        )))->boot();
+
+        if (!$psr7Request instanceof ServerRequestInterface) {
+            break;
+        }
+
+        [$request, $context] = $roadRunnerClient->marshalRequest(new RequestContext([
+            'psr7Request' => $psr7Request,
+        ]));
+
+        if (!$shouldFork) {
+            $worker->handle($request, $context);
+
+            continue;
+        }
+
+        ForkIsolation::disconnect($workerApp($worker));
+
+        $pid = pcntl_fork();
+
+        if ($pid === -1) {
+            $worker->handle($request, $context);
+
+            continue;
+        }
+
+        if ($pid === 0) {
+            // Mark before any exit so the outer finally skips terminate().
+            $isChild = true;
+            ForkIsolation::prepareChild();
+
+            try {
+                $worker->handle($request, $context);
+                ForkIsolation::exitChild(0);
+            } catch (Throwable $e) {
+                if (!$e instanceof RelayException) {
+                    report($e);
+                }
+
+                ForkIsolation::exitChild(1);
+            }
+        }
+
+        $status = ForkIsolation::waitForChild($pid);
+
+        if (!pcntl_wifexited($status) || pcntl_wexitstatus($status) !== 0) {
+            // Child crashed or was killed. If it already wrote a response,
+            // RoadRunner ignores a second payload; otherwise this unblocks
+            // the request instead of leaving the relay unanswered.
+            $message = sprintf(
+                'Octane request child exited abnormally (status=%s).',
+                pcntl_wifexited($status)
+                    ? (string) pcntl_wexitstatus($status)
+                    : 'signal:'.(pcntl_wifsignaled($status) ? pcntl_wtermsig($status) : 'unknown')
+            );
+
+            try {
+                $psr7Client->getWorker()->error($message);
+            } catch (Throwable) {
+                // The child may already have responded on the shared relay.
+            }
+
+            Stream::throwable(new RuntimeException($message));
+        }
+    }
+} catch (Throwable $e) {
+    if (!$e instanceof RelayException) {
+        $worker ? report($e) : Stream::shutdown($e);
+    }
+
+    exit(1);
+} finally {
+    // exit() in the child still runs finally; do not terminate the RR worker
+    // from the child or the parent's relay will be stopped.
+    if (!$isChild && !is_null($worker)) {
+        $worker->terminate();
+    }
+}
