@@ -139,6 +139,26 @@
         </span>
       </div>
 
+      <div
+        v-if="!isCreateProjectMode"
+        class="ai-studio-mcp-improvement-types"
+        data-cy="ai-studio-mcp-improvement-types"
+      >
+        <div class="ai-studio-mcp-more-panel__label">{{ $t("Improvement type") }}</div>
+        <b-form-radio
+          v-for="type in improvementTypes"
+          :key="type.value"
+          v-model="improvementType"
+          name="ai-studio-mcp-improvement-type"
+          :value="type.value"
+          class="mb-2"
+          :data-cy="`ai-studio-mcp-type-${type.value}`"
+        >
+          {{ $t(type.label) }}
+          <small class="text-muted d-block">{{ $t(type.description) }}</small>
+        </b-form-radio>
+      </div>
+
       <div class="ai-studio-mcp-suggestions">
         <button
           v-for="chip in suggestionChips"
@@ -335,13 +355,15 @@ import {
   isSpeechRecognitionSupported,
 } from "../../shared/speechRecognition";
 import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
-import { createPromptLoader, variantForProfile } from "../promptsApi";
+import { createPromptLoader } from "../promptsApi";
+import buildRequestPayload from "../requestPayload";
 import {
   availableProjectTypes,
   DEFAULT_PROJECT_TYPE,
   findProjectType,
   projectTypeUsesPlugin,
 } from "../projectTypes";
+import { DEFAULT_IMPROVEMENT_TYPE, IMPROVEMENT_TYPES } from "../improvementTypes";
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";
 import { AI_STUDIO_SPARKLES_ICON } from "../aiStudioMcpIcons";
@@ -391,6 +413,8 @@ export default {
       processStrategyCreate: PROCESS_STRATEGY.CREATE_INDEPENDENT,
       processStrategyUpdate: PROCESS_STRATEGY.UPDATE_EXISTING,
       setupProfile: DEFAULT_PROJECT_TYPE,
+      improvementType: DEFAULT_IMPROVEMENT_TYPE,
+      improvementTypes: IMPROVEMENT_TYPES,
       pluginName: "",
       pluginNameTouched: false,
       pluginRepositoryUrl: "",
@@ -585,6 +609,7 @@ export default {
       this.attachmentFileList = [];
       this.processStrategy = PROCESS_STRATEGY.CREATE_INDEPENDENT;
       this.setupProfile = DEFAULT_PROJECT_TYPE;
+      this.improvementType = DEFAULT_IMPROVEMENT_TYPE;
       this.pluginName = "";
       this.pluginNameTouched = false;
       this.pluginRepositoryUrl = "";
@@ -798,41 +823,23 @@ export default {
         el.setSelectionRange(0, el.value.length);
       }
     },
-    /** Fields of the prompt request. Creating a project also asks for the workspace setup. */
+    /** Fields of the prompt request. */
     buildPromptPayload() {
-      const context = this.assetContext;
-      const title = context.designerProjectTitle || (this.isCreateProjectMode ? context.assetName : "");
-      const payload = {
-        scenario: "request",
-        pm_base_url: this.origin,
-        asset_type: String(context.assetType || "").toLowerCase(),
-        asset_id: context.assetId,
-        asset_name: context.assetName,
-        designer_project_id: context.designerProjectId,
-        designer_project_title: title,
-        user_request: this.userRequest,
-        attachment_names: this.attachmentNames,
-        process_strategy: this.showProcessStrategy
+      return buildRequestPayload({
+        origin: this.origin,
+        context: this.assetContext,
+        userRequest: this.userRequest,
+        attachmentNames: this.attachmentNames,
+        processStrategy: this.showProcessStrategy
           ? this.processStrategy
           : PROCESS_STRATEGY.CREATE_INDEPENDENT,
-      };
-
-      if (!this.isCreateProjectMode) {
-        return payload;
-      }
-
-      payload.variant = variantForProfile(this.setupProfile);
-      if (!this.setupUsesPluginWorkspace) {
-        return payload;
-      }
-
-      return {
-        ...payload,
-        plugin_name: this.effectivePluginName,
-        repo_url: stripUrlUserInfo(this.pluginRepositoryUrl),
-        branch: this.pluginBranch.trim(),
-        plugin_mode: "create",
-      };
+        isCreateProjectMode: this.isCreateProjectMode,
+        improvementType: this.improvementType,
+        setupProfile: this.setupProfile,
+        pluginName: this.effectivePluginName,
+        repoUrl: this.pluginRepositoryUrl,
+        branch: this.pluginBranch,
+      });
     },
     copyPrompt() {
       const previewEl = this.$refs.promptEditor;
@@ -1132,6 +1139,10 @@ export default {
   &:hover {
     color: #374151;
   }
+}
+
+.ai-studio-mcp-improvement-types {
+  margin-top: 1rem;
 }
 
 .ai-studio-mcp-suggestions {
