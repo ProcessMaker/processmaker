@@ -32,19 +32,21 @@ class SecurityLogger
         if ($event instanceof SecurityLogEventInterface) {
             $data = $event->getData();
             $changes = $event->getChanges();
+            $userId = isset($event->user) ? $event->user->id : Auth::id();
             SecurityLog::create([
                 'event' => $event->getEventName(),
                 'ip' => request()->ip(),
                 'meta' => $this->getMeta(),
-                'user_id' => isset($event->user) ? $event->user->id : Auth::id(),
+                'user_id' => $userId,
                 'data' => $data ? SensitiveDataHelper::parseArray($data) : null,
                 'changes' => $changes ? SensitiveDataHelper::parseArray($changes) : null,
             ]);
-            if (in_array($event->getEventName(), $specificEvents)) {
+            // Anonymous downloads of public files have no user to attribute a media log to
+            if ($userId && in_array($event->getEventName(), $specificEvents)) {
                 MediaLog::create([
                     'event_type' => $event->getEventName(),
                     'media_id' => $data['name']['id'],
-                    'user_id' => isset($event->user) ? $event->user->id : Auth::id(),
+                    'user_id' => $userId,
                 ]);
             }
         } elseif (array_key_exists($class, $this->eventTypes)) {

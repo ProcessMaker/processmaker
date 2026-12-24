@@ -398,6 +398,10 @@
         </b-col>
       </b-row>
     </b-modal>
+    <ai-studio-mcp-modal
+      ref="aiStudioMcpModal"
+      :context="aiStudioMcpContext"
+    />
   </b-container>
 </template>
 
@@ -409,6 +413,9 @@ import { formatScriptBoilerplate } from "../customFilters";
 import autosaveMixins from "../../../modules/autosave/mixins";
 import AssetRedirectMixin from "../../../components/shared/AssetRedirectMixin";
 import AiTab from "./AiTab.vue";
+import aiStudioMcpMixin from "../../../mcp/aiStudioMcpMixin";
+import { AI_STUDIO_SPARKLES_ICON } from "../../../mcp/aiStudioMcpIcons";
+import { isMcpStudioAvailable } from "../../../mcp/aiStudioMcpRegistry";
 
 export default {
   components: {
@@ -416,7 +423,7 @@ export default {
     TopMenu,
     AiTab,
   },
-  mixins: [...autosaveMixins, AssetRedirectMixin],
+  mixins: [...autosaveMixins, AssetRedirectMixin, aiStudioMcpMixin],
   props: {
     script: {
       type: Object,
@@ -470,6 +477,21 @@ export default {
         },
       },
     ];
+
+    if (isMcpStudioAvailable()) {
+      options.unshift({
+        id: "button_ai_studio_mcp",
+        section: "left",
+        type: "button",
+        title: this.$t("AI Studio MCP"),
+        name: this.$t("AI Studio MCP"),
+        variant: "outline-secondary",
+        image: AI_STUDIO_SPARKLES_ICON,
+        dataCy: "toolbar-ai-studio-mcp",
+        buttonClass: "ai-studio-mcp-toolbar-btn",
+        action: () => this.openAiStudioMcp(),
+      });
+    }
 
     return {
       executionKey: null,
@@ -919,6 +941,15 @@ export default {
           },
         }, 1);
       }
+    },
+    openAiStudioMcp() {
+      this.onAiStudioMcpSelected(
+        {
+          id: this.script.id,
+          title: this.script.title,
+        },
+        { assetType: "script" },
+      );
     },
     setEllipsisMenu() {
       if (this.isVersionsInstalled) {

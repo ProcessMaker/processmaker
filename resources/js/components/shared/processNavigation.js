@@ -131,6 +131,11 @@ export default {
             case 'edit-launchpad':
               this.showAddToModalSaveVersion(data.name, data.id);
             break;
+            case 'ai-studio-mcp':
+              if (typeof this.onAiStudioMcpSelected === 'function') {
+                this.onAiStudioMcpSelected(data, { assetType: 'process' });
+              }
+            break;
         }
       },
   },

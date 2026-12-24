@@ -1,5 +1,6 @@
 import Vue from "vue";
 
+import "../mcp/bootstrapAiStudioMcpUi";
 import Required from "../components/shared/Required.vue";
 import CreateProcessModal from "./components/CreateProcessModal.vue";
 import SelectTemplateModal from "../components/templates/SelectTemplateModal.vue";

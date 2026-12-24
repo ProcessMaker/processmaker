@@ -1,6 +1,7 @@
 import * as ScreenBuilder from "@processmaker/screen-builder";
 import initializeScreenCacheFromMeta from "../../next/initializeScreenCacheFromMeta";
 import { setupMain } from "../../next/setupMain";
+import "../../mcp/bootstrapAiStudioMcpUi";
 import monaco from "../../next/monaco";
 import vueFormElements from "../../next/libraries/vueFormElements";
 

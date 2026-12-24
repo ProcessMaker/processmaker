@@ -11,6 +11,7 @@ use ProcessMaker\Http\Controllers\Admin\DevLinkController;
 use ProcessMaker\Http\Controllers\Admin\GroupController;
 use ProcessMaker\Http\Controllers\Admin\LdapLogsController;
 use ProcessMaker\Http\Controllers\Admin\LogsController;
+use ProcessMaker\Http\Controllers\Admin\PluginController;
 use ProcessMaker\Http\Controllers\Admin\QueuesController;
 use ProcessMaker\Http\Controllers\Admin\ScriptExecutorController;
 use ProcessMaker\Http\Controllers\Admin\SettingsController;
@@ -45,6 +46,7 @@ use ProcessMaker\Http\Controllers\TaskController;
 use ProcessMaker\Http\Controllers\TemplateController;
 use ProcessMaker\Http\Controllers\TestStatusController;
 use ProcessMaker\Http\Controllers\UnavailableController;
+use ProcessMaker\Http\Middleware\AuthenticateUnlessPublicFile;
 use ProcessMaker\Http\Middleware\NoCache;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -53,10 +55,12 @@ Route::get('storage/{path}', [StorageController::class, 'serve'])
     ->where('path', '.*')  // Allow any characters including slashes for nested paths
     ->name('storage.serve');
 
+// Files from the file manager's public files request are served without authentication
+Route::get('files/{file}/contents', [ApiFileController::class, 'download'])
+    ->name('web.files.download')
+    ->middleware('sanitize', AuthenticateUnlessPublicFile::class);
+
 Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '2fa')->group(function () {
-    Route::get('files/{file}/contents', [ApiFileController::class, 'download'])
-        ->name('web.files.download')
-        ->middleware('can:view,file');
 
     // Routes related to Authentication (password reset, etc)
     // Auth::routes();
@@ -77,6 +81,8 @@ Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '
         Route::get('customize-ui/{tab?}', [CssOverrideController::class, 'edit'])->name('customize-ui.edit');
 
         Route::get('script-executors', [ScriptExecutorController::class, 'index'])->name('script-executors.index');
+
+        Route::get('plugins', [PluginController::class, 'index'])->name('plugins.index')->middleware('can:manage-plugins');
 
         // Tenant Jobs Dashboard
         Route::get('tenant-queues', [TenantQueueController::class, 'index'])->name('tenant-queue.index');

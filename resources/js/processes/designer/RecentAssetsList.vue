@@ -92,6 +92,10 @@
           :assetName="assetName"
         />
         <add-to-bundle :asset-type="bundleAssetType" />
+        <ai-studio-mcp-modal
+          ref="aiStudioMcpModal"
+          :context="aiStudioMcpContext"
+        />
         <b-modal ref="duplicateScriptModalRef" :title="$t('Copy Script')" centered header-close-content="&times;">
           <form>
             <div class="form-group">
@@ -147,6 +151,8 @@ import CreatePmBlockModal from "../../components/pm-blocks/CreatePmBlockModal.vu
 import EllipsisMenu from "../../components/shared/EllipsisMenu.vue";
 import AddToBundle from "../../components/shared/AddToBundle.vue";
 import CategorySelect from "../categories/components/CategorySelect.vue";
+import aiStudioMcpMixin from "../../mcp/aiStudioMcpMixin";
+import { augmentActionsWithAiStudioMcp } from "../../mcp/ellipsisMenuAiStudioMcp";
 
 const uniqIdsMixin = createUniqIdsMixin();
 
@@ -170,6 +176,7 @@ export default {
     screenNavigationMixin,
     scriptNavigationMixin,
     uniqIdsMixin,
+    aiStudioMcpMixin,
   ],
   props: ["types", "currentUserId", "permission", "isDocumenterInstalled", "project"],
   data() {
@@ -254,14 +261,14 @@ export default {
     getActions(data) {
       switch (data.asset_type) {
         case "Process":
-          return this.addBundleAction(this.processActions, 7);
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(this.processActions, 7));
         case "Screen":
-          return this.addBundleAction(
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(
             this.screenActions.filter((object) => object.value !== "duplicate-item"),
             3,
-          );
+          ));
         case "Script":
-          return this.addBundleAction(this.scriptActions, 3);
+          return augmentActionsWithAiStudioMcp(this.addBundleAction(this.scriptActions, 3));
         case "Data Source":
           return this.addBundleAction(this.dataSourceActions, 2);
         case "Decision Table":
@@ -269,7 +276,7 @@ export default {
         case "Flow Genie":
           return this.addBundleAction(this.flowGenieActions, 2);
         default:
-          return []; // Handle unknown asset types as needed
+          return [];
       }
     },
     /**

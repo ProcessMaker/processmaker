@@ -5,6 +5,7 @@ namespace ProcessMaker\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use ProcessMaker\Models\Media;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -17,7 +18,8 @@ class StorageController extends Controller
     /**
      * Serve intentionally public files from the public storage disk.
      *
-     * Request uploads and other media stored under numeric IDs are not served here.
+     * Request uploads and other media stored under numeric IDs are not served here,
+     * except files in the file manager's public files request.
      * Those must go through authenticated download routes.
      *
      * @param  Request  $request
@@ -77,7 +79,8 @@ class StorageController extends Controller
     }
 
     /**
-     * Only allow known public prefixes (avatars, branding, tmp, etc.).
+     * Only allow known public prefixes (avatars, branding, tmp, etc.)
+     * and media stored in the file manager's public files request.
      *
      * @throws AccessDeniedHttpException
      */
@@ -88,13 +91,20 @@ class StorageController extends Controller
             'setting',
             'tmp',
             'data_sources',
+            'vendor',
         ]);
 
         $firstSegment = explode('/', $path, 2)[0];
 
-        if (!in_array($firstSegment, $allowedPrefixes, true)) {
-            throw new AccessDeniedHttpException('This storage path is not publicly accessible');
+        if (in_array($firstSegment, $allowedPrefixes, true)) {
+            return;
         }
+
+        if (ctype_digit($firstSegment) && Media::find($firstSegment)?->isPublicFile()) {
+            return;
+        }
+
+        throw new AccessDeniedHttpException('This storage path is not publicly accessible');
     }
 
     /**

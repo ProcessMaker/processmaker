@@ -1,4 +1,5 @@
 import Vue from "vue";
+import "../mcp/bootstrapAiStudioMcpUi";
 import Assets from "./designer/Assets.vue";
 import RecentAssets from "./designer/RecentAssets.vue";
 import MyProject from "./designer/MyProject.vue";
