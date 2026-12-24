@@ -43,6 +43,7 @@
       class="tw-flex tw-w-full tw-grow px-3">
       <div class="tw-flex tw-w-full tw-grow">
         <div class="tw-flex tw-flex-col tw-grow tw-overflow-hidden container-height">
+          @if ($task->canBeClaimedBy(Auth::user()))
           <div 
             v-if="isSelfService"
             class="alert alert-primary"
@@ -54,6 +55,7 @@
             </button>
             {{__('This task is unassigned, click Claim Task to assign yourself.')}}
           </div>
+          @endif
           <div
             id="interactionListener"
             class="tw-flex tw-flex-col tw-grow tw-overflow-hidden">

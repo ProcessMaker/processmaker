@@ -430,14 +430,16 @@ class TaskController extends Controller
     public function updateReassign(Request $request)
     {
         $userToAssign = $request->input('user_id');
+        $requestingUser = $request->user();
         if (is_array($request->process_request_token)) {
             foreach ($request->process_request_token as $value) {
                 $processRequestToken = ProcessRequestToken::find($value);
-                //Claim the task for the current user.
-                $processRequestToken->reassign($request->user()->id, $request->user());
+                // Eligible users can take ownership before assigning the task to someone else.
+                if ($userToAssign != $requestingUser->id && $processRequestToken->canBeClaimedBy($requestingUser)) {
+                    $processRequestToken->reassign($requestingUser->id, $requestingUser);
+                }
 
-                //Reassign to the user.
-                $processRequestToken->reassign($userToAssign, $request->user());
+                $processRequestToken->reassign($userToAssign, $requestingUser);
                 $taskRefreshed = $processRequestToken->refresh();
                 CaseUpdate::dispatchSync($processRequestToken->processRequest, $taskRefreshed);
             }
