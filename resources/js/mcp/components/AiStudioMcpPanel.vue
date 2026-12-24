@@ -216,17 +216,17 @@
         <div v-else-if="showProcessStrategy" class="ai-studio-mcp-more-panel__section">
           <div class="ai-studio-mcp-more-panel__label">{{ $t("Process strategy") }}</div>
           <b-form-radio
-            v-model="processStrategy"
+            v-model="improveAction"
             name="ai-studio-mcp-strategy"
-            :value="processStrategyCreate"
+            :value="improveActionCreate"
             class="mb-2"
           >
             {{ $t("Create Independent Process") }}
           </b-form-radio>
           <b-form-radio
-            v-model="processStrategy"
+            v-model="improveAction"
             name="ai-studio-mcp-strategy"
-            :value="processStrategyUpdate"
+            :value="improveActionUpdate"
           >
             {{ $t("Update Existing Process") }}
           </b-form-radio>
@@ -356,7 +356,7 @@ import {
 } from "../../shared/speechRecognition";
 import { extractRepoName, stripUrlUserInfo } from "../repoUrl";
 import { createPromptLoader } from "../promptsApi";
-import buildRequestPayload from "../requestPayload";
+import buildRequestPayload, { hasProcessStrategy, IMPROVE_ACTIONS } from "../requestPayload";
 import {
   availableProjectTypes,
   DEFAULT_PROJECT_TYPE,
@@ -367,11 +367,6 @@ import { DEFAULT_IMPROVEMENT_TYPE, IMPROVEMENT_TYPES } from "../improvementTypes
 import { buildSuggestionChips } from "../aiStudioMcpSuggestions";
 import { isPm3ToPm4MigrationEnabled } from "../aiStudioMcpRegistry";
 import { AI_STUDIO_SPARKLES_ICON } from "../aiStudioMcpIcons";
-
-const PROCESS_STRATEGY = {
-  CREATE_INDEPENDENT: "create_independent",
-  UPDATE_EXISTING: "update_existing",
-};
 
 const PLUGIN_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 
@@ -409,9 +404,9 @@ export default {
     return {
       userRequest: "",
       attachmentFileList: [],
-      processStrategy: PROCESS_STRATEGY.CREATE_INDEPENDENT,
-      processStrategyCreate: PROCESS_STRATEGY.CREATE_INDEPENDENT,
-      processStrategyUpdate: PROCESS_STRATEGY.UPDATE_EXISTING,
+      improveAction: IMPROVE_ACTIONS.CREATE_INDEPENDENT,
+      improveActionCreate: IMPROVE_ACTIONS.CREATE_INDEPENDENT,
+      improveActionUpdate: IMPROVE_ACTIONS.UPDATE_EXISTING,
       setupProfile: DEFAULT_PROJECT_TYPE,
       improvementType: DEFAULT_IMPROVEMENT_TYPE,
       improvementTypes: IMPROVEMENT_TYPES,
@@ -440,7 +435,7 @@ export default {
       this.$nextTick(() => this.resizeComposer());
     },
     setupProfile(profile) {
-      if (findProjectType(profile)?.migration && !this.pm3ToPm4MigrationEnabled) {
+      if (findProjectType(profile)?.projectType === "migration" && !this.pm3ToPm4MigrationEnabled) {
         this.setupProfile = DEFAULT_PROJECT_TYPE;
         return;
       }
@@ -493,8 +488,7 @@ export default {
         : 0;
     },
     showProcessStrategy() {
-      const type = (this.assetContext?.assetType || "").toLowerCase();
-      return type === "process" || type === "project";
+      return hasProcessStrategy(this.assetContext);
     },
     attachmentNames() {
       const wizardNames = this.mode === "create-project"
@@ -607,7 +601,7 @@ export default {
       this.stopVoiceInput();
       this.userRequest = "";
       this.attachmentFileList = [];
-      this.processStrategy = PROCESS_STRATEGY.CREATE_INDEPENDENT;
+      this.improveAction = IMPROVE_ACTIONS.CREATE_INDEPENDENT;
       this.setupProfile = DEFAULT_PROJECT_TYPE;
       this.improvementType = DEFAULT_IMPROVEMENT_TYPE;
       this.pluginName = "";
@@ -830,9 +824,7 @@ export default {
         context: this.assetContext,
         userRequest: this.userRequest,
         attachmentNames: this.attachmentNames,
-        processStrategy: this.showProcessStrategy
-          ? this.processStrategy
-          : PROCESS_STRATEGY.CREATE_INDEPENDENT,
+        improveAction: this.improveAction,
         isCreateProjectMode: this.isCreateProjectMode,
         improvementType: this.improvementType,
         setupProfile: this.setupProfile,

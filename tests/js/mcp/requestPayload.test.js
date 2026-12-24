@@ -1,15 +1,17 @@
-import buildRequestPayload from "../../../resources/js/mcp/requestPayload";
+import buildRequestPayload, { hasProcessStrategy } from "../../../resources/js/mcp/requestPayload";
+
+const context = (overrides = {}) => ({
+  assetType: "Screen", assetId: 7, assetName: "Form", designerProjectId: 4, designerProjectTitle: "PTO", ...overrides,
+});
 
 const input = (overrides = {}) => ({
   origin: "https://pm.test",
-  context: {
-    assetType: "Screen", assetId: 7, assetName: "Form", designerProjectId: 4, designerProjectTitle: "",
-  },
+  context: context(),
   userRequest: "Improve it",
   attachmentNames: ["spec.pdf"],
-  processStrategy: "create_independent",
+  improveAction: "improve_independent",
   isCreateProjectMode: false,
-  improvementType: "pm4-improvement-with-plugin",
+  improvementType: "advanced",
   setupProfile: "pm4-classic",
   pluginName: "demo",
   repoUrl: "https://user:secret@github.com/org/demo.git",
@@ -18,40 +20,83 @@ const input = (overrides = {}) => ({
 });
 
 describe("buildRequestPayload", () => {
-  it("sends the improvement type for an existing asset, and no setup", () => {
+  it("improves an existing asset, without plugin values", () => {
     expect(buildRequestPayload(input())).toEqual({
       scenario: "request",
+      project_type: "pm4",
+      capabilities: "advanced",
       pm_base_url: "https://pm.test",
-      asset_type: "screen",
-      asset_id: 7,
-      asset_name: "Form",
-      designer_project_id: 4,
-      designer_project_title: "",
-      user_request: "Improve it",
-      attachment_names: ["spec.pdf"],
-      process_strategy: "create_independent",
-      improvement_type: "pm4-improvement-with-plugin",
+      project: { id: 4, title: "PTO" },
+      request: {
+        action: "improve",
+        text: "Improve it",
+        attachments: ["spec.pdf"],
+        asset: { type: "screen", id: 7, name: "Form" },
+      },
     });
   });
 
-  it("sends the variant and no improvement type when creating a project", () => {
-    const payload = buildRequestPayload(input({ isCreateProjectMode: true }));
+  it.each([
+    ["Process", "improve_independent"],
+    ["Project", "improve_independent"],
+    ["Screen", "improve"],
+    ["Script", "improve"],
+  ])("uses the chosen strategy only where it applies: %s", (assetType, action) => {
+    const asset = context({ assetType });
 
-    expect(payload.variant).toBe("pm4-without-plugin");
-    expect(payload.designer_project_title).toBe("Form");
-    expect(payload).not.toHaveProperty("improvement_type");
-    expect(payload).not.toHaveProperty("plugin_name");
+    expect(buildRequestPayload(input({ context: asset })).request.action).toBe(action);
+    expect(buildRequestPayload(input({ context: asset, improveAction: "improve" })).request.action).toBe("improve");
+    expect(hasProcessStrategy(asset)).toBe(action === "improve_independent");
   });
 
-  it("adds the plugin values for a type with a plugin, without credentials", () => {
-    const payload = buildRequestPayload(input({ isCreateProjectMode: true, setupProfile: "pm4" }));
+  it("sends the project and no asset when the whole project is improved", () => {
+    const payload = buildRequestPayload(input({
+      context: context({ assetType: "Project", assetId: 42, assetName: "Portal", designerProjectId: "" }),
+    }));
 
-    expect(payload).toMatchObject({
-      variant: "pm4-with-plugin",
-      plugin_name: "demo",
-      repo_url: "https://github.com/org/demo.git",
-      branch: "main",
-      plugin_mode: "create",
+    expect(payload.project).toEqual({ id: 42, title: "Portal" });
+    expect(payload.request.asset).toBeNull();
+  });
+
+  it.each(["", null, undefined, "1,2"])("sends no project for a global asset (%p)", (designerProjectId) => {
+    // The listing falls back to the category name as the title.
+    const payload = buildRequestPayload(input({
+      context: context({ designerProjectId, designerProjectTitle: "Uncategorized" }),
+    }));
+
+    expect(payload.project).toBeNull();
+    expect(payload.request.asset.id).toBe(7);
+  });
+
+  describe("when a project was just created", () => {
+    const created = (overrides) => buildRequestPayload(input({
+      isCreateProjectMode: true,
+      context: context({ assetType: "Project", assetId: 42, assetName: "Portal" }),
+      ...overrides,
+    }));
+
+    it("asks to build it, without a plugin", () => {
+      expect(created()).toEqual({
+        scenario: "request",
+        project_type: "pm4",
+        capabilities: "standard",
+        pm_base_url: "https://pm.test",
+        project: { id: 42, title: "Portal" },
+        request: { action: "build", text: "Improve it", attachments: ["spec.pdf"] },
+      });
+    });
+
+    it("adds the repository without credentials for an advanced type", () => {
+      expect(created({ setupProfile: "migration" })).toMatchObject({
+        project_type: "migration",
+        capabilities: "advanced",
+        plugin: { repository_url: "https://github.com/org/demo.git", branch: "main" },
+      });
+      expect(created({ setupProfile: "pm4" }).plugin).not.toHaveProperty("name");
+    });
+
+    it("sends the plugin name while there is no repository", () => {
+      expect(created({ setupProfile: "pm4", repoUrl: "", branch: "" }).plugin).toEqual({ name: "demo" });
     });
   });
 });

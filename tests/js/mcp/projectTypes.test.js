@@ -8,16 +8,15 @@ import {
 
 describe("projectTypes", () => {
   it.each([
-    ["pm4-classic", "PM4 Project", "pm4-without-plugin", false, false],
-    ["pm4", "PM4 Advanced Project", "pm4-with-plugin", true, false],
-    ["migration-classic", "PM3 to PM4 Migration", "migration-without-plugin", false, true],
-    ["migration", "PM3 to PM4 Advanced Migration", "migration-with-plugin", true, true],
-  ])("defines %s", (value, label, variant, withPlugin, migration) => {
+    ["pm4-classic", "PM4 Project", "pm4", "standard"],
+    ["pm4", "PM4 Advanced Project", "pm4", "advanced"],
+    ["migration-classic", "PM3 to PM4 Migration", "migration", "standard"],
+    ["migration", "PM3 to PM4 Advanced Migration", "migration", "advanced"],
+  ])("defines %s", (value, label, projectType, capabilities) => {
     expect(findProjectType(value)).toMatchObject({
       label,
-      variant,
-      withPlugin,
-      migration,
+      projectType,
+      capabilities,
     });
   });
 
@@ -28,7 +27,7 @@ describe("projectTypes", () => {
 
   it("says in the note whether a plugin is needed", () => {
     PROJECT_TYPES.forEach((type) => {
-      expect(type.note).toBe(type.withPlugin ? "Plugin required for Vue components" : "No plugin required");
+      expect(type.note).toBe(type.capabilities === "advanced" ? "Plugin required for Vue components" : "No plugin required");
     });
   });
 
@@ -45,8 +44,8 @@ describe("projectTypes", () => {
     expect(projectTypeUsesPlugin("unknown")).toBe(false);
   });
 
-  it("has a variant for every type, with no repeats", () => {
-    const variants = PROJECT_TYPES.map((type) => type.variant);
-    expect(new Set(variants).size).toBe(variants.length);
+  it("has a different pair of choices for every type", () => {
+    const pairs = PROJECT_TYPES.map((type) => `${type.projectType} ${type.capabilities}`);
+    expect(new Set(pairs).size).toBe(pairs.length);
   });
 });

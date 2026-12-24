@@ -1,15 +1,15 @@
 import { DEFAULT_IMPROVEMENT_TYPE, IMPROVEMENT_TYPES } from "../../../resources/js/mcp/improvementTypes";
 
 describe("improvement types", () => {
-  it("offers the two mcp-studio templates", () => {
+  it("offers the two capabilities of mcp-studio", () => {
     expect(IMPROVEMENT_TYPES.map((type) => [type.value, type.label])).toEqual([
-      ["pm4-improvement-without-plugin", "PM4 Improvement"],
-      ["pm4-improvement-with-plugin", "PM4 Advanced Improvement"],
+      ["standard", "PM4 Improvement"],
+      ["advanced", "PM4 Advanced Improvement"],
     ]);
   });
 
   it("selects PM4 Improvement by default", () => {
-    expect(DEFAULT_IMPROVEMENT_TYPE).toBe("pm4-improvement-without-plugin");
+    expect(DEFAULT_IMPROVEMENT_TYPE).toBe("standard");
   });
 
   it("says whether each type needs a plugin", () => {

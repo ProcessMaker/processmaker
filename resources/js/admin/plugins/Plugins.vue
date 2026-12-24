@@ -722,7 +722,7 @@ import Pagination from "../../components/common/Pagination";
 import DataLoading from "../../components/common/DataLoading.vue";
 import debounce from "lodash/debounce";
 import PluginOutput from "./components/PluginOutput.vue";
-import { createDebouncedPrompt, variantForProfile } from "../../mcp/promptsApi";
+import { createDebouncedPrompt } from "../../mcp/promptsApi";
 import { lockFormButtons, unlockFormButtons } from "./installButtons";
 
 const props = defineProps({
@@ -1190,10 +1190,10 @@ const setupPromptPayload = () => {
 
   return {
     scenario: "setup",
-    variant: variantForProfile(mcpProfile.value),
+    project_type: mcpProfile.value,
+    capabilities: "advanced",
     pm_base_url: window.location.origin,
-    repo_url: plugin.url,
-    branch: plugin.branch,
+    plugin: { repository_url: plugin.url, branch: plugin.branch },
   };
 };
 
