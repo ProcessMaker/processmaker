@@ -161,7 +161,7 @@
                 "connector-send-email": "1.32.22",
                 "connector-slack": "1.9.7",
                 "docker-executor-node-ssr": "1.7.6",
-                "mcp-studio": "dev-main",
+                "mcp-studio": "2027.1.0+mcp",
                 "package-ab-testing": "1.4.3",
                 "package-academic-catalog": "0.0.2",
                 "package-actions-by-email": "1.22.20",
