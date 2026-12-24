@@ -2,6 +2,7 @@
 
 namespace ProcessMaker\Http\Controllers;
 
+use Facades\ProcessMaker\RollbackProcessRequest;
 use Illuminate\Support\Facades\Auth;
 use ProcessMaker\Events\ModelerStarting;
 use ProcessMaker\Events\ScreenBuilderStarting;
@@ -13,6 +14,7 @@ use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\Screen;
 use ProcessMaker\Package\PackageComments\PackageServiceProvider;
 use ProcessMaker\ProcessTranslations\ScreenTranslation;
+use ProcessMaker\RetryProcessRequest;
 use ProcessMaker\Traits\ProcessMapTrait;
 
 class CasesController extends Controller
@@ -107,6 +109,25 @@ class CasesController extends Controller
         $request->request_detail_screen = Screen::find($request->process->request_detail_screen_id);
         // The user canCancel if has the processPermission and the case has only one request
         $canCancel = (Auth::user()->can('cancel', $request->processVersion) && $requestCount === 1);
+        // Complete, Retry and Rollback are only available when the case has a single request.
+        // With several requests, these actions must be done from each request.
+        $canManuallyComplete = false;
+        $canRetry = false;
+        $errorTask = null;
+        $eligibleRollbackTask = null;
+        if ($requestCount === 1) {
+            $canManuallyComplete = Auth::user()->is_administrator && $request->status === 'ERROR';
+            if ($canManuallyComplete) {
+                $retry = RetryProcessRequest::for($request);
+                $canRetry = $retry->hasRetriableTasks() &&
+                    !$retry->hasNonRetriableTasks() &&
+                    !$retry->isChildRequest();
+            }
+            $errorTask = RollbackProcessRequest::getErrorTask($request);
+            if ($errorTask) {
+                $eligibleRollbackTask = RollbackProcessRequest::eligibleRollbackTask($errorTask);
+            }
+        }
         // The user can see the comments
         $canViewComments = (Auth::user()->hasPermissionsFor('comments')->count() > 0) || class_exists(PackageServiceProvider::class);
         // The user is Manager from the main request
@@ -137,6 +158,10 @@ class CasesController extends Controller
             'parentRequest',
             'requestCount',
             'canCancel',
+            'canManuallyComplete',
+            'canRetry',
+            'errorTask',
+            'eligibleRollbackTask',
             'canViewComments',
             'canPrintScreens',
             'isProcessManager',

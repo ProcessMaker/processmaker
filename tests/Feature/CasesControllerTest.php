@@ -166,6 +166,132 @@ class CasesControllerTest extends TestCase
         $response->assertStatus(200);
     }
 
+    /**
+     * Create a request in ERROR with a rollback target (node_5) and a failing script task (node_7).
+     */
+    private function createErrorRequest(array $requestAttributes = []): ProcessRequest
+    {
+        $request = ProcessRequest::factory()->create(array_merge([
+            'parent_request_id' => null,
+            'status' => 'ERROR',
+        ], $requestAttributes));
+        ProcessRequestToken::factory()->create([
+            'status' => 'CLOSED',
+            'process_id' => $request->process_id,
+            'process_request_id' => $request->id,
+            'element_id' => 'node_5',
+            'element_type' => 'task',
+        ]);
+        ProcessRequestToken::factory()->create([
+            'status' => 'FAILING',
+            'process_id' => $request->process_id,
+            'process_request_id' => $request->id,
+            'element_id' => 'node_7',
+            'element_type' => 'scriptTask',
+        ]);
+
+        return $request;
+    }
+
+    public function testShowCaseWithErrorRequestShowsCompleteRetryAndRollbackToAdmin()
+    {
+        $this->actingAs(User::factory()->create(['is_administrator' => true]));
+        $request = $this->createErrorRequest();
+
+        $response = $this->get(route('cases.show', ['case_number' => $request->case_number]));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('canManuallyComplete', true);
+        $response->assertViewHas('canRetry', true);
+        $this->assertEquals('node_7', $response->viewData('errorTask')->element_id);
+        $this->assertEquals('node_5', $response->viewData('eligibleRollbackTask')->element_id);
+        $response->assertSee('complete-case-button', false);
+        $response->assertSee('retry-case-button', false);
+        $response->assertSee('rollback-case-button', false);
+    }
+
+    public function testShowCaseWithErrorRequestShowsOnlyRollbackToProcessManager()
+    {
+        $manager = User::factory()->create();
+        $process = Process::factory()->create(['manager_id' => [$manager->id]]);
+        $request = $this->createErrorRequest(['process_id' => $process->id]);
+
+        $response = $this->actingAs($manager)
+            ->get(route('cases.show', ['case_number' => $request->case_number]));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('canManuallyComplete', false);
+        $response->assertViewHas('canRetry', false);
+        $this->assertEquals('node_5', $response->viewData('eligibleRollbackTask')->element_id);
+        $response->assertDontSee('complete-case-button', false);
+        $response->assertDontSee('retry-case-button', false);
+        $response->assertSee('rollback-case-button', false);
+    }
+
+    public function testShowCaseWithErrorRequestHidesRollbackWhenNoEligibleTask()
+    {
+        $this->actingAs(User::factory()->create(['is_administrator' => true]));
+        $request = ProcessRequest::factory()->create([
+            'parent_request_id' => null,
+            'status' => 'ERROR',
+        ]);
+        ProcessRequestToken::factory()->create([
+            'status' => 'FAILING',
+            'process_request_id' => $request->id,
+            'element_id' => 'node_7',
+            'element_type' => 'scriptTask',
+        ]);
+
+        $response = $this->get(route('cases.show', ['case_number' => $request->case_number]));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('canManuallyComplete', true);
+        $this->assertNull($response->viewData('eligibleRollbackTask'));
+        $response->assertSee('complete-case-button', false);
+        $response->assertDontSee('rollback-case-button', false);
+    }
+
+    public function testShowCaseWithSeveralRequestsHidesCompleteRetryAndRollback()
+    {
+        $this->actingAs(User::factory()->create(['is_administrator' => true]));
+        $parentRequest = $this->createErrorRequest();
+        ProcessRequest::factory()->create([
+            'parent_request_id' => $parentRequest->id,
+            'case_number' => $parentRequest->case_number,
+            'status' => 'ACTIVE',
+        ]);
+
+        $response = $this->get(route('cases.show', ['case_number' => $parentRequest->case_number]));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('canManuallyComplete', false);
+        $response->assertViewHas('canRetry', false);
+        $this->assertNull($response->viewData('errorTask'));
+        $this->assertNull($response->viewData('eligibleRollbackTask'));
+        $response->assertDontSee('complete-case-button', false);
+        $response->assertDontSee('retry-case-button', false);
+        $response->assertDontSee('rollback-case-button', false);
+    }
+
+    public function testShowCaseWithActiveRequestHidesCompleteRetryAndRollback()
+    {
+        $this->actingAs(User::factory()->create(['is_administrator' => true]));
+        $request = ProcessRequest::factory()->create([
+            'parent_request_id' => null,
+            'status' => 'ACTIVE',
+        ]);
+
+        $response = $this->get(route('cases.show', ['case_number' => $request->case_number]));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('canManuallyComplete', false);
+        $response->assertViewHas('canRetry', false);
+        $this->assertNull($response->viewData('eligibleRollbackTask'));
+        $response->assertDontSee('complete-case-button', false);
+        $response->assertDontSee('retry-case-button', false);
+        $response->assertDontSee('rollback-case-button', false);
+    }
+
     public function testShowCaseWithProcessVersion()
     {
         // Create user admin

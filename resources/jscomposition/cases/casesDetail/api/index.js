@@ -68,3 +68,15 @@ export const updateRequest = async (id, data) => {
 
   return response;
 };
+
+export const retryRequest = async (id) => {
+  const response = await ProcessMaker.apiClient.put(`requests/${id}/retry`);
+
+  return response;
+};
+
+export const rollbackTask = async (taskId) => {
+  const response = await ProcessMaker.apiClient.post(`tasks/${taskId}/rollback`);
+
+  return response;
+};
