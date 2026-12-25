@@ -488,8 +488,6 @@ class ProcessTemplate implements TemplateInterface
 
     /**
      * Prepare payload for import.
-     *
-     * @param  array  $payload
      */
     private function preparePayloadForImport(array &$payload): void
     {
@@ -514,7 +512,6 @@ class ProcessTemplate implements TemplateInterface
     /**
      * Perform the import operation.
      *
-     * @param  array  $payload
      * @param  \Importer\Options  $options
      */
     private function performImport(array $payload, Options $options): void

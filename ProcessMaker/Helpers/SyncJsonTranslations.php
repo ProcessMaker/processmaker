@@ -34,8 +34,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
 
     /**
      * Process a single JSON translation file
-     *
-     * @param string $languageCode
      */
     protected function processLanguageFile(string $languageCode): array
     {
@@ -163,8 +161,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
 
     /**
      * Sync missing keys from en.json to other language files
-     *
-     * @param array $enTranslations
      */
     protected function syncMissingKeysToOtherLanguages(array $enTranslations): array
     {

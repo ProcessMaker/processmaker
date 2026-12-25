@@ -110,8 +110,6 @@ class RetryProcessRequest
 
     /**
      * Clear previous ProcessRequestToken errors off of its parent ProcessRequest(s)
-     *
-     * @param  ProcessRequestToken  $token
      */
     public function clearTokenErrors(ProcessRequestToken $token): void
     {

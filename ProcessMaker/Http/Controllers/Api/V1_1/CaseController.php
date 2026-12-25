@@ -111,8 +111,6 @@ class CaseController extends Controller
 
     /**
      * Get "my cases" counters
-     *
-     * @param CaseListRequest $request
      */
     public function getMyCasesCounters(CaseListRequest $request): JsonResponse
     {
@@ -176,8 +174,6 @@ class CaseController extends Controller
 
     /**
      * Handle pagination and return JSON response.
-     *
-     * @param Builder $query
      */
     private function paginateResponse(Builder $query): JsonResponse
     {

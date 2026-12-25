@@ -37,7 +37,6 @@ class TaskDraft extends ProcessMakerModel implements HasMedia
      * If any files were added or deleted to a task draft, we handle
      * them here, after the task has been submitted.
      *
-     * @param ProcessRequestToken $task
      * @return void
      */
     public static function moveDraftFiles(ProcessRequestToken $task)

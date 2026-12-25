@@ -152,8 +152,6 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
     /**
      * Get setting by key
      *
-     * @param  string  $key
-     *
      * @return Setting|null
      * @throws \Exception
      */
@@ -199,8 +197,6 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
 
     /**
      * Get config by key
-     *
-     * @param $key
      *
      * @return array|null
      * @throws \Exception
@@ -276,8 +272,6 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
     /**
      * Filter settings with a string
      *
-     * @param $query
-     *
      * @param $filter string
      */
     public function scopeFilter($query, $filter)
@@ -296,8 +290,6 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
 
     /**
      * Filter settings groups with a string
-     *
-     * @param $query
      *
      * @param $filter string
      */

@@ -26,9 +26,6 @@ class SecurityLogDownloadJobCompleted implements ShouldBroadcastNow
     /**
      * Create a new event instance.
      *
-     * @param User $user
-     * @param bool $success
-     * @param string $message
      * @param string|null $link
      */
     public function __construct(User $user, bool $success, string $message, string $link = null)

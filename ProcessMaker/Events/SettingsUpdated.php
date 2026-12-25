@@ -21,9 +21,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Setting $setting
-     * @param array $changes
      */
     public function __construct(Setting $setting, array $changes, array $original)
     {

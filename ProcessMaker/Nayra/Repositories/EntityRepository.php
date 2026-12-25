@@ -22,7 +22,6 @@ abstract class EntityRepository
     /**
      * Get the corresponding id related to uid
      *
-     * @param string $uid
      * @return int $id
      * @throws Exception
      */
@@ -55,9 +54,6 @@ abstract class EntityRepository
 
     /**
      * Store temporally the uid
-     *
-     * @param string $uid
-     * @param int $id
      */
     public function storeUid(string $uid, int $id): void
     {

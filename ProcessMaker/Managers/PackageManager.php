@@ -36,7 +36,6 @@ class PackageManager
 
     /**
      * Verify if package is registered
-     * @param $name
      * @return bool
      */
     public function isRegistered($name)
@@ -46,8 +45,6 @@ class PackageManager
 
     /**
      * Remove package
-     *
-     * @param $name
      */
     public function remove($name)
     {

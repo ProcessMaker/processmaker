@@ -17,7 +17,6 @@ class ScreenTranslation extends TranslationManager
 
     /**
      * Apply translations to a screen.
-     * @param ScreenVersionModel $screen
      * @param string $defaultLanguage
      * @return array
      */
@@ -67,7 +66,6 @@ class ScreenTranslation extends TranslationManager
 
     /**
      * Get the available strings in screens passed by parameter.
-     * @param array $screenIds
      * @param array $withColumns
      * @return Collection
      */

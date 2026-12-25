@@ -55,9 +55,6 @@ class CreateDataLakeViews extends Command
         return 0;
     }
 
-    /**
-     * @param bool $preview
-     */
     public function up(bool $preview): void
     {
         $tables = $this->getTables();
@@ -92,7 +89,6 @@ class CreateDataLakeViews extends Command
     }
 
     /**
-     * @param bool $preview
      * @param array|string[]|null $tables
      */
     public function down(bool $preview, array $tables = null): void
@@ -111,8 +107,6 @@ class CreateDataLakeViews extends Command
 
     /**
      * @param array|\Doctrine\DBAL\Schema\View[] $views
-     * @param string $tableName
-     * @param array $columns
      */
     protected function shouldCreate(array $views, string $tableName, array $columns): bool
     {
@@ -135,32 +129,22 @@ class CreateDataLakeViews extends Command
         return !in_array($this->getTableName($viewName), $tables);
     }
 
-    /**
-     * @param string $tableName
-     */
     protected function getViewName(string $tableName): string
     {
         return 'dlv_' . $tableName;
     }
 
-    /**
-     * @param string $viewName
-     */
     protected function getTableName(string $viewName): string
     {
         return substr($viewName, 4);
     }
 
-    /**
-     * @param string $name
-     */
     protected function parseColumnName(string $name): string
     {
         return strtolower($name) . '_';
     }
 
     /**
-     * @param string $tableName
      * @return string[]
      */
     protected function getTableColumns(string $tableName): array

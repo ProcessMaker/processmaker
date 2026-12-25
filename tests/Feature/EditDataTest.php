@@ -70,10 +70,6 @@ class EditDataTest extends TestCase
 
     /**
      * Add edit data process permission.
-     *
-     * @param Process $process
-     * @param array $users
-     * @param array $groups
      */
     private function addProcessPermission(Process $process, array $users, array $groups)
     {
@@ -100,8 +96,6 @@ class EditDataTest extends TestCase
 
     /**
      * Create new task assignment type user successfully
-     *
-     * @param User $userAssigned
      *
      * @return \ProcessMaker\Models\Process
      */
@@ -149,7 +143,6 @@ class EditDataTest extends TestCase
     /**
      * Complete task
      *
-     * @param \ProcessMaker\Models\ProcessRequestToken $task
      * @param array $data
      *
      * @return \ProcessMaker\Models\ProcessRequestToken

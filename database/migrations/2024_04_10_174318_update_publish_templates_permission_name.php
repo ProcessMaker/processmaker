@@ -24,9 +24,6 @@ return new class extends Migration {
 
     /**
      * Update permission title.
-     *
-     * @param string $permissionName
-     * @param string $newTitle
      */
     private function updatePermissionTitle(string $permissionName, string $newTitle): void
     {

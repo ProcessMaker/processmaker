@@ -32,8 +32,6 @@ class SyncRecommendations
 
     /**
      * Indicates if a provided domain matches for this instance
-     *
-     * @param  string  $domain
      */
     protected static function matchesInstance(string $domain): bool
     {
@@ -46,8 +44,6 @@ class SyncRecommendations
     /**
      * Retrieves the recommendation data from the provided
      * URL and attempts to save/update it locally
-     *
-     * @param  string  $url
      */
     protected function save(string $url): void
     {

@@ -21,9 +21,6 @@ class ScriptCreated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Script $script
-     * @param array $changes
      */
     public function __construct(Script $script, array $changes)
     {

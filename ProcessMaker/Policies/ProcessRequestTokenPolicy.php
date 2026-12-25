@@ -18,7 +18,6 @@ class ProcessRequestTokenPolicy
      * Run before all methods to determine if the
      * user is an admin and can do everything.
      *
-     * @param  User  $user
      * @return mixed
      */
     public function before(User $user)
@@ -31,8 +30,6 @@ class ProcessRequestTokenPolicy
     /**
      * Determine whether the user can view the process request token.
      *
-     * @param  User  $user
-     * @param  ProcessRequestToken  $processRequestToken
      * @return mixed
      */
     public function view(User $user, ProcessRequestToken $processRequestToken)
@@ -50,8 +47,6 @@ class ProcessRequestTokenPolicy
     /**
      * Determine whether the user can update the process request token.
      *
-     * @param  User  $user
-     * @param  ProcessRequestToken  $processRequestToken
      * @return mixed
      */
     public function update(User $user, ProcessRequestToken $processRequestToken)
@@ -71,7 +66,6 @@ class ProcessRequestTokenPolicy
     /**
      * Determine if the user can view a screen associated with the task
      *
-     * @param  User  $user
      * @param  ProcessRequestToken  $processRequestToken
      */
     public function viewScreen(User $user, ProcessRequestToken $task): bool
@@ -82,7 +76,6 @@ class ProcessRequestTokenPolicy
     /**
      * Determine if a user can rollback the process request.
      *
-     * @param  User  $user
      * @param  ProcessRequestToken  $processRequestToken
      *
      * @return bool

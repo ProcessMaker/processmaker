@@ -76,7 +76,6 @@ class ProcessLaunchpadController extends Controller
      * Get the size of the page.
      * per_page=# (integer, the page requested) (Default: 10).
      *
-     * @param Request $request
      * @return type
      */
     protected function getPerPage(Request $request)

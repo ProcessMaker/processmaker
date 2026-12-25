@@ -46,7 +46,6 @@ class BpmnSubscriber
     private $memory;
 
     /**
-     * @param $element
      * @param TokenInterface|null $token
      * @return $this
      */
@@ -95,8 +94,6 @@ class BpmnSubscriber
 
     /**
      * When a process instance is created.
-     *
-     * @param ProcessInstanceCreatedEvent $event
      */
     public function onProcessCreated(ProcessInstanceCreatedEvent $event)
     {
@@ -111,8 +108,6 @@ class BpmnSubscriber
 
     /**
      * When an activity is activated.
-     *
-     * @param ActivityActivatedEvent $event
      */
     public function onActivityActivated(ActivityActivatedEvent $event)
     {
@@ -134,8 +129,6 @@ class BpmnSubscriber
 
     /**
      * When the user completes a task.
-     *
-     * @param $event
      */
     public function onActivityCompleted(ActivityCompletedEvent $event)
     {
@@ -175,8 +168,6 @@ class BpmnSubscriber
 
     /**
      * When the activity is closed.
-     *
-     * @param $event
      */
     public function onActivityClosed(ActivityClosedEvent $event)
     {
@@ -207,9 +198,6 @@ class BpmnSubscriber
 
     /**
      * When a script task is activated.
-     *
-     * @param ScriptTaskInterface $scriptTask
-     * @param TokenInterface $token
      */
     public function onScriptTaskActivated(ScriptTaskInterface $scriptTask, TokenInterface $token)
     {
@@ -223,9 +211,6 @@ class BpmnSubscriber
 
     /**
      * When a service task is activated.
-     *
-     * @param ServiceTaskInterface $serviceTask
-     * @param TokenInterface $token
      */
     public function onServiceTaskActivated(ServiceTaskInterface $serviceTask, TokenInterface $token)
     {

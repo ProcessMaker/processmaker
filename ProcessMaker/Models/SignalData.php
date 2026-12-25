@@ -30,9 +30,6 @@ class SignalData
         return $this->id;
     }
 
-    /**
-     * @param string $id
-     */
     public function setId(string $id): void
     {
         $this->id = $id;
@@ -43,9 +40,6 @@ class SignalData
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     */
     public function setName(string $name): void
     {
         $this->name = $name;
@@ -56,9 +50,6 @@ class SignalData
         return $this->detail;
     }
 
-    /**
-     * @param string $detail
-     */
     public function setDetail(string $detail): void
     {
         $this->detail = $detail;

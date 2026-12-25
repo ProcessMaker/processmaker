@@ -160,8 +160,6 @@ class ScreenTemplates extends Template implements HasMedia
     /**
      * Filter settings with a string
      *
-     * @param $query
-     *
      * @param $filter string
      */
     public function scopeFilter($query, $filterStr)

@@ -11,7 +11,6 @@ interface ProcessModelInterface
      * Get bpmn definitions of the process model
      *
      * @param bool $forceParse
-     * @param BpmnEngine $engine
      *
      * @return BpmnDocument
      */

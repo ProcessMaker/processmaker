@@ -172,7 +172,6 @@ class ErrorHandling
     /**
      * Set defaults from data source model endpoint
      *
-     * @param array $config
      * @return void
      */
     public function setDefaultsFromDataSourceConfig(array $config)

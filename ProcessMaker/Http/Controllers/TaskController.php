@@ -281,7 +281,6 @@ class TaskController extends Controller
     /**
      * Update variable.
      *
-     * @param HttpRequest $request
      * @param string $abe_uuid
      */
     public function updateVariable(HttpRequest $request, $abe_uuid)
@@ -526,9 +525,6 @@ class TaskController extends Controller
 
     /**
      * Return an ABE result in the format requested by the client.
-     * @param string $message
-     * @param int $status
-     * @param string|null $htmlMessage
      */
     public function returnErrorResponse(string $message, int $status, ?string $htmlMessage = null)
     {

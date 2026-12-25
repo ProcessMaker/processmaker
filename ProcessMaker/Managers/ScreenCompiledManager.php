@@ -24,7 +24,6 @@ class ScreenCompiledManager
     /**
      * Store compiled content for a given screen ID.
      *
-     * @param  string  $screenKey
      * @param  mixed   $compiledContent
      * @return void
      */
@@ -42,7 +41,6 @@ class ScreenCompiledManager
     /**
      * Retrieve compiled content by screen ID.
      *
-     * @param  string  $screenKey
      * @return mixed|null
      */
     public function getCompiledContent(string $screenKey)
@@ -99,7 +97,6 @@ class ScreenCompiledManager
     /**
      * Generate a filename based on the screen ID.
      *
-     * @param  string  $screenKey
      * @return string
      */
     protected function getFilename(string $screenKey)

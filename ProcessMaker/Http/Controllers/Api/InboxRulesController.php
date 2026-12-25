@@ -58,7 +58,6 @@ class InboxRulesController extends Controller
     /**
      * Store a new inbox rule.
      *
-     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
@@ -111,7 +110,6 @@ class InboxRulesController extends Controller
     /**
      * Update an existing inbox rule.
      *
-     * @param Request $request
      * @param int $idInboxRule
      * @return \Illuminate\Http\JsonResponse
      */
@@ -157,7 +155,6 @@ class InboxRulesController extends Controller
     /**
      * Retrieve inbox rule log.
      *
-     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function executionLog(Request $request)
@@ -174,7 +171,6 @@ class InboxRulesController extends Controller
     /**
      * Update an existing inbox rule.
      *
-     * @param Request $request
      * @param int $idInboxRule
      * @return \Illuminate\Http\JsonResponse
      */

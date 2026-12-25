@@ -38,8 +38,6 @@ class UserTokenController extends Controller
     /**
      * Create a controller instance.
      *
-     * @param  TokenRepository  $tokenRepository
-     * @param  ValidationFactory  $validation
      * @return void
      */
     public function __construct(TokenRepository $tokenRepository, ValidationFactory $validation)
@@ -109,7 +107,6 @@ class UserTokenController extends Controller
     /**
      * Create a new personal access token for the user.
      *
-     * @param  Request  $request
      * @return \Laravel\Passport\PersonalAccessTokenResult
      *
      * @OA\Post(
@@ -215,7 +212,6 @@ class UserTokenController extends Controller
     /**
      * Delete the given token for a user
      *
-     * @param  Request  $request
      * @param  string  $tokenId
      * @return \Illuminate\Http\Response
      *

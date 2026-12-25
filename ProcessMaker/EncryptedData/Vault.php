@@ -98,8 +98,6 @@ class Vault implements EncryptedDataInterface
 
     /**
      * Set IV value
-     *
-     * @param string $iv
      */
     public function setIv(string $iv): void
     {

@@ -99,8 +99,6 @@ class ScreenCategoryController extends Controller
     /**
      * Display the specified screen category.
      *
-     * @param ScreenCategory $screenCategory
-     *
      * @return \Illuminate\Http\JsonResponse
      *     * @OA\Get(
      *     path="/screen_categories/{screen_category_id}",
@@ -130,8 +128,6 @@ class ScreenCategoryController extends Controller
 
     /**
      * Store a newly created Screen Category in storage
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      *
@@ -163,9 +159,6 @@ class ScreenCategoryController extends Controller
 
     /**
      * Updates the current element
-     *
-     * @param Request $request
-     * @param ScreenCategory $screenCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *      * @OA\Put(
@@ -204,8 +197,6 @@ class ScreenCategoryController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param ScreenCategory $screenCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *

@@ -280,8 +280,6 @@ class ProcessVariableController extends Controller
 
     /**
      * Merge available columns with collection items
-     *
-     * @param SavedSearch|null $savedSearch
      */
     private function mergeAvailableColumns(?SavedSearch $savedSearch = null)
     {
@@ -331,8 +329,6 @@ class ProcessVariableController extends Controller
 
     /**
      * Retrieve process variables from its screens.
-     *
-     * @param array $processIds
      *
      * @return LengthAwarePaginator
      */

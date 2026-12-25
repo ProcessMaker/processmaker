@@ -38,10 +38,6 @@ class ProcessMakerAuthenticate extends Authenticate
         return parent::authenticate($request, $guards);
     }
 
-    /**
-     * @param array $guards
-     * @param \Illuminate\Http\Request $request
-     */
     private function addAcceptJsonHeaderIfApiCall(\Illuminate\Http\Request $request, array $guards): void
     {
         if (in_array('api', $guards) && !$this->requestHasAcceptJsonHeader($request)) {
@@ -49,9 +45,6 @@ class ProcessMakerAuthenticate extends Authenticate
         }
     }
 
-    /**
-     * @param \Illuminate\Http\Request $request
-     */
     private function requestHasAcceptJsonHeader(\Illuminate\Http\Request $request): bool
     {
         return Str::contains($request->header('accept'), ['/json', '+json']);

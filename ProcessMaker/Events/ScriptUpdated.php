@@ -27,10 +27,6 @@ class ScriptUpdated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Script $script
-     * @param array $changes
-     * @param array $original
      */
     public function __construct(Script $script, array $changes, array $original)
     {

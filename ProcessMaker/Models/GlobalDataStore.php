@@ -16,9 +16,6 @@ class GlobalDataStore implements DataStoreInterface
     /**
      * Get data from store.
      *
-     * @param $name
-     * @param $default
-     *
      * @return mixed
      */
     public function getData($name = null, $default = null)
@@ -33,8 +30,6 @@ class GlobalDataStore implements DataStoreInterface
     /**
      * Set data of the store.
      *
-     * @param $data
-     *
      * @return $this
      */
     public function setData($data)
@@ -46,9 +41,6 @@ class GlobalDataStore implements DataStoreInterface
 
     /**
      * Put data to store.
-     *
-     * @param $name
-     * @param $data
      *
      * @return $this
      */

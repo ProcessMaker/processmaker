@@ -390,9 +390,6 @@ class ProcessVariableControllerTest extends TestCase
     /**
      * Create a screen with a given number of fields
      *
-     * @param int $processId
-     * @param int $fieldsCount
-     *
      * @return Screen
      */
     private function createScreenWithFields(int $processId, int $fieldsCount)

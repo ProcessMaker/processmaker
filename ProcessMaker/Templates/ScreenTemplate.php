@@ -934,8 +934,6 @@ class ScreenTemplate implements TemplateInterface
 
     /**
      * Prepare payload for import.
-     *
-     * @param  array  $payload
      */
     private function preparePayloadForImport(array &$payload): void
     {
@@ -948,7 +946,6 @@ class ScreenTemplate implements TemplateInterface
     /**
      * Configure import options.
      *
-     * @param  array  $payload
      * @return \Importer\Options
      */
     private function configureImportOptions(array $payload): Options
@@ -966,7 +963,6 @@ class ScreenTemplate implements TemplateInterface
     /**
      * Perform the import operation.
      *
-     * @param  array  $payload
      * @param  \Importer\Options  $options
      */
     private function performImport(array $payload, Options $options): void

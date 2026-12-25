@@ -17,8 +17,6 @@ class ScriptDeleted implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Script $script
      */
     public function __construct(Script $script)
     {

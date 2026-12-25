@@ -74,8 +74,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
     /**
      * Get all cases
      *
-     * @param Request $request
-     *
      * @return Builder
      */
     public function getAllCases(Request $request): Builder
@@ -88,8 +86,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
 
     /**
      * Get all cases in progress
-     *
-     * @param Request $request
      *
      * @return Builder
      */
@@ -105,8 +101,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
     /**
      * Get all completed cases
      *
-     * @param Request $request
-     *
      * @return Builder
      */
     public function getCompletedCases(Request $request): Builder
@@ -120,9 +114,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
 
     /**
      * Apply filters to the query.
-     *
-     * @param Request $request
-     * @param Builder $query
      */
     protected function applyFilters(Request $request, Builder $query): void
     {
@@ -143,7 +134,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      * Search by case number or case title.
 
      * @param Request $request: Query parameter format: search=keyword
-     * @param Builder $query
      */
     public function search(Request $request, Builder $query): void
     {
@@ -170,7 +160,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      * Filter the query.
      *
      * @param Request $request: Query parameter format: filterBy[field]=value&filterBy[field2]=value2&...
-     * @param Builder $query
      * @param array $dateFields List of date fields in current model
      */
     public function filterBy(Request $request, Builder $query): void
@@ -193,7 +182,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
     /**
      * Execute advanced filters to the query.
      *
-     * @param Builder $query
      * @param array|string $filters
      */
     protected function executeFilters(Builder $query, $filters): void
@@ -205,7 +193,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      * Sort the query.
      *
      * @param Request $request: Query parameter format: sortBy=field:asc,field2:desc,...
-     * @param Builder $query
      */
     public function sortBy(Request $request, Builder $query): void
     {

@@ -15,9 +15,6 @@ class DataSourcesInScreen
     /**
      * Get the data sources (ex. watchers) used in a screen
      *
-     * @param Screen $screen
-     * @param array $dataSources
-     *
      * @return array
      */
     public function referencesToExport(Screen $screen, array $dataSources = [])
@@ -52,10 +49,6 @@ class DataSourcesInScreen
 
     /**
      * Update references used in an imported screen
-     *
-     * @param Screen $screen
-     * @param array $references
-     * @param ExportManager $exportManager
      *
      * @return void
      */
@@ -110,10 +103,6 @@ class DataSourcesInScreen
 
     /**
      * Find recursively in an array
-     *
-     * @param array $array
-     * @param callable $callback
-     * @param array $path
      *
      * @return void
      */

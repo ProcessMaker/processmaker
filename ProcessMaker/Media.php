@@ -14,9 +14,6 @@ class Media extends BaseMedia
 {
     /**
      * Updates the Media with a new file
-     *
-     * @param UploadedFile $newFile
-     * @param Models\Media $file
      */
     public function updateFile(UploadedFile $newFile, Models\Media $file)
     {
@@ -31,8 +28,6 @@ class Media extends BaseMedia
 
     /**
      * Removes from file name non accepted characters
-     *
-     * @param string $fileName
      *
      * @return string
      */

@@ -23,8 +23,6 @@ class SwitchTenant implements SwitchTenantTask
 
     /**
      * Make the given tenant current.
-     *
-     * @param IsTenant $tenant
      */
     public function makeCurrent(IsTenant $tenant): void
     {

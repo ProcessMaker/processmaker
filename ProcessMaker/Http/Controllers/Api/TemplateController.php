@@ -52,8 +52,6 @@ class TemplateController extends Controller
     /**
      * Get list Process Templates
      *
-     * @param string $type
-     * @param Request $request
      * @return TemplateCollection
      */
     public function index(string $type, Request $request)
@@ -75,8 +73,6 @@ class TemplateController extends Controller
     /**
      * Store a newly created template
      *
-     * @param string $type
-     * @param  Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function store(string $type, Request $request)
@@ -95,8 +91,6 @@ class TemplateController extends Controller
     /**
      * Update the template manifest
      *
-     * @param  string  $type
-     * @param  Request $request
      * @return \Illuminate\Http\Response
      */
     public function updateTemplateManifest(string $type, int $processId, Request $request)
@@ -107,8 +101,6 @@ class TemplateController extends Controller
     /**
      * Update stored template with new.
      *
-     * @param  string  $type
-     * @param  Request $request
      * @return \Illuminate\Http\Response
      */
     public function updateTemplate(string $type, Request $request)
@@ -126,8 +118,6 @@ class TemplateController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  string  $type
-     * @param  Request $request
      * @return \Illuminate\Http\Response
      */
     public function updateTemplateConfigs(string $type, Request $request)
@@ -155,8 +145,6 @@ class TemplateController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  string  $type
-     * @param  Request $request
      * @return \Illuminate\Http\Response
      */
     public function create(string $type, Request $request)

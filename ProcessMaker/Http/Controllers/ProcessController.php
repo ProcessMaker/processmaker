@@ -81,8 +81,6 @@ class ProcessController extends Controller
     }
 
     /**
-     * @param Process $process
-     *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function edit(Process $process)
@@ -137,9 +135,6 @@ class ProcessController extends Controller
 
     /**
      * Listing users & groups that can edit a particular process
-     *
-     * @param $method
-     * @param $process
      *
      * @return array Users|Groups
      */
@@ -263,7 +258,6 @@ class ProcessController extends Controller
     /**
      * Download the JSON definition of the process
      *
-     * @param Process $process
      * @param string $key
      *
      * @return stream

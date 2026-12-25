@@ -27,8 +27,6 @@ class CommentController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @return \Illuminate\Http\Response
@@ -90,8 +88,6 @@ class CommentController extends Controller
     /**
      * Display comments related to the case
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @return \Illuminate\Http\Response
@@ -144,8 +140,6 @@ class CommentController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
-     *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *
      * @throws \Throwable
@@ -174,8 +168,6 @@ class CommentController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param Comment $comment
-     *
      * @return CommentResource
      */
     public function show(Comment $comment)
@@ -187,9 +179,6 @@ class CommentController extends Controller
 
     /**
      * Update a comment
-     *
-     * @param Comment $comment
-     * @param Request $request
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Throwable
@@ -217,8 +206,6 @@ class CommentController extends Controller
 
     /**
      * Delete comment
-     *
-     * @param Comment $comment
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *

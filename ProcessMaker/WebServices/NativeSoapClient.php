@@ -57,9 +57,6 @@ class NativeSoapClient implements SoapClientInterface
     /**
      * Execute a Soap Method
      *
-     * @param string $method
-     * @param array $parameters
-     *
      * @return mixed
      */
     public function callMethod(string $method, array $parameters)

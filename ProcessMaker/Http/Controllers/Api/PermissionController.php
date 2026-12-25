@@ -26,8 +26,6 @@ class PermissionController extends Controller
     /**
      * List permissions
      *
-     * @param Request $request
-     *
      * @return \Illuminate\Support\Collection
      */
     public function index(Request $request)
@@ -39,8 +37,6 @@ class PermissionController extends Controller
 
     /**
      * Update permissions
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Http\Response
      *

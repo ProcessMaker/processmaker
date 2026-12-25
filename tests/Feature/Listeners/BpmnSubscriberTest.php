@@ -44,9 +44,6 @@ class BpmnSubscriberTest extends TestCase
         $this->removeFileIfExists($errorFile);
     }
 
-    /**
-     * @param string $errorFile
-     */
     public function removeFileIfExists(string $errorFile): void
     {
         if (file_exists($errorFile)) {

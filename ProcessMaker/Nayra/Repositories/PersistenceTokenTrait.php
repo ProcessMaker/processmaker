@@ -21,8 +21,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a token arrives to an activity
-     *
-     * @param array $transaction
      */
     public function persistActivityActivated(array $transaction)
     {
@@ -37,8 +35,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a token within an activity change to error state
-     *
-     * @param array $transaction
      */
     public function persistActivityException(array $transaction)
     {
@@ -53,8 +49,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a token is completed within an activity
-     *
-     * @param array $transaction
      */
     public function persistActivityCompleted(array $transaction)
     {
@@ -69,8 +63,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a token is closed by an activity
-     *
-     * @param array $transaction
      */
     public function persistActivityClosed(array $transaction)
     {
@@ -96,8 +88,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a throw event token arrives
-     *
-     * @param array $transaction
      */
     public function persistThrowEventTokenArrives(array $transaction)
     {
@@ -108,8 +98,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a throw event token is consumed
-     *
-     * @param array $transaction
      */
     public function persistThrowEventTokenConsumed(array $transaction)
     {
@@ -120,8 +108,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a throw event token is passed
-     *
-     * @param array $transaction
      */
     public function persistThrowEventTokenPassed(array $transaction)
     {
@@ -132,8 +118,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a gateway token arrives
-     *
-     * @param array $transaction
      */
     public function persistGatewayTokenArrives(array $transaction)
     {
@@ -144,8 +128,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a gateway token is consumed
-     *
-     * @param array $transaction
      */
     public function persistGatewayTokenConsumed(array $transaction)
     {
@@ -156,8 +138,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a gateway token is passed
-     *
-     * @param array $transaction
      */
     public function persistGatewayTokenPassed(array $transaction)
     {
@@ -183,8 +163,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a catch event token arrives
-     *
-     * @param array $transaction
      */
     public function persistCatchEventTokenArrives(array $transaction)
     {
@@ -199,8 +177,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a catch event token is consumed
-     *
-     * @param array $transaction
      */
     public function persistCatchEventTokenConsumed(array $transaction)
     {
@@ -211,8 +187,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a catch event token is passed
-     *
-     * @param array $transaction
      */
     public function persistCatchEventTokenPassed(array $transaction)
     {
@@ -223,8 +197,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a catch event message arrives
-     *
-     * @param array $transaction
      */
     public function persistCatchEventMessageArrives(array $transaction)
     {
@@ -235,8 +207,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a catch event message is consumed
-     *
-     * @param array $transaction
      */
     public function persistCatchEventMessageConsumed(array $transaction)
     {
@@ -247,8 +217,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists tokens that triggered a Start Event
-     *
-     * @param array $transaction
      */
     public function persistStartEventTriggered(array $transaction)
     {
@@ -259,8 +227,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists instance and token data when a token is consumed in a event based gateway
-     *
-     * @param array $transaction
      */
     public function persistEventBasedGatewayActivated(array $transaction)
     {
@@ -272,8 +238,6 @@ trait PersistenceTokenTrait
 
     /**
      * Persists a Call Activity Activated
-     *
-     * @param array $transaction
      */
     public function persistCallActivityActivated(array $transaction)
     {

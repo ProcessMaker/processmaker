@@ -8,7 +8,6 @@ interface SoapClientInterface
      * Execute a Soap Method
      *
      * @param array $method
-     * @param array $parameters
      *
      * @return mixed
      */
@@ -33,8 +32,6 @@ interface SoapClientInterface
 
     /**
      * Select a service port
-     *
-     * @param string $portName
      *
      * @return void
      */
