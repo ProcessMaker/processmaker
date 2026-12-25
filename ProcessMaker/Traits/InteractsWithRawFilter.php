@@ -12,8 +12,6 @@ trait InteractsWithRawFilter
 
     /**
      * Operators allowed to be used with raw()
-     *
-     * @var array
      */
     private array $validRawFilterOperators = ['=', '!=', '>', '<', '>=', '<=', 'between'];
 

@@ -24,14 +24,8 @@ use ProcessMaker\Models\ProcessRequestToken;
  */
 class ConditionalRedirectService implements ConditionalRedirectServiceInterface
 {
-    /**
-     * @var FormalExpression
-     */
     private FormalExpression $feel;
 
-    /**
-     * @var DataManager
-     */
     private DataManager $dataManager;
 
     private array $errors = [];

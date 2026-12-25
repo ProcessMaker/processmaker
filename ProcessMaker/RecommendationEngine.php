@@ -13,8 +13,6 @@ class RecommendationEngine
 {
     /**
      * Target user's recommendations
-     *
-     * @var User
      */
     protected User $user;
 

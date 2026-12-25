@@ -12,8 +12,6 @@ class SyncRecommendations
 {
     /**
      * List of Recommendation UUIDs that have been synced from GitHub
-     *
-     * @var array
      */
     protected array $uuids = [];
 
