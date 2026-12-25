@@ -25,9 +25,6 @@ class SignalData
 
     private $detail;
 
-    /**
-     * @return string
-     */
     public function getId(): string
     {
         return $this->id;
@@ -41,9 +38,6 @@ class SignalData
         $this->id = $id;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
@@ -57,9 +51,6 @@ class SignalData
         $this->name = $name;
     }
 
-    /**
-     * @return string
-     */
     public function getDetail(): string
     {
         return $this->detail;

@@ -302,7 +302,6 @@ class ProcessRequestController extends Controller
      * @param  ProcessRequest  $request
      * @param  Request  $httpRequest
      *
-     * @return JsonResponse
      * @throws AuthorizationException
      * @throws ValidationException
      */
@@ -507,8 +506,6 @@ class ProcessRequestController extends Controller
      * Get the ids of all the descendant (subprocess) requests of a request.
      *
      * @param int $requestId
-     *
-     * @return array
      */
     private function getDescendantRequestIds(int $requestId): array
     {

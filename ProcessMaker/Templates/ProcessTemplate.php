@@ -304,7 +304,6 @@ class ProcessTemplate implements TemplateInterface
     /**
      *  Update process template bpmn.
      * @param mixed $request
-     * @return JsonResponse
      */
     public function updateTemplate($request) : JsonResponse
     {
@@ -336,7 +335,6 @@ class ProcessTemplate implements TemplateInterface
     /**
      *  Update process template configurations
      * @param Request
-     * @return JsonResponse
      */
     public function updateTemplateConfigs($request) : JsonResponse
     {
@@ -434,7 +432,6 @@ class ProcessTemplate implements TemplateInterface
     /**
      *  Delete process template
      * @param mixed $request
-     * @return bool
      */
     public function destroy(int $id) : bool
     {
@@ -444,7 +441,6 @@ class ProcessTemplate implements TemplateInterface
     /**
      *  Import process template
      * @param Request
-     * @return JsonResponse
      */
     public function importTemplate($request) : JsonResponse
     {
@@ -494,7 +490,6 @@ class ProcessTemplate implements TemplateInterface
      * Prepare payload for import.
      *
      * @param  array  $payload
-     * @return void
      */
     private function preparePayloadForImport(array &$payload): void
     {
@@ -521,7 +516,6 @@ class ProcessTemplate implements TemplateInterface
      *
      * @param  array  $payload
      * @param  \Importer\Options  $options
-     * @return void
      */
     private function performImport(array $payload, Options $options): void
     {

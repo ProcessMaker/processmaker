@@ -731,7 +731,6 @@ class ProcessController extends Controller
      * Validate the structure of stages.
      *
      * @param array $stages
-     * @return bool
      */
     private function validateStagesStructure(array $stages): bool
     {

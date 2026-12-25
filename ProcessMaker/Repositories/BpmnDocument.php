@@ -49,8 +49,6 @@ class BpmnDocument extends StorageBpmnDocument
 
     /**
      * Get the value of processVersion
-     *
-     * @return ProcessVersion
      */
     public function getProcessVersion(): ProcessVersion
     {
@@ -61,8 +59,6 @@ class BpmnDocument extends StorageBpmnDocument
      * Set the value of processVersion
      *
      * @param ProcessVersion $processVersion Process version
-     *
-     * @return BpmnDocument
      */
     public function setProcessVersion(ProcessVersion $processVersion): self
     {

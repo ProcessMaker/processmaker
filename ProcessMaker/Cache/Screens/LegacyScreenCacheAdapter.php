@@ -121,7 +121,6 @@ class LegacyScreenCacheAdapter implements CacheInterface
      * Invalidate all cache entries for a specific screen
      *
      * @param int $screenId Screen ID
-     * @return bool
      */
     public function invalidate($params): void
     {

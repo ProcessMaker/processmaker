@@ -627,8 +627,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Get the ID of the currently authenticated user.
-     *
-     * @return int|null
      */
     private function getCurrentUserId(): ? int
     {
@@ -663,7 +661,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
      *
      * @param array $action
      * @param string $subject
-     * @return void
      */
     private function dispatchAction(array $action, $subject = null): void
     {

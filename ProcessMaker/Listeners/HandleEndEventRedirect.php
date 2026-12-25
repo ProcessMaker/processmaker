@@ -19,7 +19,6 @@ class HandleEndEventRedirect extends HandleRedirectListener
      * 4. Handling the main process redirect
      *
      * @param ProcessCompleted|null $event The process completed event
-     * @return void
      */
     public function handle(?ProcessCompleted $event): void
     {
@@ -85,7 +84,6 @@ class HandleEndEventRedirect extends HandleRedirectListener
      * Check if the request is a subprocess
      *
      * @param ProcessRequest|null $request
-     * @return bool
      */
     private function isSubprocess(?ProcessRequest $request): bool
     {
@@ -103,7 +101,6 @@ class HandleEndEventRedirect extends HandleRedirectListener
      *
      * @param ProcessRequest $request
      * @param ProcessCompleted $event
-     * @return void
      */
     private function handleMainProcessRedirect(ProcessRequest $request, ProcessCompleted $event): void
     {

@@ -112,7 +112,6 @@ class ScreenCompiledManager
      *
      * @param string $screenId Screen ID
      * @param string $language Language code
-     * @return bool
      */
     public function deleteScreenCompiledContent(string $screenId, string $language): bool
     {

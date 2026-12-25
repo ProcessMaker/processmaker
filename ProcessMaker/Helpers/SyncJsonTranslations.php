@@ -6,8 +6,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
 {
     /**
      * Process all JSON translation files
-     *
-     * @return array
      */
     public function sync(): array
     {
@@ -38,7 +36,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
      * Process a single JSON translation file
      *
      * @param string $languageCode
-     * @return array
      */
     protected function processLanguageFile(string $languageCode): array
     {
@@ -149,8 +146,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
 
     /**
      * Get all language files from the lang disk
-     *
-     * @return array
      */
     protected function getLanguageFilesFromLangDisk(): array
     {
@@ -170,7 +165,6 @@ class SyncJsonTranslations extends SyncTranslationsBase
      * Sync missing keys from en.json to other language files
      *
      * @param array $enTranslations
-     * @return array
      */
     protected function syncMissingKeysToOtherLanguages(array $enTranslations): array
     {

@@ -50,7 +50,6 @@ class Deserializer
      * Find process definition
      *
      * @param int $modelId
-     * @return BpmnDocument
      */
     private function findProcessDefinition($modelId): BpmnDocument
     {
@@ -74,7 +73,6 @@ class Deserializer
      * @param int|string $instanceId
      * @param BpmnDocument $definition
      * @param string $processId
-     * @return ProcessRequest
      *
      * @throws Exception
      */
@@ -114,7 +112,6 @@ class Deserializer
      * @param int|string $instanceId
      * @param string $elementId
      * @param BpmnDocument $definition
-     * @return ProcessRequestToken
      *
      * @throws Exception
      */
@@ -179,7 +176,6 @@ class Deserializer
      * Return a process request from serialized data
      *
      * @param array $serialized
-     * @return ExecutionInstanceInterface
      */
     public function unserializeInstance(array $serialized): ExecutionInstanceInterface
     {
@@ -248,7 +244,6 @@ class Deserializer
      * Return entity from serialized data
      *
      * @param array $serialized
-     * @return EntityInterface
      */
     public function unserializeEntity(array $serialized): EntityInterface
     {
@@ -261,7 +256,6 @@ class Deserializer
      * Return tokens collection from serialized data
      *
      * @param array $serialized
-     * @return CollectionInterface
      */
     public function unserializeTokensCollection(array $serialized): CollectionInterface
     {
@@ -277,7 +271,6 @@ class Deserializer
      * Return event definition from serialized data
      *
      * @param array $serialized
-     * @return EventDefinitionInterface
      */
     public function unserializeEventDefinition(array $serialized): EventDefinitionInterface
     {

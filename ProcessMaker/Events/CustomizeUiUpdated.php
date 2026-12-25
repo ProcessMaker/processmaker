@@ -25,8 +25,6 @@ class CustomizeUiUpdated implements SecurityLogEventInterface
 
     /**
      * Default color variables
-     *
-     * @return string
      */
     private function defaultVariables(): string
     {

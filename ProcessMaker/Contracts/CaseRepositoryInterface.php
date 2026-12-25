@@ -11,7 +11,6 @@ interface CaseRepositoryInterface
      * Store a new case started.
      *
      * @param ExecutionInstanceInterface $instance
-     * @return void
      */
     public function create(ExecutionInstanceInterface $instance): void;
 
@@ -20,7 +19,6 @@ interface CaseRepositoryInterface
      *
      * @param ExecutionInstanceInterface $instance
      * @param TokenInterface $token
-     * @return void
      */
     public function update(ExecutionInstanceInterface $instance, TokenInterface $token): void;
 
@@ -28,7 +26,6 @@ interface CaseRepositoryInterface
      * Update the status of a case started.
      *
      * @param ExecutionInstanceInterface $instance
-     * @return void
      */
     public function updateStatus(ExecutionInstanceInterface $instance): void;
 }

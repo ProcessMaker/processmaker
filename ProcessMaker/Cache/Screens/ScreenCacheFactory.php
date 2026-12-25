@@ -28,8 +28,6 @@ class ScreenCacheFactory extends AbstractCacheFactory
 
     /**
      * Get the current screen cache instance
-     *
-     * @return CacheInterface
      */
     public static function getScreenCache(): CacheInterface
     {

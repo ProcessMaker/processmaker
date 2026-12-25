@@ -280,8 +280,6 @@ class SignalManager
      * Converts an associative array to a signal object
      *
      * @param array $signal
-     *
-     * @return SignalData
      */
     public static function associativeToSignal(array $signal): SignalData
     {

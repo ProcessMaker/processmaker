@@ -160,7 +160,6 @@ class TenantsTransition extends Command
      * Parse .env file contents into an array
      *
      * @param string $contents
-     * @return array
      */
     private function parseEnvFile(string $contents): array
     {

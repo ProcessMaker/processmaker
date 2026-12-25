@@ -13,8 +13,6 @@ class PlainText implements ValidationRule
      * @param string  $attribute Attribute being validated.
      * @param mixed   $value     Value being validated.
      * @param Closure $fail      Validation failure callback.
-     *
-     * @return void
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

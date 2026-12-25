@@ -49,8 +49,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
 
     /**
      * Get the current cache instance
-     *
-     * @return CacheInterface
      */
     protected static function getInstance(): CacheInterface
     {
@@ -61,7 +59,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
      * Create the specific cache instance
      *
      * @param CacheManager $cacheManager
-     * @return CacheInterface
      */
     abstract protected static function createInstance(CacheManager $cacheManager): CacheInterface;
 }

@@ -40,8 +40,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Get specific changes without format related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -52,8 +50,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {

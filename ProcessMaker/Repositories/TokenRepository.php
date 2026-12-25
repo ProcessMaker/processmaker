@@ -67,8 +67,6 @@ class TokenRepository implements TokenRepositoryInterface
 
     /**
      * Creates an instance of Token.
-     *
-     * @return TokenInterface
      */
     public function createTokenInstance(): TokenInterface
     {
@@ -931,8 +929,6 @@ class TokenRepository implements TokenRepositoryInterface
      * @param TokenInterface token The `token` parameter in the `updateCaseStartedTask` function is an object of type
      * `TokenInterface`. It is used to access the instance's case number and pass the token itself to the
      * `CaseTaskRepository` constructor for further processing.
-     *
-     * @return void
      */
     private function updateCaseStartedTask(TokenInterface $token): void
     {

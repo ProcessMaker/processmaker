@@ -46,8 +46,6 @@ class FilesDownloaded implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {
@@ -60,8 +58,6 @@ class FilesDownloaded implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -70,8 +66,6 @@ class FilesDownloaded implements SecurityLogEventInterface
 
     /**
      * Get the Event name
-     *
-     * @return string
      */
     public function getEventName(): string
     {

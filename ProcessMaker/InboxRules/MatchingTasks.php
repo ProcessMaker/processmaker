@@ -16,8 +16,6 @@ class MatchingTasks
 {
     /**
      * @param  ProcessRequestToken  $task
-     *
-     * @return array
      */
     public function matchingInboxRules(ProcessRequestToken $task): array
     {
@@ -42,8 +40,6 @@ class MatchingTasks
 
     /**
      * @param $rule
-     *
-     * @return bool
      */
     public function shouldSkipRule($rule): bool
     {
@@ -53,8 +49,6 @@ class MatchingTasks
     /**
      * @param $rule
      * @param $task
-     *
-     * @return bool
      */
     public function matchesSavedSearch($rule, $task): bool
     {
@@ -63,8 +57,6 @@ class MatchingTasks
 
     /**
      * @param  InboxRule  $inboxRule
-     *
-     * @return Collection
      */
     public function get(InboxRule $inboxRule) : Collection
     {
@@ -110,8 +102,6 @@ class MatchingTasks
 
     /**
      * @param $rule
-     *
-     * @return bool
      */
     public function isEndDatePast($rule) : bool
     {

@@ -132,7 +132,6 @@ class ConditionalRedirectService implements ConditionalRedirectServiceInterface
      * Converts numeric strings to int/float so that the first matching condition is the intended one.
      *
      * @param array $data
-     * @return array
      */
     private function normalizeDataForFeel(array $data): array
     {

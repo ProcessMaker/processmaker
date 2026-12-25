@@ -65,7 +65,6 @@ class ServiceKafka
      * Receive a message from a broker service
      *
      * @param string $queueName
-     * @return string
      */
     public function receiveMessage(string $queueName): string
     {

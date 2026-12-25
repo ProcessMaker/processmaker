@@ -123,8 +123,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      *
      * @param Request $request
      * @param Builder $query
-     *
-     * @return void
      */
     protected function applyFilters(Request $request, Builder $query): void
     {
@@ -146,8 +144,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
 
      * @param Request $request: Query parameter format: search=keyword
      * @param Builder $query
-     *
-     * @return void
      */
     public function search(Request $request, Builder $query): void
     {
@@ -176,8 +172,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      * @param Request $request: Query parameter format: filterBy[field]=value&filterBy[field2]=value2&...
      * @param Builder $query
      * @param array $dateFields List of date fields in current model
-     *
-     * @return void
      */
     public function filterBy(Request $request, Builder $query): void
     {
@@ -201,7 +195,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      *
      * @param Builder $query
      * @param array|string $filters
-     * @return void
      */
     protected function executeFilters(Builder $query, $filters): void
     {
@@ -213,8 +206,6 @@ class CaseApiRepository implements CaseApiRepositoryInterface
      *
      * @param Request $request: Query parameter format: sortBy=field:asc,field2:desc,...
      * @param Builder $query
-     *
-     * @return void
      */
     public function sortBy(Request $request, Builder $query): void
     {

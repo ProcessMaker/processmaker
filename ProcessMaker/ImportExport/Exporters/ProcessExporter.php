@@ -591,8 +591,6 @@ class ProcessExporter extends ExporterBase
      * This method searches for elements with specific tags and updates their 'pm:elementDestination' attribute
      * if it matches certain criteria. Specifically, it checks if the attribute is a JSON object with a 'type'
      * of 'customDashboard' and updates it to a JSON object with a 'type' of 'summaryScreen' and a 'value' of null.
-     *
-     * @return void
      */
     public function importElementDestination(): void
     {

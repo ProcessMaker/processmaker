@@ -423,7 +423,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * Determine if the timer should be skipped for the Actions By Email handle replies process.
      *
      * @param Process $process
-     * @return bool
      */
     private function shouldSkipHandleRepliesTimerStart(Process $process): bool
     {
@@ -439,8 +438,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      *
      * This is a heuristic in core: the connector may add more keys; we avoid starting the
      * Handle Replies timer when the mailbox clearly is not set up (FOUR-30587).
-     *
-     * @return bool
      */
     private function hasAdequateAbeInboundConfiguration(): bool
     {
@@ -503,7 +500,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * Reads the first non-empty value from supported Actions By Email / mail settings keys.
      *
      * @param array $keys
-     * @return string|null
      */
     private function getAbeInboundSettingValue(array $keys): ?string
     {
@@ -558,7 +554,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * Check if a setting value is present and not empty.
      *
      * @param mixed $value
-     * @return bool
      */
     private function hasValue($value): bool
     {
@@ -579,7 +574,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * Identify the handle replies process by name.
      *
      * @param Process $process
-     * @return bool
      */
     private function isHandleRepliesProcess(Process $process): bool
     {
@@ -885,8 +879,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      *
      * @param string $interval in ISO-8601 format
      * @param array $config configuration
-     *
-     * @return ScheduledTask
      */
     public function scheduleCycleJob($interval, array $config): ScheduledTask
     {
@@ -914,8 +906,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      *
      * @param string $datetime in ISO-8601 format
      * @param array $config configuration
-     *
-     * @return ScheduledTask
      */
     public function scheduleDateJob($datetime, array $config): ScheduledTask
     {

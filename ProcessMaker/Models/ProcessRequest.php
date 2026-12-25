@@ -813,8 +813,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      *
      * @param string value
      * @param ProcessMaker\Query\Expression | stdClass $expression
-     *
-     * @return callable
      */
     public function valueAliasAlternative(string $value, Expression | stdClass $expression): callable
     {
@@ -1041,8 +1039,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Get the case title from the process
-     *
-     * @return string
      */
     public function getCaseTitleFromProcess(): string
     {
@@ -1128,7 +1124,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      * @param string $mustacheTitle
      * @param array $data
      * @param bool $formatted
-     * @return string
      */
     public function evaluateCaseTitle(string $mustacheTitle, array $data, bool $formatted = false): string
     {

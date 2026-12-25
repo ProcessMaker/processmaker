@@ -871,8 +871,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      *
      * @param string value
      * @param ProcessMaker\Query\Expression expression
-     *
-     * @return callable
      */
     public function valueAliasCase_Number(string $value, Expression $expression): callable
     {
@@ -888,8 +886,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      *
      * @param string value
      * @param ProcessMaker\Query\Expression expression
-     *
-     * @return callable
      */
     public function valueAliasCase_Title(string $value, Expression $expression): callable
     {
@@ -905,8 +901,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      *
      * @param string value
      * @param ProcessMaker\Query\Expression expression
-     *
-     * @return callable
      */
     public function valueAliasProcess_Name(string $value, Expression $expression): callable
     {
@@ -1108,7 +1102,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      *
      * @param array $assignments
      * @param array $variables
-     * @return array
      */
     public function getAssignees(array $assignments, array $variables): array
     {
@@ -1127,7 +1120,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      * Get the assignees from the expression
      *
      * @param string|array|null $form_data
-     * @return array
      */
     public function getAssigneesFromExpression(string|array|null $form_data = []): array
     {
@@ -1715,8 +1707,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
     /**
      * Determines the destination URL based on the element destination type specified in the definition.
-     *
-     * @return array|null
      */
     public function getElementDestinationAttribute(): ?array
     {
