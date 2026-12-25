@@ -26,7 +26,6 @@ class ScreensInScreen
      * Get the screens (nested) used in a screen
      *
      * @param Screen $screen
-     * @param array $screens
      *
      * @return array
      */
@@ -64,8 +63,6 @@ class ScreensInScreen
      * Update references used in an imported screen
      *
      * @param Screen $process
-     * @param array $references
-     * @param ExportManager $exportManager
      *
      * @return void
      */
@@ -101,9 +98,6 @@ class ScreensInScreen
     /**
      * Find recursively in an array
      *
-     * @param array $array
-     * @param callable $callback
-     *
      * @return void
      */
     private function findInArray(array $array, callable $callback, array $path = [])
@@ -121,7 +115,6 @@ class ScreensInScreen
     /**
      * Set the process requests for version context
      *
-     * @param ProcessRequest $processRequest
      * @return void
      */
     public function setProcessRequest(ProcessRequest $processRequest = null)

@@ -38,8 +38,6 @@ trait ProcessStartEventAssignmentsTrait
     /**
      * Populates the assignments array.
      *
-     * @param DOMElement $node
-     *
      * @return array
      */
     private static function setStartEventPermission(Process $process, DOMElement $node)

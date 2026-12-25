@@ -9,7 +9,6 @@ class TenantAwareBroadcastManager extends BroadcastManager
     /**
      * Create an instance of the driver.
      *
-     * @param  array  $config
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
      */
     protected function createPusherDriver(array $config)

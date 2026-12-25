@@ -41,7 +41,6 @@ class DownloadSecurityLog implements ShouldQueue
     public const FORMAT_XML = 'xml';
 
     /**
-     * @param User $user
      * @param string $format xml|csv
      * @param int|null $userId
      */
@@ -109,9 +108,6 @@ class DownloadSecurityLog implements ShouldQueue
 
     /**
      * Export the file and get the URL
-     *
-     * @param string $filename
-     * @param Carbon $expires
      *
      * @return URL
      */
@@ -184,7 +180,6 @@ class DownloadSecurityLog implements ShouldQueue
      * Write the CSV line
      *
      * @param string $stream
-     * @param array $record
      *
      * @return string
      */
@@ -199,7 +194,6 @@ class DownloadSecurityLog implements ShouldQueue
      * Write the XML node
      *
      * @param string $stream
-     * @param array $record
      *
      * @return string
      */
@@ -246,8 +240,6 @@ class DownloadSecurityLog implements ShouldQueue
 
     /**
      * Get XML node
-     *
-     * @param array $item
      *
      * @return string
      */

@@ -7,7 +7,6 @@ trait TaskScreenResourceTrait
     /**
      * Removes the inspector metadata from the screen configuration
      *
-     * @param array $config
      * @return array
      */
     private function removeInspectorMetadata(array $config)
@@ -22,7 +21,6 @@ trait TaskScreenResourceTrait
     /**
      * Removes the inspector metadata from the screen configuration items
      *
-     * @param array $items
      * @return array
      */
     private function removeInspectorMetadataItems(array $items)

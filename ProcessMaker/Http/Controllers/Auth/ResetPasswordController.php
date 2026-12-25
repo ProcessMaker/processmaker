@@ -72,7 +72,6 @@ class ResetPasswordController extends Controller
      * Reset the given user's password.
      * Blocked or inactive users cannot reset their password.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
     public function reset(Request $request)

@@ -16,7 +16,6 @@ class ScreensInProcess
     /**
      * Get screens references used in a process
      *
-     * @param Process $process
      * @param array $screens
      *
      * @return array
@@ -53,9 +52,6 @@ class ScreensInProcess
 
     /**
      * Update references used in an imported process
-     *
-     * @param Process $process
-     * @param array $references
      *
      * @return void
      */

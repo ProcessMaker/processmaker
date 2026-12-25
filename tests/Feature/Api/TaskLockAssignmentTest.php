@@ -160,7 +160,6 @@ class TaskLockAssignmentTest extends TestCase
     /**
      * Complete task
      *
-     * @param \ProcessMaker\Models\ProcessRequestToken $task
      * @param array $data
      *
      * @return \ProcessMaker\Models\ProcessRequestToken

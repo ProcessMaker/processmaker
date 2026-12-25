@@ -90,8 +90,6 @@ class CompileUI implements ShouldQueue
 
     /**
      * Write variables in file
-     *
-     * @param $data
      */
     private function writeColors($data)
     {
@@ -119,8 +117,6 @@ class CompileUI implements ShouldQueue
 
     /**
      * Write variables font in file
-     *
-     * @param $sansSerif
      */
     private function writeFonts($sansSerif)
     {
@@ -241,8 +237,6 @@ class CompileUI implements ShouldQueue
 
     /**
      * Update tenant mix manifest
-     *
-     * @param $tenantId
      */
     private function updateTenantMixManifest($tenantId, $tag)
     {

@@ -84,8 +84,6 @@ class RequestController extends Controller
     /**
      * Request Show
      *
-     * @param ProcessRequest $request
-     *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function show(ProcessRequest $request, Media $mediaItems)
@@ -277,7 +275,6 @@ class RequestController extends Controller
     /**
      * the user may or may not print forms
      *
-     * @param ProcessRequest $request
      * @return bool
      */
     private function canUserPrintScreen(ProcessRequest $request)
@@ -320,8 +317,6 @@ class RequestController extends Controller
 
     /**
      * Translates the summary screen strings
-     * @param ProcessRequest $request
-     * @return void
      */
     public function summaryScreenTranslation(ProcessRequest $request): void
     {

@@ -296,8 +296,6 @@ class ScriptController extends Controller
     /**
      * Get a single script in a process.
      *
-     * @param Script $script
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Get(
@@ -328,8 +326,6 @@ class ScriptController extends Controller
 
     /**
      * Create a new script in a process.
-     *
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -372,8 +368,6 @@ class ScriptController extends Controller
      * Update a script in a process.
      *
      * @param Process $process
-     * @param Script $script
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -422,9 +416,6 @@ class ScriptController extends Controller
     /**
      * Update a draft script.
      *
-     * @param Script $script
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Put(
@@ -463,9 +454,6 @@ class ScriptController extends Controller
 
     /**
      * Duplicate a Script.
-     *
-     * @param Script $script
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -522,8 +510,6 @@ class ScriptController extends Controller
 
     /**
      * Delete a script in a process.
-     *
-     * @param Script $script
      *
      * @return ResponseFactory|Response
      *

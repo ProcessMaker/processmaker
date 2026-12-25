@@ -11,10 +11,6 @@ use ProcessMaker\Support\JsonOptimizer;
 if (!function_exists('job_pending')) {
     /**
      * Check if a given job (by instance or class) is already pending in the queue.
-     *
-     * @param $job
-     *
-     * @return bool
      */
     function job_pending($job): bool
     {
@@ -40,8 +36,6 @@ if (!function_exists('settings')) {
      *
      * TODO Remove this helper function as it exists now only for backwards compatability
      *
-     * @param $key
-     *
      * @throws Psr\Container\ContainerExceptionInterface
      * @throws Psr\Container\NotFoundExceptionInterface
      *
@@ -57,8 +51,6 @@ if (!function_exists('default_color')) {
     /**
      * Returns the default color value.
      *
-     * @param $key
-     *
      * @return string
      */
     function default_color($key)
@@ -70,8 +62,6 @@ if (!function_exists('default_color')) {
 if (!function_exists('color')) {
     /**
      * Returns the color value from the settings.
-     *
-     * @param $key
      *
      * @return string
      */
@@ -193,8 +183,6 @@ if (!function_exists('hasPackage')) {
     /**
      * Check if a package exists based on its provider name.
      *
-     * @param $name
-     *
      * @throws Illuminate\Contracts\Container\BindingResolutionException
      *
      * @return bool
@@ -229,8 +217,6 @@ if (!function_exists('pmUser')) {
 
 if (!function_exists('sanitizeVueExp')) {
     /**
-     * @param $expression
-     *
      * @return array|string|string[]
      */
     function sanitizeVueExp($expression)
@@ -242,8 +228,6 @@ if (!function_exists('sanitizeVueExp')) {
 if (!function_exists('packTemporalData')) {
     /**
      * Store data into store/app/private.
-     *
-     * @param $data
      *
      * @return string
      */
@@ -260,8 +244,6 @@ if (!function_exists('packTemporalData')) {
 
 if (!function_exists('unpackTemporalData')) {
     /**
-     * @param $uid
-     *
      * @return array|mixed
      */
     function unpackTemporalData($uid)
@@ -277,9 +259,6 @@ if (!function_exists('unpackTemporalData')) {
 }
 
 if (!function_exists('removeTemporalData')) {
-    /**
-     * @param $uid
-     */
     function removeTemporalData($uid)
     {
         $path = storage_path('app/private/' . $uid);
@@ -355,8 +334,6 @@ if (!function_exists('calculateProgressById')) {
 if (!function_exists('validateURL')) {
     /**
      * Validate the URL
-     *
-     * @return Closure
      */
     function validateURL(): Closure
     {
@@ -375,10 +352,6 @@ if (!function_exists('json_optimize_decode')) {
     /**
      * Decodes a JSON using simdjson if available.
      *
-     * @param string $json
-     * @param bool $assoc
-     * @param int $depth
-     * @param int $options
      * @return mixed
      */
     function json_optimize_decode(string $json, bool $assoc = false, int $depth = 512, int $options = 0)
@@ -391,8 +364,6 @@ if (!function_exists('feelExpression')) {
     /**
      * Evaluate a BPMN FEEL expression
      *
-     * @param string $expression
-     * @param array $data
      * @return mixed
      */
     function feelExpression(string $expression, array $data)

@@ -22,8 +22,6 @@ class SignalController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return \Illuminate\Http\Response
      *
      * @OA\Get(
@@ -193,7 +191,6 @@ class SignalController extends Controller
 
     /**
      * Creates a new global signal
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      * @throws \Throwable

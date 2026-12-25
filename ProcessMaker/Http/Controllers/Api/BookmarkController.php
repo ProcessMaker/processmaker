@@ -53,7 +53,6 @@ class BookmarkController extends Controller
     /**
      * Get the size of the page.
      *
-     * @param Request $request
      * @return type
      */
     protected function getPerPage(Request $request)

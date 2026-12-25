@@ -209,9 +209,6 @@ class SettingController extends Controller
     /**
      * Update a setting
      *
-     * @param Setting $setting
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Put(
@@ -302,7 +299,6 @@ class SettingController extends Controller
     /**
      * Validate the white list URL
      *
-     * @param Request $request
      * @return void
      */
     private function validateWhiteListURL(Request $request)

@@ -396,7 +396,6 @@ abstract class BpmnAction implements ShouldQueue
 
     /**
      * Activate the lock
-     * @param ProcessRequestLock $lock
      * @return void
      */
     protected function activateLock(ProcessRequestLock $lock)

@@ -80,7 +80,6 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
      * @param bool $getTotal used by Saved Search package to only return a total count instead of actual results
      * @param User $user used by Saved Search package to return accurate counts
      *
@@ -220,7 +219,6 @@ class TaskController extends Controller
 
     /**
      * Get the task list related to the case
-     * @param Request $request
      * @param User $user used by Saved Search package to return accurate counts
      * @return array
      */
@@ -295,7 +293,6 @@ class TaskController extends Controller
     /**
      * Display the specified resource.
      * @TODO remove this method,view and route this is not a used file
-     * @param ProcessRequestToken $task
      *
      * @return resource
      *
@@ -337,9 +334,6 @@ class TaskController extends Controller
 
     /**
      * Updates the current element
-     *
-     * @param Request $request
-     * @param ProcessRequestToken $task
      *
      * @return resource
      * @throws \Throwable
@@ -501,8 +495,6 @@ class TaskController extends Controller
 
     /**
      * Only send data for a screen's fields
-     *
-     * @param ProcessRequestToken $task
      *
      * @return array
      */

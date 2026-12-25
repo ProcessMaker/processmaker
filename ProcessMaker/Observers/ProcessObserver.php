@@ -12,7 +12,6 @@ class ProcessObserver
     /**
      * Handle the Process "deleting" event.
      *
-     * @param Process $process
      * @throws ReferentialIntegrityException
      */
     public function deleting(Process $process)
@@ -27,8 +26,6 @@ class ProcessObserver
 
     /**
      * Handle the Process "saving" event.
-     *
-     * @param Process $process
      */
     public function saving(Process $process)
     {
@@ -41,8 +38,6 @@ class ProcessObserver
 
     /**
      * Handle the Process "saved" event.
-     *
-     * @param Process $process
      */
     public function saved(Process $process)
     {

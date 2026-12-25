@@ -50,8 +50,6 @@ class RequestDeleted implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {
@@ -68,8 +66,6 @@ class RequestDeleted implements SecurityLogEventInterface
 
     /**
      * Get specific changes related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -81,8 +77,6 @@ class RequestDeleted implements SecurityLogEventInterface
 
     /**
      * Get the Event name
-     *
-     * @return string
      */
     public function getEventName(): string
     {

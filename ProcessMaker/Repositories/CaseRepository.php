@@ -12,15 +12,11 @@ use ProcessMaker\Nayra\Contracts\Engine\ExecutionInstanceInterface;
 
 class CaseRepository implements CaseRepositoryInterface
 {
-    /**
-     * @var CaseParticipatedRepository
-     */
     protected CaseParticipatedRepository $caseParticipatedRepository;
 
     /**
      * This property is used to store an instance of `CaseStarted`
      * when a case started is updated.
-     * @var CaseStarted|null
      */
     protected ?CaseStarted $case;
 
@@ -31,9 +27,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Store a new case started.
-     *
-     * @param ExecutionInstanceInterface $instance
-     * @return void
      */
     public function create(ExecutionInstanceInterface $instance): void
     {
@@ -85,10 +78,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Update the case started.
-     *
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @return void
      */
     public function update(ExecutionInstanceInterface $instance, TokenInterface $token): void
     {
@@ -121,9 +110,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Update the status of a case started.
-     *
-     * @param ExecutionInstanceInterface $instance
-     * @return void
      */
     public function updateStatus(ExecutionInstanceInterface $instance): void
     {
@@ -160,9 +146,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Update the participants of the case started.
-     *
-     * @param TokenInterface $token
-     * @return void
      */
     private function updateParticipants(TokenInterface $token): void
     {
@@ -179,9 +162,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Check if the case started exist.
-     *
-     * @param int|null $caseNumber
-     * @return bool
      */
     private function checkIfCaseStartedExist(int | null $caseNumber): bool
     {
@@ -196,9 +176,6 @@ class CaseRepository implements CaseRepositoryInterface
 
     /**
      * Update the processes and requests of the case started.
-     *
-     * @param ExecutionInstanceInterface $instance
-     * @return void
      */
     private function updateSubProcesses(ExecutionInstanceInterface $instance): void
     {

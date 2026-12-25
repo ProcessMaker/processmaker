@@ -24,14 +24,8 @@ use ProcessMaker\Models\ProcessRequestToken;
  */
 class ConditionalRedirectService implements ConditionalRedirectServiceInterface
 {
-    /**
-     * @var FormalExpression
-     */
     private FormalExpression $feel;
 
-    /**
-     * @var DataManager
-     */
     private DataManager $dataManager;
 
     private array $errors = [];
@@ -130,9 +124,6 @@ class ConditionalRedirectService implements ConditionalRedirectServiceInterface
     /**
      * Normalize data so FEEL comparisons like form_input_1==0 work when form sends string "0".
      * Converts numeric strings to int/float so that the first matching condition is the intended one.
-     *
-     * @param array $data
-     * @return array
      */
     private function normalizeDataForFeel(array $data): array
     {
@@ -233,10 +224,6 @@ class ConditionalRedirectService implements ConditionalRedirectServiceInterface
 
     /**
      * Log an error when evaluating conditional redirects
-     *
-     * @param ProcessRequestToken $token
-     * @param string $error
-     * @param string $case_number
      */
     private function logError(ProcessRequestToken $token, string $error, int $case_number)
     {

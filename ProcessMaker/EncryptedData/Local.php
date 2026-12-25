@@ -22,8 +22,6 @@ class Local implements EncryptedDataInterface
      * instead of generating a new one.
      * @param string $key|null This parameter It is also optional when performing regular encryption,
      * the current key is obtained from the environment parameters.
-     *
-     * @return string
      */
     public function encryptText(string $plainText, string $iv = null, string $key = null): string
     {
@@ -52,8 +50,6 @@ class Local implements EncryptedDataInterface
      * instead of generating a new one.
      * @param string $key|null This parameter It is also optional when performing regular decryption,
      * the current key is obtained from the environment parameters.
-     *
-     * @return string
      */
     public function decryptText(string $cipherText, string $iv = null, string $key = null): string
     {
@@ -142,8 +138,6 @@ class Local implements EncryptedDataInterface
 
     /**
      * Set IV value
-     *
-     * @param string $iv
      */
     public function setIv(string $iv): void
     {
@@ -152,8 +146,6 @@ class Local implements EncryptedDataInterface
 
     /**
      * Get IV value
-     *
-     * @return string
      */
     public function getIv(): string
     {

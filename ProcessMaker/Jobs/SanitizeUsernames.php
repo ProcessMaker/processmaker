@@ -72,9 +72,6 @@ class SanitizeUsernames implements ShouldQueue
      * Search through existing comments for usernames in plain text and swap out
      * the username with disallowed characters with the filtered/validated one
      *
-     * @param  string  $previous_username
-     * @param  string  $new_username
-     *
      * @return void
      */
     public static function findAndReplaceUsernameInComments(string $previous_username, string $new_username)
@@ -99,10 +96,6 @@ class SanitizeUsernames implements ShouldQueue
     /**
      * Provide the user id or User model and receive a validated username string
      *
-     * @param  string  $username
-     * @param  int  $id
-     *
-     * @return string
      * @throws \Exception
      */
     public static function filterAndValidateUsername(string $username, int $id): string
@@ -132,8 +125,6 @@ class SanitizeUsernames implements ShouldQueue
 
     /**
      * ProcessMaker-specific package comments is installed or now
-     *
-     * @return bool
      */
     public static function packageCommentsInstalled(): bool
     {

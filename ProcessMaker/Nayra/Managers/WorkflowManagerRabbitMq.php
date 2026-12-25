@@ -56,10 +56,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Trigger a start event and return the process request instance.
      *
-     * @param Definitions $definitions
-     * @param StartEventInterface $event
-     * @param array $data
-     * @param callable $beforeStart
      * @return ProcessRequest
      */
     public function triggerStartEvent(Definitions $definitions, StartEventInterface $event, array $data, callable $beforeStart = null): ProcessRequest
@@ -124,11 +120,7 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Complete a task.
      *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
      * @param TokenInterface|ProcessRequestToken $token
-     * @param array $data
-     *
      * @return void
      */
     public function completeTask(Definitions $definitions, ExecutionInstanceInterface $instance, TokenInterface $token, array $data)
@@ -161,10 +153,7 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Fail a task.
      *
-     * @param ExecutionInstanceInterface $instance
      * @param TokenInterface|ProcessRequestToken $token
-     * @param string $error
-     *
      * @return void
      */
     public function taskFailed(ExecutionInstanceInterface $instance, TokenInterface $token, string $error)
@@ -193,11 +182,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Complete a catch event.
-     *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @param array $data
      *
      * @return void
      */
@@ -231,9 +215,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Run a script task.
-     *
-     * @param ScriptTaskInterface $scriptTask
-     * @param TokenInterface $token
      */
     public function runScripTask(ScriptTaskInterface $scriptTask, TokenInterface $token)
     {
@@ -266,9 +247,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Run a service task.
-     *
-     * @param ServiceTaskInterface $serviceTask
-     * @param TokenInterface $token
      */
     public function runServiceTask(ServiceTaskInterface $serviceTask, TokenInterface $token)
     {
@@ -280,8 +258,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Run a service task.
-     *
-     * @param ProcessRequestToken $token
      */
     public function handleServiceTask(ProcessRequestToken $token, RunNayraServiceTask $job)
     {
@@ -400,12 +376,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Trigger a boundary event
      *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @param BoundaryEventInterface $boundaryEvent
-     * @param array $data
-     *
      * @return void
      */
     public function triggerBoundaryEvent(
@@ -478,7 +448,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
      *
      * @param int $processId
      * @param string $signalRef
-     * @param array $data
      */
     public function throwSignalEventProcess($processId, $signalRef, array $data)
     {
@@ -514,9 +483,7 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Throw a signal event by signalRef into a specific request.
      *
-     * @param ProcessRequest $request
      * @param string $signalRef
-     * @param array $data
      */
     public function throwSignalEventRequest(ProcessRequest $request, $signalRef, array $data)
     {
@@ -574,7 +541,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Build a state object.
      *
-     * @param ProcessRequest $instance
      * @return array
      */
     private function serializeState(ProcessRequest $instance)
@@ -627,8 +593,6 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
 
     /**
      * Get the ID of the currently authenticated user.
-     *
-     * @return int|null
      */
     private function getCurrentUserId(): ? int
     {
@@ -661,9 +625,7 @@ class WorkflowManagerRabbitMq extends WorkflowManagerDefault implements Workflow
     /**
      * Send payload
      *
-     * @param array $action
      * @param string $subject
-     * @return void
      */
     private function dispatchAction(array $action, $subject = null): void
     {

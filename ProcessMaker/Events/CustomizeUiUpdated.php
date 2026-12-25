@@ -25,8 +25,6 @@ class CustomizeUiUpdated implements SecurityLogEventInterface
 
     /**
      * Default color variables
-     *
-     * @return string
      */
     private function defaultVariables(): string
     {
@@ -47,8 +45,6 @@ class CustomizeUiUpdated implements SecurityLogEventInterface
     /**
      * Create a new event instance.
      *
-     * @param array $original
-     * @param array $changes
      * @param bool $reset
      *
      * @return void

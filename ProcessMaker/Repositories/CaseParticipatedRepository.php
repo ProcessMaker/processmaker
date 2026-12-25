@@ -13,16 +13,11 @@ class CaseParticipatedRepository
     /**
      * This property is used to store an instance of `CaseParticipated`
      * when a case participated is updated.
-     * @var CaseParticipated|null
      */
     protected ?CaseParticipated $caseParticipated;
 
     /**
      * Store a new case participated.
-     *
-     * @param CaseStarted $case
-     * @param int $userId
-     * @return void
      */
     public function create(CaseStarted $case, int $userId): void
     {
@@ -41,9 +36,6 @@ class CaseParticipatedRepository
 
     /**
      * Update the cases participated.
-     *
-     * @param CaseStarted $case
-     * @return void
      */
     public function update(CaseStarted $case): void
     {
@@ -100,8 +92,6 @@ class CaseParticipatedRepository
     /**
      * Update the status of a case participated.
      *
-     * @param int $caseNumber
-     * @param array $statusData
      * @return void
      */
     public function updateStatus(int $caseNumber, array $statusData)

@@ -152,9 +152,6 @@ class SignalManager
         }
     }
 
-    /**
-     * @param SignalData $signal
-     */
     public static function removeSignal(SignalData $signal)
     {
         $signalAsArray = self::getAllSignals(true)->firstWhere('id', $signal->getId());
@@ -188,8 +185,6 @@ class SignalManager
     }
 
     /**
-     * @param $signalId
-     *
      * @return SignalData | null
      */
     public static function findSignal($signalId)
@@ -201,9 +196,6 @@ class SignalManager
     }
 
     /**
-     * @param $signalId
-     * @param $includeSystemProcesses
-     *
      * @return array
      */
     public static function getSignalProcesses($signalId, $includeSystemProcesses = false)
@@ -215,7 +207,6 @@ class SignalManager
     }
 
     /**
-     * @param SignalData $newSignal
      * @param SignalData | null $oldSignal In case of an insert, this variable is null
      *
      * @return array
@@ -278,10 +269,6 @@ class SignalManager
 
     /**
      * Converts an associative array to a signal object
-     *
-     * @param array $signal
-     *
-     * @return SignalData
      */
     public static function associativeToSignal(array $signal): SignalData
     {
@@ -292,11 +279,6 @@ class SignalManager
         );
     }
 
-    /**
-     * @param array $errors
-     * @param string $field
-     * @param string $message
-     */
     private static function addError(array &$errors, string $field, string $message)
     {
         if (!array_key_exists($field, $errors)) {

@@ -13,7 +13,6 @@ class UserPolicy
      * Run before all methods to determine if the
      * user is an admin and can do everything.
      *
-     * @param  \ProcessMaker\Models\User  $user
      * @return mixed
      */
     public function before(User $user)
@@ -26,8 +25,6 @@ class UserPolicy
     /**
      * Determine whether the user can view the user.
      *
-     * @param  \ProcessMaker\Models\User  $user
-     * @param  \ProcessMaker\Models\User  $targetUser
      * @return mixed
      */
     public function view(User $user, User $targetUser)
@@ -42,8 +39,6 @@ class UserPolicy
     /**
      * Determine whether the user can update the user.
      *
-     * @param  \ProcessMaker\Models\User  $user
-     * @param  \ProcessMaker\Models\User  $targetUser
      * @return mixed
      */
     public function edit(User $user, User $targetUser)
@@ -58,8 +53,6 @@ class UserPolicy
     /**
      * Determine whether the user can update the user.
      *
-     * @param  \ProcessMaker\Models\User  $user
-     * @param  \ProcessMaker\Models\User  $targetUser
      * @return mixed
      */
     public function destroy(User $user, User $targetUser)

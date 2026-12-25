@@ -61,11 +61,6 @@ class RequestError implements SecurityLogEventInterface
 
     /**
      * Dispatch the event if the process request is not rate limited
-     *
-     * @param ProcessRequest $request
-     * @param string $error
-     *
-     * @return bool
      */
     public static function dispatchIfNotRateLimited(ProcessRequest $request, string $error): bool
     {

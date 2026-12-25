@@ -62,8 +62,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Get the package name for the Server Timing header
-     *
-     * @return string
      */
     protected function getPackageName(): string
     {
@@ -89,8 +87,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Executed during modeler starting
-     *
-     * @param  ModelerStarting  $event
      *
      * @throws \Exception
      */
@@ -154,8 +150,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Register package installed
-     *
-     * @param $package
      */
     protected function registerPackage($package)
     {
@@ -196,7 +190,6 @@ trait PluginServiceProviderTrait
     /**
      * Verify package is in register installed
      *
-     * @param $name
      * @return bool
      */
     public function isRegisteredPackage($package)
@@ -206,8 +199,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Remove package of list installed
-     *
-     * @param $name
      */
     public function removePackage($package)
     {
@@ -216,8 +207,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Executed during script builder starting
-     *
-     * @param  ScriptBuilderStarting  $event
      *
      * @throws \Exception
      */
@@ -232,8 +221,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Load upgrade migrations from a provided directory/ies
-     *
-     * @param $paths
      *
      * @return void
      */
@@ -259,8 +246,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Update config so l5-swagger knows where to look for @OA annotations
-     *
-     * @param array $paths
      *
      * @return void
      */

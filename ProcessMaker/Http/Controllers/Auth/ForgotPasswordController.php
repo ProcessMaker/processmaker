@@ -37,7 +37,6 @@ class ForgotPasswordController extends Controller
      * Send a reset link to the given user.
      * Blocked or inactive users will not receive the reset email for security reasons.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
     public function sendResetLinkEmail(Request $request)

@@ -37,8 +37,6 @@ class Vault implements EncryptedDataInterface
      * as the vault handles it internally.
      * @param string $key|null This parameter is always optional when the configured driver is "vault",
      * as the vault manages the keys.
-     *
-     * @return string
      */
     public function encryptText(string $plainText, string $iv = null, string $key = null): string
     {
@@ -61,8 +59,6 @@ class Vault implements EncryptedDataInterface
      * as the vault handles it internally
      * @param string $key|null This parameter is always optional when the configured driver is "vault",
      * as the vault manages the keys.
-     *
-     * @return string
      */
     public function decryptText(string $cipherText, string $iv = null, string $key = null): string
     {
@@ -102,8 +98,6 @@ class Vault implements EncryptedDataInterface
 
     /**
      * Set IV value
-     *
-     * @param string $iv
      */
     public function setIv(string $iv): void
     {
@@ -112,8 +106,6 @@ class Vault implements EncryptedDataInterface
 
     /**
      * Get IV value
-     *
-     * @return string
      */
     public function getIv(): string
     {

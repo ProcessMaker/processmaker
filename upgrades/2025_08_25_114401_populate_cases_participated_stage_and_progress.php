@@ -32,7 +32,6 @@ class PopulateCasesParticipatedStageAndProgress extends Upgrade
      *
      * @param string $message Message to log
      * @param float $startTime Time when the processing started (in microseconds)
-     * @return void
      */
     private function logTimeElapsed(string $message, float $startTime): void
     {
@@ -83,10 +82,6 @@ class PopulateCasesParticipatedStageAndProgress extends Upgrade
     /**
      * Process cases by status in batches for better performance
      *
-     * @param string $status
-     * @param string $stageName
-     * @param int $progress
-     * @param string $description
      * @return void
      */
     private function processBatchByStatus(string $tableName, string $status, string $stageName, int $progress, string $description)

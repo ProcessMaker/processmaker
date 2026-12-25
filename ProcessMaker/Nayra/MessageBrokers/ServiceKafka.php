@@ -37,10 +37,6 @@ class ServiceKafka
     /**
      * Send a message to a broker service
      *
-     * @param string $subject
-     * @param string $collaborationId
-     * @param mixed $body
-
      * @return void
      */
     public function sendMessage(string $subject, string $collaborationId, mixed $body)
@@ -63,9 +59,6 @@ class ServiceKafka
 
     /**
      * Receive a message from a broker service
-     *
-     * @param string $queueName
-     * @return string
      */
     public function receiveMessage(string $queueName): string
     {
@@ -125,8 +118,6 @@ class ServiceKafka
 
     /**
      * Store data
-     *
-     * @param array $transactions
      */
     private function storeData(array $transactions)
     {

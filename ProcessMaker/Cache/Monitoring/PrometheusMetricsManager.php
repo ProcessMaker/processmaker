@@ -21,8 +21,6 @@ class PrometheusMetricsManager implements CacheMetricsInterface
 
     /**
      * PrometheusMetricsManager constructor.
-     *
-     * @param string $namespace
      */
     public function __construct(string $namespace = 'cache')
     {

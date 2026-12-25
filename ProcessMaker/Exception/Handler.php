@@ -37,8 +37,6 @@ class Handler extends ExceptionHandler
     /**
      * Report our exception. If in testing with verbosity, it will also dump exception information to the console
      *
-     * @param  Throwable  $exception
-     *
      * @throws Throwable
      */
     public function report(Throwable $exception)
@@ -67,7 +65,6 @@ class Handler extends ExceptionHandler
      * Render an exception into an HTTP response.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  Throwable  $exception
      * @return Response
      */
     public function render($request, Throwable $exception)
@@ -92,7 +89,6 @@ class Handler extends ExceptionHandler
     /**
      * Determine which fallback route should be used.
      *
-     * @param  Route  $route
      * @return string
      */
     private function getFallbackRoute(Route $route)
@@ -118,7 +114,6 @@ class Handler extends ExceptionHandler
      * Convert an authentication exception into an unauthenticated response.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  AuthenticationException  $exception
      * @return Response
      */
     protected function unauthenticated($request, AuthenticationException $exception)
@@ -134,7 +129,6 @@ class Handler extends ExceptionHandler
      * Convert the given exception to an array.
      * @note This is overridding Laravel's default exception handler in order to handle binary data in message
      *
-     * @param  Throwable  $e
      * @return array
      */
     protected function convertExceptionToArray(Throwable $e)

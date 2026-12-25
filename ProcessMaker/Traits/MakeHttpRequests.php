@@ -51,9 +51,6 @@ trait MakeHttpRequests
      * Send a HTTP request based on the datasource, configuration
      * and the process request data.
      *
-     * @param array $data
-     * @param array $config
-     *
      * @return array
      *
      * @throws GuzzleException
@@ -105,8 +102,6 @@ trait MakeHttpRequests
     /**
      * Prepare data to be used in body (mustache)
      *
-     * @param array $requestData
-     * @param array $outboundConfig
      * @param string $type PARAM HEADER BODY
      * @param array $data initial data
      *
@@ -237,7 +232,6 @@ trait MakeHttpRequests
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -257,7 +251,6 @@ trait MakeHttpRequests
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -277,7 +270,6 @@ trait MakeHttpRequests
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -304,8 +296,6 @@ trait MakeHttpRequests
      * Prepare the response, using the mapping configuration
      *
      * @param Response $response
-     * @param array $data
-     * @param array $config
      * @param Mustache_Engine $mustache
      *
      * @return array
@@ -424,8 +414,6 @@ trait MakeHttpRequests
      *
      * @param string $method
      * @param string $url
-     * @param array $headers
-     * @param $body
      * @param string $bodyType
      *
      * @return mixed|ResponseInterface
@@ -464,10 +452,6 @@ trait MakeHttpRequests
 
     /**
      * @param string $url
-     * @param $endpoint
-     * @param array $config
-     * @param array $data
-     * @param array $params
      *
      * @return string
      */
@@ -648,7 +632,6 @@ trait MakeHttpRequests
     /**
      * Unparse url array
      *
-     * @param array $parsed_url
      * @return string
      */
     private function unparseUrl(array $parsed_url)

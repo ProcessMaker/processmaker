@@ -77,8 +77,6 @@ class HideServerHeaders
 
     /**
      * Determine if headers should be hidden based on environment
-     *
-     * @return bool
      */
     private function shouldHideHeaders(): bool
     {

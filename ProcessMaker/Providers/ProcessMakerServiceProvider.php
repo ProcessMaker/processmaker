@@ -519,8 +519,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
     /**
      * Get the boot time for service providers.
-     *
-     * @return float|null
      */
     public static function getBootTime(): ?float
     {
@@ -537,8 +535,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
     /**
      * Get the query time for the request.
-     *
-     * @return float
      */
     public static function getQueryTime(): float
     {
@@ -547,9 +543,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
     /**
      * Set the boot time for service providers.
-     *
-     * @param string $package
-     * @param float $time
      */
     public static function setPackageBootStart(string $package, float $time): void
     {
@@ -584,8 +577,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
     /**
      * Get the boot time for service providers.
-     *
-     * @return array
      */
     public static function getPackageBootTiming(): array
     {
@@ -662,7 +653,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
      * in a console command. We can't NOT use APP_RUNNING_IN_CONSOLE=true
      * because some routes are only registered when app()->runningInConsole()
      * is false.
-     * @return bool
      */
     private static function actuallyRunningInConsole(): bool
     {

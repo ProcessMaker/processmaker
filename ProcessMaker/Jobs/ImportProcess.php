@@ -940,7 +940,6 @@ class ImportProcess implements ShouldQueue
     /**
      * Prepare information status
      *
-     * @param $element
      * @param $data boolean
      */
     protected function prepareStatus($element, $data = false)
@@ -953,9 +952,6 @@ class ImportProcess implements ShouldQueue
 
     /**
      * Finish status
-     *
-     * @param $element
-     * @param $error
      */
     protected function finishStatus($element, $error = false, $payload = null)
     {
@@ -978,7 +974,6 @@ class ImportProcess implements ShouldQueue
 
     /**
      * Returns the list of watchers to be imported
-     * @param $screen
      * @return array
      */
     protected function watcherScriptsToSave($screen)
@@ -1001,7 +996,6 @@ class ImportProcess implements ShouldQueue
     /**
      * Determine if the call activity is a wrapper around a package
      *
-     * @param $task
      * @return bool
      */
     private function isCallActivityFromPackage($task)

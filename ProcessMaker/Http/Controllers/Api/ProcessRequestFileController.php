@@ -306,9 +306,6 @@ class ProcessRequestFileController extends Controller
     /**
      * Used by both store() and chunk() to associate the uploaded file to a request
      *
-     * @param UploadedFile $file
-     * @param ProcessRequest $processRequest
-     * @param Request $laravelRequest
      * @return JsonResponse
      */
     private function saveUploadedFile(UploadedFile $file, ProcessRequest $processRequest, Request $laravelRequest)

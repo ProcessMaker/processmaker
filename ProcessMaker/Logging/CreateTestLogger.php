@@ -10,7 +10,6 @@ class CreateTestLogger
     /**
      * Create a custom Monolog instance.
      *
-     * @param  array  $config
      * @return \Monolog\Logger
      */
     public function __invoke(array $config)

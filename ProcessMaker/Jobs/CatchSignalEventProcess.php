@@ -83,8 +83,6 @@ class CatchSignalEventProcess implements ShouldQueue
     /**
      * Get event definition for the signal event
      *
-     * @param BpmnDocument $definitions
-     *
      * @return SignalEventDefinitionInterface
      */
     private function getEventDefinitionBySignalRef(BpmnDocument $definitions)

@@ -69,8 +69,6 @@ class SessionControlKill
      *
      * @param UserSession session
      * @param Request request
-     *
-     * @return bool
      */
     private function isSessionExpiredByIP(UserSession $session, Request $request): bool
     {
@@ -83,8 +81,6 @@ class SessionControlKill
      * Checks if a user session is expired based on the device information
      *
      * @param UserSession session
-     *
-     * @return bool
      */
     private function isSessionExpiredByDevice(UserSession $session): bool
     {

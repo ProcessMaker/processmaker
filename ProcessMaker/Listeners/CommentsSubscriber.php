@@ -18,8 +18,6 @@ class CommentsSubscriber
 {
     /**
      * When the user completes a task.
-     *
-     * @param $event
      */
     public function onActivityCompleted(ActivityCompletedEvent $event)
     {
@@ -69,8 +67,6 @@ class CommentsSubscriber
      * When a task is skipped.
      *
      * ex. When a MultiInstance Task with Empty Input Items
-     *
-     * @param $event
      */
     public function onActivitySkipped(ActivityInterface $activity, ProcessRequestToken $token)
     {
@@ -93,11 +89,6 @@ class CommentsSubscriber
         ]);
     }
 
-    /**
-     * @param $gateway
-     * @param $tokens
-     * @param $transition
-     */
     public function onGatewayPassed($gateway, $transition = null, $tokens = null)
     {
         if ($transition === null || $tokens === null) {
@@ -152,8 +143,6 @@ class CommentsSubscriber
 
     /**
      * Subscription.
-     *
-     * @param $events
      */
     public function subscribe($events)
     {

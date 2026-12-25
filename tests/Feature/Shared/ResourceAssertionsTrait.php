@@ -54,7 +54,6 @@ trait ResourceAssertionsTrait
      * Verify the creation of a model using valid attributes.
      *
      * @param string $modelClass
-     * @param array $attributes
      *
      * @return \Illuminate\Testing\TestResponse
      */
@@ -81,8 +80,6 @@ trait ResourceAssertionsTrait
      * Verify the creation of a model fails using invalid attributes.
      *
      * @param string $modelClass
-     * @param array $attributes
-     * @param array $errors
      *
      * @return \Illuminate\Testing\TestResponse
      */
@@ -103,7 +100,6 @@ trait ResourceAssertionsTrait
      * Verify model update.
      *
      * @param string $id
-     * @param array $includes
      *
      * @return \Illuminate\Testing\TestResponse
      */
@@ -159,9 +155,6 @@ trait ResourceAssertionsTrait
 
     /**
      * Verify update of a model using valid attributes
-     *
-     * @param $modelClass
-     * @param array $attributes
      */
     protected function assertModelUpdate($modelClass, array $attributes = [])
     {
@@ -190,10 +183,6 @@ trait ResourceAssertionsTrait
 
     /**
      * Verify update of a model using invalid attributes
-     *
-     * @param $modelClass
-     * @param array $attributes
-     * @param array $errors
      */
     protected function assertModelUpdateFails($modelClass, array $attributes = [], array $errors = [])
     {
@@ -236,7 +225,6 @@ trait ResourceAssertionsTrait
      * Assert that the response has the given status code.
      *
      * @param string $expected
-     * @param \Illuminate\Testing\TestResponse $response
      */
     protected function assertStatus($expected, TestResponse $response)
     {

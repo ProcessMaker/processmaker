@@ -43,8 +43,6 @@ class DataStore implements DataStoreInterface
     /**
      * Get Process of the application.
      *
-     * @param ProcessInterface $process
-     *
      * @return ProcessInterface
      */
     public function setOwnerProcess(ProcessInterface $process)
@@ -141,8 +139,6 @@ class DataStore implements DataStoreInterface
 
     /**
      * Update the data of an array based on the changes made in the data store
-     *
-     * @param array $array
      *
      * @return array
      */

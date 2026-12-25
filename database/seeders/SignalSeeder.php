@@ -37,9 +37,6 @@ class SignalSeeder extends Seeder
         Process::reguard();
     }
 
-    /**
-     * @return bool
-     */
     private function signalProcessExists(): bool
     {
         return Process::where('name', SignalManager::PROCESS_NAME)->get()->count() > 0;

@@ -17,7 +17,6 @@ class ProcessPolicy
      * Run before all methods to determine if the
      * user is an admin and can do everything.
      *
-     * @param  User  $user
      * @return mixed
      */
     public function before(User $user)
@@ -39,8 +38,6 @@ class ProcessPolicy
     /**
      * Determine whether the user can start the process.
      *
-     * @param  User  $user
-     * @param  Process  $process
      * @return mixed
      */
     public function start(User $user, Process $process)
@@ -81,9 +78,6 @@ class ProcessPolicy
     /**
      * Determine whether the user can cancel the process.
      *
-     * @param  User  $user
-     * @param  Process  $process
-     *
      * @return bool
      */
     public function cancel(User $user, Process $process)
@@ -110,9 +104,6 @@ class ProcessPolicy
 
     /**
      * Determine whether the user can edit data.
-     *
-     * @param  User  $user
-     * @param  Process  $process
      *
      * @return bool
      */
@@ -145,8 +136,6 @@ class ProcessPolicy
     /**
      * This determine if user can view processes.
      *
-     * @param User $user
-     * @param Process $process
      * @return bool
      */
     public function view(User $user, Process $process)

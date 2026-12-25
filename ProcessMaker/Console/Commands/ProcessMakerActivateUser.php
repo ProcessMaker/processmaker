@@ -40,8 +40,6 @@ class ProcessMakerActivateUser extends Command
      * Activate a user.
      *
      * @param string $username
-     *
-     * @return void
      */
     private function activateUser($username): void
     {

@@ -79,8 +79,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
     /**
      * Install package-advancedforms with composer then run the package install command
      *
-     * @return void
-     *
      * @throws \RuntimeException
      */
     protected function installPackageAdvancedForms(): void
@@ -96,8 +94,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
 
     /**
      * Remove package-advancedforms using composer
-     *
-     * @return void
      */
     protected function composerRemovePackageAdvancedForms(): void
     {
@@ -106,8 +102,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
 
     /**
      * Remove the ScreenType: "ADVANCED"
-     *
-     * @return void
      */
     protected function removeAdvancedScreenType(): void
     {
@@ -116,8 +110,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
 
     /**
      * Removes the published front-end assets for package-advancedforms
-     *
-     * @return void
      */
     protected function removePublishedAssets(): void
     {
@@ -128,8 +120,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
 
     /**
      * Are there Screens with the type "ADVANCED"?
-     *
-     * @return bool
      */
     protected function advancedTypeScreensExist(): bool
     {
@@ -139,8 +129,6 @@ class CleanUpAndRemovePackageAdvancedForms extends Upgrade
 
     /**
      * Is package-advancedforms installed
-     *
-     * @return bool
      */
     protected function packageAdvancedFormsInstalled(): bool
     {

@@ -15,8 +15,6 @@ class GenerateMenus
     /**
      * Generate the core menus that are used in web requests for our application
      *
-     * @param Request $request
-     * @param Closure $next
      * @return mixed
      */
     public function handle(Request $request, Closure $next)

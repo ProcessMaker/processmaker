@@ -15,9 +15,6 @@ class DataSourcesInProcess
     /**
      * Get the data sources used in a process
      *
-     * @param Process $process
-     * @param array $dataSources
-     *
      * @return array
      */
     public function referencesToExport(Process $process, array $dataSources = [])
@@ -41,9 +38,6 @@ class DataSourcesInProcess
 
     /**
      * Update references used in an imported process
-     *
-     * @param Process $process
-     * @param array $references
      *
      * @return void
      */

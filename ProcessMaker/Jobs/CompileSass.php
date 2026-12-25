@@ -22,8 +22,6 @@ class CompileSass implements ShouldQueue
 
     /**
      * Create a new job instance.
-     *
-     * @param $properties
      */
     public function __construct($properties)
     {
@@ -77,7 +75,6 @@ class CompileSass implements ShouldQueue
     }
 
     /**
-     * @param $cmd
      * @return string
      * @throws CompileSassException
      */

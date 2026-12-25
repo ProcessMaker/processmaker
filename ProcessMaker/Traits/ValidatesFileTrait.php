@@ -9,7 +9,6 @@ trait ValidatesFileTrait
     /**
      * Validate uploaded file for security and type restrictions
      *
-     * @param UploadedFile $file
      * @param array $errors
      * @return array
      */
@@ -41,7 +40,6 @@ trait ValidatesFileTrait
     /**
      * Explicitly reject archive files for security reasons
      *
-     * @param UploadedFile $file
      * @param array $errors
      * @return void
      */
@@ -70,7 +68,6 @@ trait ValidatesFileTrait
     /**
      * Validate that file extension matches the MIME type
      *
-     * @param UploadedFile $file
      * @param array $errors
      * @return void
      */
@@ -98,7 +95,6 @@ trait ValidatesFileTrait
     /**
      * Validate file extension against allowed extensions
      *
-     * @param UploadedFile $file
      * @param array $errors
      * @return void
      */
@@ -116,7 +112,6 @@ trait ValidatesFileTrait
     /**
      * Validate PDF files for dangerous content
      *
-     * @param UploadedFile $file
      * @param array $errors
      * @return void
      */

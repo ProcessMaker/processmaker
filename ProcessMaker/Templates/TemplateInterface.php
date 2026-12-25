@@ -13,7 +13,6 @@ interface TemplateInterface
     /**
      * Summary of save
      * @param mixed $request
-     * @return JsonResponse
      */
     public function save($request) : JsonResponse;
 

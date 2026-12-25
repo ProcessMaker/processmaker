@@ -86,10 +86,6 @@ class CallActivity implements CallActivityInterface
     /**
      * Complete the subprocess
      *
-     * @param TokenInterface $token
-     * @param ExecutionInstanceInterface $closedInstance
-     * @param ExecutionInstanceInterface $instance
-     *
      * @return CallActivity
      */
     protected function completeSubprocess(TokenInterface $token, ExecutionInstanceInterface $closedInstance, ExecutionInstanceInterface $instance)
@@ -172,9 +168,7 @@ class CallActivity implements CallActivityInterface
     /**
      * Catch a subprocess error
      *
-     * @param TokenInterface $token
      * @param ErrorInterface|null $error
-     * @param ExecutionInstanceInterface $instance
      *
      * @return CallActivity
      */
@@ -263,9 +257,6 @@ class CallActivity implements CallActivityInterface
     /**
      * Load tokens from array. And Link to the subprocess if exists.
      *
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     *
      * @return $this
      */
     public function addToken(ExecutionInstanceInterface $instance, TokenInterface $token)
@@ -282,9 +273,6 @@ class CallActivity implements CallActivityInterface
 
     /**
      * Synchronize two process instances
-     *
-     * @param ExecutionInstanceInterface $instance
-     * @param ExecutionInstanceInterface $currentInstance
      */
     private function synchronizeInstances(ExecutionInstanceInterface $instance, ExecutionInstanceInterface $currentInstance)
     {

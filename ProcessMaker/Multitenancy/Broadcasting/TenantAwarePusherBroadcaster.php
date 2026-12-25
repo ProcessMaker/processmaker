@@ -36,7 +36,6 @@ class TenantAwarePusherBroadcaster extends PusherBroadcaster
     }
 
     /**
-     * @param  array  $channels
      * @return array
      */
     protected function formatChannels(array $channels)

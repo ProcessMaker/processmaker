@@ -41,8 +41,6 @@ trait HasControllerAddons
     /**
      * Register a controller addon
      *
-     * @param array $config
-     *
      * @return void
      */
     public static function registerAddon(array $config)

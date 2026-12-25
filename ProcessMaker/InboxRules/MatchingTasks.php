@@ -14,11 +14,6 @@ use ProcessMaker\Models\ProcessRequestToken;
  */
 class MatchingTasks
 {
-    /**
-     * @param  ProcessRequestToken  $task
-     *
-     * @return array
-     */
     public function matchingInboxRules(ProcessRequestToken $task): array
     {
         if (!$task || !$task->user_id) {
@@ -40,32 +35,16 @@ class MatchingTasks
         return $matchingInboxRules;
     }
 
-    /**
-     * @param $rule
-     *
-     * @return bool
-     */
     public function shouldSkipRule($rule): bool
     {
         return $this->isEndDatePast($rule);
     }
 
-    /**
-     * @param $rule
-     * @param $task
-     *
-     * @return bool
-     */
     public function matchesSavedSearch($rule, $task): bool
     {
         return $rule->saved_search_id !== null && $this->matchesResultInSavedSearch($rule, $task);
     }
 
-    /**
-     * @param  InboxRule  $inboxRule
-     *
-     * @return Collection
-     */
     public function get(InboxRule $inboxRule) : Collection
     {
         if ($savedSearch = $inboxRule->savedSearch) {
@@ -83,9 +62,6 @@ class MatchingTasks
     }
 
     /**
-     * @param $rule
-     * @param $task
-     *
      * @return mixed
      */
     public function matchesResultInSavedSearch($rule, $task)
@@ -97,8 +73,6 @@ class MatchingTasks
     }
 
     /**
-     * @param $task
-     *
      * @return mixed
      */
     public function queryInboxRules($task)
@@ -108,11 +82,6 @@ class MatchingTasks
             ->get();
     }
 
-    /**
-     * @param $rule
-     *
-     * @return bool
-     */
     public function isEndDatePast($rule) : bool
     {
         if ($rule->end_date && $rule->end_date->isPast()) {

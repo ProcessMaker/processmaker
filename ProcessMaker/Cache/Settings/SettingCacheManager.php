@@ -32,8 +32,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Determine and set the cache driver to use.
-     *
-     * @return void
      */
     private function setCacheDriver(): void
     {
@@ -48,9 +46,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Create a cache key for a setting.
-     *
-     * @param array $params
-     * @return string
      */
     public function createKey(array $params): string
     {
@@ -70,7 +65,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
      *
      * @param string $method
      * @param array $arguments
-     * @return mixed
      */
     public function __call($method, $arguments): mixed
     {
@@ -79,11 +73,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Get a value from the settings cache.
-     *
-     * @param string $key
-     * @param mixed $default
-     *
-     * @return mixed
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -108,11 +97,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Resolve a setting from L1, then Redis, then the loader (typically DB).
-     *
-     * @param string $key
-     * @param callable $loader
-     *
-     * @return mixed
      */
     public function resolve(string $key, callable $loader): mixed
     {
@@ -255,11 +239,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
     /**
      * Get a value from the settings cache, or store the value from the callback if the key exists.
      *
-     * @param string $key
-     * @param callable $callback
-     *
-     * @return mixed
-     *
      * @throws \InvalidArgumentException
      */
     public function getOrCache(string $key, callable $callback): mixed
@@ -291,12 +270,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
      * The per-key generation is advanced before the Redis write so the envelope is
      * stamped with the new version. Concurrent resolve() fills stamped with the
      * previous generation are ignored by readers.
-     *
-     * @param string $key
-     * @param mixed $value
-     * @param null|int|\DateInterval $ttl
-     *
-     * @return bool
      */
     public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
     {
@@ -313,10 +286,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Delete a value from the settings cache.
-     *
-     * @param string $key
-     *
-     * @return bool
      */
     public function delete(string $key): bool
     {
@@ -330,8 +299,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Clear the settings cache.
-     *
-     * @return bool
      */
     public function clear(): bool
     {
@@ -344,10 +311,7 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
     /**
      * Remove items from the settings cache by a given pattern.
      *
-     * @param string $pattern
-     *
      * @throws \Exception
-     * @return void
      */
     public function clearBy(string $pattern): void
     {
@@ -373,10 +337,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Check if a value exists in the settings cache.
-     *
-     * @param string $key
-     *
-     * @return bool
      */
     public function has(string $key): bool
     {
@@ -395,10 +355,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Check if a value is missing from the settings cache.
-     *
-     * @param string $key
-     *
-     * @return bool
      */
     public function missing(string $key): bool
     {
@@ -413,8 +369,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
      * bump_epoch=true for hard invalidations (e.g. deleted settings).
      *
      * @param array $params
-     *
-     * @return void
      */
     public function invalidate($params): void
     {

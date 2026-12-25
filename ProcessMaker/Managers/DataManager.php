@@ -28,9 +28,6 @@ class DataManager
     /**
      * Update data through a $token
      *
-     * @param ProcessRequestToken $token
-     * @param array $data
-     *
      * @return void
      */
     public function updateData(ProcessRequestToken $token, array $data)
@@ -77,9 +74,6 @@ class DataManager
     /**
      * Load magic variable _user
      *
-     * @param array $data
-     * @param ProcessRequestToken $token
-     *
      * @return array
      */
     private function loadUserData(array $data = [], ProcessRequestToken $token = null)
@@ -102,9 +96,7 @@ class DataManager
     /**
      * Load data that $token can see in the $request
      *
-     * @param array $data
      * @param ProcessRequestToken|null $token
-     * @param bool $whenTokenSaved
      *
      * @return array
      */

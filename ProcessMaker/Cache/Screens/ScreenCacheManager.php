@@ -47,7 +47,6 @@ class ScreenCacheManager implements CacheInterface
      *
      * @param string $key Screen cache key
      * @param mixed $default Default value
-     * @return mixed
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -65,7 +64,6 @@ class ScreenCacheManager implements CacheInterface
      * @param string $key Screen cache key
      * @param callable $callback Callback to generate screen content
      * @param null|int|\DateInterval $ttl Time to live
-     * @return mixed
      */
     public function getOrCache(string $key, callable $callback, null|int|\DateInterval $ttl = null): mixed
     {
@@ -92,7 +90,6 @@ class ScreenCacheManager implements CacheInterface
      * @param string $key Screen cache key
      * @param mixed $value Compiled screen content
      * @param null|int|\DateInterval $ttl Time to live
-     * @return bool
      */
     public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
     {
@@ -105,7 +102,6 @@ class ScreenCacheManager implements CacheInterface
      * Delete a screen from cache
      *
      * @param string $key Screen cache key
-     * @return bool
      */
     public function delete(string $key): bool
     {
@@ -114,8 +110,6 @@ class ScreenCacheManager implements CacheInterface
 
     /**
      * Clear all screen caches
-     *
-     * @return bool
      */
     public function clear(): bool
     {
@@ -126,7 +120,6 @@ class ScreenCacheManager implements CacheInterface
      * Check if screen exists in cache
      *
      * @param string $key Screen cache key
-     * @return bool
      */
     public function has(string $key): bool
     {
@@ -137,7 +130,6 @@ class ScreenCacheManager implements CacheInterface
      * Check if screen is missing
      *
      * @param string $key Screen cache key
-     * @return bool
      */
     public function missing(string $key): bool
     {
@@ -148,7 +140,6 @@ class ScreenCacheManager implements CacheInterface
      * Invalidate all cache entries for a specific screen
      * @param int $screenId Screen ID
      * @param string $language Language code
-     * @return bool
      */
     public function invalidate($params): void
     {

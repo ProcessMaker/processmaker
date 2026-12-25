@@ -53,8 +53,6 @@ class UpgradeServiceProvider extends ServiceProvider implements DeferrableProvid
 
     /**
      * Register upgrade service event listeners
-     *
-     * @return void
      */
     public function registerListeners(): void
     {

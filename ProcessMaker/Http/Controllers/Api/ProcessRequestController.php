@@ -64,7 +64,6 @@ class ProcessRequestController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
      * @param bool $getTotal used by Saved Search package to only return a total count instead of actual results
      * @param User $user used by Saved Search package to return accurate counts
      *
@@ -264,8 +263,6 @@ class ProcessRequestController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param ProcessRequest $request
-     *
      * @return Response
      *
      * @OA\Get(
@@ -299,10 +296,6 @@ class ProcessRequestController extends Controller
     /**
      * Retry the service, script, and other tasks for a given request
      *
-     * @param  ProcessRequest  $request
-     * @param  Request  $httpRequest
-     *
-     * @return JsonResponse
      * @throws AuthorizationException
      * @throws ValidationException
      */
@@ -356,7 +349,6 @@ class ProcessRequestController extends Controller
     /**
      * Update a request
      *
-     * @param ProcessRequest $request
      * @param Request|ProcessRequest $httpRequest
      *
      * @return ResponseFactory|Response
@@ -452,8 +444,6 @@ class ProcessRequestController extends Controller
     /**
      * Delete a request
      *
-     * @param ProcessRequest $request
-     *
      * @return ResponseFactory|Response
      *
      * @OA\Delete(
@@ -505,10 +495,6 @@ class ProcessRequestController extends Controller
 
     /**
      * Get the ids of all the descendant (subprocess) requests of a request.
-     *
-     * @param int $requestId
-     *
-     * @return array
      */
     private function getDescendantRequestIds(int $requestId): array
     {
@@ -528,7 +514,6 @@ class ProcessRequestController extends Controller
     /**
      * Trigger a intermediate catch event
      *
-     * @param ProcessRequest $request
      * @param string $event
      * @return void
      *
@@ -664,7 +649,6 @@ class ProcessRequestController extends Controller
     /**
      * Cancel all tokens of request.
      *
-     * @param ProcessRequest $request
      * @throws Throwable
      */
     private function cancelRequestToken(ProcessRequest $request)
@@ -695,7 +679,6 @@ class ProcessRequestController extends Controller
     /**
      * Manually complete a request
      *
-     * @param ProcessRequest $request
      * @throws Throwable
      */
     private function completeRequest(ProcessRequest $request)
@@ -846,9 +829,6 @@ class ProcessRequestController extends Controller
     /**
      * Retrieve the screens requested for a given process request.
      *
-     * @param  Request  $httpRequest
-     * @param  ProcessRequest  $request
-     *
      * @return ApiCollection
      */
     public function screenRequested(Request $httpRequest, ProcessRequest $request)
@@ -914,8 +894,6 @@ class ProcessRequestController extends Controller
 
     /**
      * This endpoint returns the destination of the last end event of a process request
-     *
-     * @param ProcessRequest $request
      */
     public function endEventDestination(ProcessRequest $request)
     {
@@ -935,8 +913,6 @@ class ProcessRequestController extends Controller
 
     /**
      * This endpoint returns requests by case number
-     *
-     * @param Request $request
      *
      * @return ApiCollection
      */
@@ -981,8 +957,6 @@ class ProcessRequestController extends Controller
 
     /**
      * This endpoint returns the parent request by case number
-     *
-     * @param Request $request
      *
      * @return ApiCollection
      */

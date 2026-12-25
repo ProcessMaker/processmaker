@@ -17,8 +17,6 @@ class MessageEventDefinition extends Base
     /**
      * Implement the event definition behavior when an event is triggered.
      *
-     * @param EventDefinitionInterface $event
-     * @param FlowNodeInterface $target
      * @param ExecutionInstanceInterface|null $targetRequest
      * @param TokenInterface|null $token
      *

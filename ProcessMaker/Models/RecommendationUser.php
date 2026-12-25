@@ -27,8 +27,6 @@ class RecommendationUser extends ProcessMakerModel
 
     /**
      * Checks of the dismissed_until timestamp has passed
-     *
-     * @return bool
      */
     public function isExpired(): bool
     {
@@ -41,8 +39,6 @@ class RecommendationUser extends ProcessMakerModel
 
     /**
      * Dismiss this user's recommendation for the given amount of time
-     *
-     * @return void
      */
     public function dismiss(): void
     {

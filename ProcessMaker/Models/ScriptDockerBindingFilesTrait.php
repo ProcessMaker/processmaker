@@ -19,8 +19,6 @@ trait ScriptDockerBindingFilesTrait
     /**
      * Run a command in a docker container.
      *
-     * @param array $options
-     *
      * @return array
      * @throws \RuntimeException
      */

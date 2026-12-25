@@ -182,8 +182,6 @@ class CasesController extends Controller
 
     /**
      * Translates the summary screen strings
-     * @param ProcessRequest $request
-     * @return void
      */
     public function summaryScreenTranslation(ProcessRequest $request): void
     {
@@ -226,9 +224,6 @@ class CasesController extends Controller
 
     /**
      * Get stage information based on request status
-     *
-     * @param ProcessRequest $request
-     * @return array
      */
     private function getStageInfoByStatus(ProcessRequest $request): array
     {

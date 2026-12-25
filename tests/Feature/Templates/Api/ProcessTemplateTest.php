@@ -449,11 +449,7 @@ class ProcessTemplateTest extends TestCase
     /**
      * Get asset manifest.
      *
-     * @param string $type
-     *
      * @param Request $request
-     *
-     * @return array
      */
     public function getManifest(string $type, int $id) : array
     {
