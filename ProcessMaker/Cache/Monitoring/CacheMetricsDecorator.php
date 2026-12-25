@@ -204,9 +204,6 @@ class CacheMetricsDecorator implements CacheInterface
 
     /**
      * Get a value from the cache or store it if it doesn't exist.
-     *
-     * @param string $key
-     * @param callable $callback
      */
     public function getOrCache(string $key, callable $callback): mixed
     {

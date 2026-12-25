@@ -16,9 +16,6 @@ class ScriptsInProcess
     /**
      * Get scripts used in a process
      *
-     * @param Process $process
-     * @param array $scripts
-     *
      * @return array
      */
     public function referencesToExport(Process $process, array $scripts = [])
@@ -41,9 +38,6 @@ class ScriptsInProcess
 
     /**
      * Update references used in an imported process
-     *
-     * @param Process $process
-     * @param array $references
      *
      * @return void
      */

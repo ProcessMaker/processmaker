@@ -50,8 +50,6 @@ class FormalExpression implements FormalExpressionInterface
 
     /**
      * Register a custom PM function
-     *
-     * @param callable $callable
      */
     public function registerPMFunction($name, callable $callable)
     {
@@ -287,8 +285,6 @@ class FormalExpression implements FormalExpressionInterface
     /**
      * Prepare the data for the FEEL evaluator
      *
-     * @param array $data
-     *
      * @return array
      */
     private function feelEncode(array $data)
@@ -380,7 +376,6 @@ class FormalExpression implements FormalExpressionInterface
      *
      * @param \ProcessMaker\Contracts\TemplateExpressionInterface $templateEngine
      * @param string $expression
-     * @param array $data
      *
      * @return bool
      *

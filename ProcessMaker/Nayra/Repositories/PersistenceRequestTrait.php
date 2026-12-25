@@ -15,8 +15,6 @@ trait PersistenceRequestTrait
 
     /**
      * Store data related to the event Process Instance Created
-     *
-     * @param array $transaction
      */
     public function persistInstanceCreated(array $transaction)
     {
@@ -31,8 +29,6 @@ trait PersistenceRequestTrait
 
     /**
      * Store data related to the event Process Instance Completed
-     *
-     * @param array $transaction
      */
     public function persistInstanceCompleted(array $transaction)
     {
@@ -53,8 +49,6 @@ trait PersistenceRequestTrait
 
     /**
      * Store collaboration data
-     *
-     * @param array $transaction
      */
     public function persistInstanceCollaboration(array $transaction)
     {
@@ -70,8 +64,6 @@ trait PersistenceRequestTrait
 
     /**
      * Store data related to the event Process Instance Updated
-     *
-     * @param array $transaction
      */
     public function persistInstanceUpdated(array $transaction)
     {

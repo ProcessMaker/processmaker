@@ -50,8 +50,6 @@ class RollbackProcessRequest
     /**
      * Return the last task if its status was failing.
      * We may need to update this logic later.
-     *
-     * @param ProcessRequest $processRequest
      */
     public function getErrorTask(ProcessRequest $processRequest) : ?ProcessRequestToken
     {

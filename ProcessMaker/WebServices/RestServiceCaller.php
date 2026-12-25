@@ -12,9 +12,6 @@ class RestServiceCaller implements WebServiceCallerInterface
 {
     private $client;
 
-    /**
-     * @param $client
-     */
     public function __construct($client)
     {
         $this->client = $client;

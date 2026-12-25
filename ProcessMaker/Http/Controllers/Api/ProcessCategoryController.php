@@ -92,8 +92,6 @@ class ProcessCategoryController extends Controller
     /**
      * Display the specified Process category.
      *
-     * @param ProcessCategory $processCategory
-     *
      * @return \Illuminate\Http\JsonResponse
      *     * @OA\Get(
      *     path="/process_categories/{process_category_id}",
@@ -123,8 +121,6 @@ class ProcessCategoryController extends Controller
 
     /**
      * Store a newly created Process Category in storage
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      *
@@ -160,9 +156,6 @@ class ProcessCategoryController extends Controller
 
     /**
      * Updates the current element
-     *
-     * @param Request $request
-     * @param ProcessCategory $processCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *      * @OA\Put(
@@ -207,8 +200,6 @@ class ProcessCategoryController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param ProcessCategory $processCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *

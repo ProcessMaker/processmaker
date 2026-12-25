@@ -68,7 +68,6 @@ class ProcessPatternsTest extends TestCase
      * Tests the bpmn process completing all active tasks
      *
      * @param string $bpmnFile
-     * @param array $tests
      *
      * @return array
      */

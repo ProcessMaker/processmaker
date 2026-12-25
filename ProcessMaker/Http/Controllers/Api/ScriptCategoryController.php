@@ -99,8 +99,6 @@ class ScriptCategoryController extends Controller
     /**
      * Display the specified script category.
      *
-     * @param ScriptCategory $scriptCategory
-     *
      * @return \Illuminate\Http\JsonResponse
      *
      * @OA\Get(
@@ -131,8 +129,6 @@ class ScriptCategoryController extends Controller
 
     /**
      * Store a newly created Script Category in storage
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      * @throws \Throwable
@@ -165,9 +161,6 @@ class ScriptCategoryController extends Controller
 
     /**
      * Updates the current element
-     *
-     * @param Request $request
-     * @param ScriptCategory $scriptCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Throwable
@@ -208,8 +201,6 @@ class ScriptCategoryController extends Controller
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param ScriptCategory $scriptCategory
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Exception

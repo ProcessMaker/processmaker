@@ -21,8 +21,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Process a single language's PHP translation files
-     *
-     * @param string $languageCode
      */
     protected function processLanguageFile(string $languageCode): array
     {
@@ -77,9 +75,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Process a single PHP translation file
-     *
-     * @param string $languageCode
-     * @param string $filename
      */
     private function processPhpFile(string $languageCode, string $filename): array
     {
@@ -189,8 +184,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Parse PHP array from file content
-     *
-     * @param string $content
      */
     private function parsePhpArray(string $content): ?array
     {
@@ -216,9 +209,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Generate PHP array content
-     *
-     * @param array $translations
-     * @param string $originalContent
      */
     private function generatePhpArray(array $translations, string $originalContent): string
     {
@@ -247,7 +237,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      * Format PHP value for output (handles strings and arrays)
      *
      * @param mixed $value
-     * @param int $indentLevel
      */
     private function formatPhpValue($value, int $indentLevel = 0): string
     {
@@ -260,9 +249,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Format PHP array for output
-     *
-     * @param array $array
-     * @param int $indentLevel
      */
     private function formatPhpArray(array $array, int $indentLevel = 0): string
     {
@@ -284,8 +270,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Escape PHP string for output
-     *
-     * @param string $string
      */
     private function escapePhpString(string $string): string
     {
@@ -294,9 +278,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 
     /**
      * Copy PHP file from resources-core to destination
-     *
-     * @param string $languageCode
-     * @param string $filename
      */
     private function copyPhpFileFromResourcesCore(string $languageCode, string $filename): bool
     {

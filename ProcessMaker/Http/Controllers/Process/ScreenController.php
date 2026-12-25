@@ -23,7 +23,6 @@ class ScreenController extends Controller
     /**
      * Get the list of screens
      *
-     * @param Request $request
      * @return Factory|View
      */
     public function index(Request $request)
@@ -75,8 +74,6 @@ class ScreenController extends Controller
     /**
      * Get page edit
      *
-     * @param Screen $screen
-     *
      * @return Factory|View
      */
     public function edit(Screen $screen)
@@ -103,8 +100,6 @@ class ScreenController extends Controller
     /**
      * Get page export
      *
-     * @param Screen $screen
-     *
      * @return Factory|View
      */
     public function export(Screen $screen)
@@ -114,8 +109,6 @@ class ScreenController extends Controller
 
     /**
      * Get page import
-     *
-     * @param Screen $screen
      *
      * @return Factory|View
      */
@@ -127,7 +120,6 @@ class ScreenController extends Controller
     /**
      * Download the JSON definition of the screen
      *
-     * @param Screen $screen
      * @param string $key
      *
      * @return stream

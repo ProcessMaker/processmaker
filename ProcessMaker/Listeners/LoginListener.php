@@ -11,8 +11,6 @@ class LoginListener
 {
     /**
      * Updated the user "loggedin_at" attribute
-     *
-     * @param  Login  $event
      */
     public function handle(Login $event): void
     {

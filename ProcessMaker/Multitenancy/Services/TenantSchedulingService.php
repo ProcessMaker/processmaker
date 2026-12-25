@@ -13,8 +13,6 @@ class TenantSchedulingService
     /**
      * Register scheduled tasks for a specific tenant.
      *
-     * @param Schedule $schedule
-     * @param Tenant $tenant
      * @return void
      */
     public function registerScheduledTasksForTenant(Schedule $schedule, Tenant $tenant)
@@ -51,9 +49,6 @@ class TenantSchedulingService
     /**
      * Create a scheduled event for a tenant command.
      *
-     * @param Schedule $schedule
-     * @param Tenant $tenant
-     * @param string $command
      * @return \Illuminate\Console\Scheduling\Event
      */
     protected function createScheduledEvent(Schedule $schedule, Tenant $tenant, string $command)
@@ -71,7 +66,6 @@ class TenantSchedulingService
      * Apply frequency settings to a scheduled event.
      *
      * @param \Illuminate\Console\Scheduling\Event $event
-     * @param array $settings
      * @return void
      */
     protected function applyScheduleFrequency($event, array $settings)
@@ -110,7 +104,6 @@ class TenantSchedulingService
      * Apply additional options to a scheduled event.
      *
      * @param \Illuminate\Console\Scheduling\Event $event
-     * @param array $settings
      * @return void
      */
     protected function applyScheduleOptions($event, array $settings)

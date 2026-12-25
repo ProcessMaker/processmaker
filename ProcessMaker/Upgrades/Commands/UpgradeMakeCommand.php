@@ -41,7 +41,6 @@ class UpgradeMakeCommand extends BaseCommand
      * Create a new migration install command instance.
      *
      * @param  \Illuminate\Database\Migrations\MigrationCreator  $creator
-     * @param  \Illuminate\Support\Composer  $composer
      * @return void
      */
     public function __construct(UpgradeCreator $creator, Composer $composer)

@@ -353,8 +353,6 @@ class LoginController extends Controller
      * Handle a login request to the application.
      * Overrides the original login action.
      *
-     * @param  Request $request
-     * @param  User $user
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\Http\JsonResponse
      *
      * @throws ValidationException

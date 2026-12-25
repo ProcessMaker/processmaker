@@ -90,8 +90,6 @@ class Media extends MediaLibraryModel
     /**
      * Validation rules
      *
-     * @param $existing
-     *
      * @return array
      */
     public static function rules($existing = null)
@@ -219,7 +217,6 @@ class Media extends MediaLibraryModel
     /**
      * Save the media related to the Process
      *
-     * @param  Process $process
      * @param array $properties
      * @param string $key
      * @param string $mediaType
@@ -268,7 +265,6 @@ class Media extends MediaLibraryModel
     /**
      * getFilesRequest
      *
-     * @param  ProcessRequest $request
      * @return Collection | Media
      */
     public static function getFilesRequest(ProcessRequest $request, $id = null)

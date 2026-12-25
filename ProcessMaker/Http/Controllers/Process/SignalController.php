@@ -16,8 +16,6 @@ class SignalController extends Controller
     /**
      * Get the list of signals
      *
-     * @param Request $request
-     *
      * @return Factory|View
      */
     public function index(Request $request)

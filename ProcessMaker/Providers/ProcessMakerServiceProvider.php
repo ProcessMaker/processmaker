@@ -543,9 +543,6 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
     /**
      * Set the boot time for service providers.
-     *
-     * @param string $package
-     * @param float $time
      */
     public static function setPackageBootStart(string $package, float $time): void
     {

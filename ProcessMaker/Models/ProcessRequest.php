@@ -226,8 +226,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Boot the model as a process instance.
-     *
-     * @param array $argument
      */
     public function __construct(array $argument = [])
     {
@@ -328,7 +326,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      * Check is user can claim an active self service task.
      *
      * @link https://processmaker.atlassian.net/browse/FOUR-4126
-     * @param User $user
      * @return bool
      */
     public function canUserClaimASelfServiceTask(User $user)
@@ -476,8 +473,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     /**
      * Filter processes with a string
      *
-     * @param $query
-     *
      * @param $filter string
      */
     public function scopeFilter($query, $filter)
@@ -509,8 +504,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     /**
      * Filter process started with user
      *
-     * @param $query
-     *
      * @param $id User id
      */
     public function scopeStartedMe($query, $id)
@@ -520,8 +513,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Filter process not completed
-     *
-     * @param $query
      */
     public function scopeInProgress($query)
     {
@@ -530,8 +521,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Filter process completed
-     *
-     * @param $query
      */
     public function scopeCompleted($query)
     {
@@ -542,8 +531,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Filter process not completed
-     *
-     * @param $query
      */
     public function scopeNotCompleted($query)
     {
@@ -591,9 +578,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Records an error occurred during the execution of the process.
-     *
-     * @param Throwable $exception
-     * @param FlowElementInterface $element
      */
     public function logError(Throwable $exception, FlowElementInterface $element = null)
     {
@@ -1120,10 +1104,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
     /**
      * Evaluate the case title mustache expression
-     *
-     * @param string $mustacheTitle
-     * @param array $data
-     * @param bool $formatted
      */
     public function evaluateCaseTitle(string $mustacheTitle, array $data, bool $formatted = false): string
     {
@@ -1255,7 +1235,6 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
     /**
      * Get the IDs of the active tokens for a process request
      *
-     * @param ProcessRequest $processRequest
      * @return array Array of active tokens IDs
      */
     public static function getActiveTokens(self $processRequest)

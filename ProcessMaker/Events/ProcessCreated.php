@@ -22,8 +22,6 @@ class ProcessCreated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Process $process
      */
     public function __construct(Process $process, string $typeCreation = '')
     {

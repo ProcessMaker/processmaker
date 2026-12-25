@@ -201,8 +201,6 @@ class ProcessSeeder extends Seeder
     /**
      * Format name without spaces and to lowercase
      *
-     * @param $name
-     *
      * @return string
      */
     private function formatName($name)
@@ -236,8 +234,6 @@ class ProcessSeeder extends Seeder
 
     /**
      * Get or create a group by name
-     *
-     * @param $name
      *
      * @return mixed
      */

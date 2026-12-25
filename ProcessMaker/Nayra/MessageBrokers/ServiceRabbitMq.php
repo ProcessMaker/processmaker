@@ -57,10 +57,6 @@ class ServiceRabbitMq
 
     /**
      * Send a message to a broker service
-     *
-     * @param string $subject
-     * @param string $collaborationId
-     * @param mixed $body
      */
     public function sendMessage(string $subject, string $collaborationId, mixed $body): void
     {
@@ -83,8 +79,6 @@ class ServiceRabbitMq
 
     /**
      * Receive a message from a broker service
-     *
-     * @param string $queueName
      */
     public function receiveMessage(string $queueName): string
     {
@@ -131,8 +125,6 @@ class ServiceRabbitMq
 
     /**
      * Store data
-     *
-     * @param array $transactions
      */
     private function storeData(array $transactions): void
     {

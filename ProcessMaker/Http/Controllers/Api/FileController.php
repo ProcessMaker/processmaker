@@ -33,8 +33,6 @@ class FileController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @OA\Get(
@@ -92,7 +90,6 @@ class FileController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\Response
      *
      * @OA\Post(
@@ -232,8 +229,6 @@ class FileController extends Controller
     /**
      * Get a single media file.
      *
-     * @param Media $file
-     *
      * @return ResponseFactory|Response
      *
      * @OA\Get(
@@ -266,7 +261,6 @@ class FileController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param Media $file
      * @return \Illuminate\Http\Response
      *
      * @OA\Get(
@@ -328,9 +322,6 @@ class FileController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  Request $request
-     * @param Media $file
-     *
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Media $file)
@@ -345,7 +336,6 @@ class FileController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param Media $file
      * @return \Illuminate\Http\Response
      *
      * @internal param int $id

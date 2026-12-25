@@ -41,7 +41,6 @@ class ExportManager
      *
      * @param string $modelClass
      * @param ProcessMakerModel $owner
-     * @param array $references
      *
      * @return array
      */
@@ -59,10 +58,6 @@ class ExportManager
 
     /**
      * Review all the dependencies of the $owner
-     *
-     * @param ProcessMakerModel $owner
-     * @param array $references
-     * @param array $reviewed
      *
      * @return array
      */
@@ -98,7 +93,6 @@ class ExportManager
      * Update references for a given model
      *
      * @param ProcesssMakerModel $model
-     * @param array $newReferences
      *
      * @return ProcessMakerModel
      */
@@ -144,8 +138,6 @@ class ExportManager
 
     /**
      * Remove duplicated items
-     *
-     * @param array $array
      *
      * @return array
      */

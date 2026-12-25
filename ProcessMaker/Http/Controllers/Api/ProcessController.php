@@ -84,8 +84,6 @@ class ProcessController extends Controller
     /**
      * Get list Process
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @OA\Get(
@@ -257,8 +255,6 @@ class ProcessController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param int $processId
-     *
      * @return Response
      *
      * @OA\Get(
@@ -305,8 +301,6 @@ class ProcessController extends Controller
 
     /**
      * Display the specified resource.
-     *
-     * @param $process
      *
      * @return Response
      *
@@ -374,8 +368,6 @@ class ProcessController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Http\JsonResponse
      *
@@ -477,8 +469,6 @@ class ProcessController extends Controller
     /**
      * Updates the current element.
      *
-     * @param ProcessUpdateRequest $request
-     * @param Process $process
      * @return ResponseFactory|Response
      *
      * @throws Throwable
@@ -729,8 +719,6 @@ class ProcessController extends Controller
 
     /**
      * Validate the structure of stages.
-     *
-     * @param array $stages
      */
     private function validateStagesStructure(array $stages): bool
     {
@@ -816,8 +804,6 @@ class ProcessController extends Controller
     /**
      * Update draft process.
      *
-     * @param Request $request
-     * @param Process $process
      * @return ResponseFactory|Response
      *
      * @throws Throwable
@@ -974,8 +960,6 @@ class ProcessController extends Controller
     /**
      * Validates the Bpmn content that comes in the request.
      * Returns the list of errors found.
-     *
-     * @param Request $request
      */
     private function validateBpmn(Request $request): array
     {
@@ -1064,8 +1048,6 @@ class ProcessController extends Controller
 
     /**
      * Returns the list of processes that the user can start.
-     *
-     * @param Request $request
      *
      * @return ApiCollection
      *
@@ -1193,7 +1175,6 @@ class ProcessController extends Controller
     /**
      * Reverses the soft delete of the element.
      *
-     * @param Request $request
      * @param Process $process
      * @return ResponseFactory|Response
      *
@@ -1244,8 +1225,6 @@ class ProcessController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param Process $process
-     *
      * @return ResponseFactory|Response
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -1283,8 +1262,6 @@ class ProcessController extends Controller
 
     /**
      * Export the specified process.
-     *
-     * @param $process
      *
      * @return Response
      *
@@ -1331,8 +1308,6 @@ class ProcessController extends Controller
     /**
      * Validate the specified process before importing.
      *
-     * @param $process
-     *
      * @return Response
      *
      * @OA\Post(
@@ -1378,8 +1353,6 @@ class ProcessController extends Controller
 
     /**
      * Import the specified process.
-     *
-     * @param $process
      *
      * @return Response
      *
@@ -1440,8 +1413,6 @@ class ProcessController extends Controller
 
     /**
      * Download the BPMN definition of a process
-     *
-     * @param $process
      *
      * @return Response
      *
@@ -1537,9 +1508,6 @@ class ProcessController extends Controller
 
     /**
      * Import Assignments of process.
-     *
-     * @param Process $process
-     * @param Request $request
      *
      * @return resource
      *
@@ -1686,9 +1654,6 @@ class ProcessController extends Controller
     /**
      * Trigger an start event within a process.
      *
-     * @param Process $process
-     * @param Request $request
-     *
      * @return ProcessRequests
      *
      * @OA\Post(
@@ -1769,9 +1734,6 @@ class ProcessController extends Controller
     /**
      * Get the where array to filter the resources.
      *
-     * @param Request $request
-     * @param array $searchableColumns
-     *
      * @return array
      */
     protected function getRequestFilterBy(Request $request, array $searchableColumns)
@@ -1830,9 +1792,6 @@ class ProcessController extends Controller
     /**
      * check if currentUser is member of a group
      *
-     * @param int $groupId
-     * @param Request $request
-     *
      * @return bool
      */
     protected function checkUsersGroup(int $groupId, Request $request)
@@ -1875,8 +1834,6 @@ class ProcessController extends Controller
     /**
      * Get included relationships.
      *
-     * @param Request $request
-     *
      * @return array
      */
     protected function getRequestSortBy(Request $request, $default)
@@ -1890,8 +1847,6 @@ class ProcessController extends Controller
     /**
      * Get included relationships.
      *
-     * @param Request $request
-     *
      * @return array
      */
     protected function getRequestInclude(Request $request)
@@ -1903,8 +1858,6 @@ class ProcessController extends Controller
 
     /**
      * Get select fields for simplified_data_for_selector.
-     *
-     * @param Request $request
      *
      * @return array
      */
@@ -1919,7 +1872,6 @@ class ProcessController extends Controller
      * Get the size of the page.
      * per_page=# (integer, the page requested) (Default: 10).
      *
-     * @param Request $request
      * @return type
      */
     protected function getPerPage(Request $request)
@@ -2052,7 +2004,6 @@ class ProcessController extends Controller
 
     /**
      * Delete a image by UUID and collection name
-     * @param Process $process
      * @param string $uuid
      * @param string $collectionName
      * @return bool

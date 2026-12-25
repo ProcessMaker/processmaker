@@ -595,9 +595,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     /**
      * Get the user to whom to assign a task.
      *
-     * @param ActivityInterface $activity
-     * @param ProcessRequestToken $token
-     *
      * @return User
      */
     public function getNextUser(ActivityInterface $activity, ProcessRequestToken $token)
@@ -686,12 +683,9 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     /**
      * If user assignment is not valid reassign to Process Manager
      *
-     * @param ProcessRequest $request
-     * @param ActivityInterface $activity
      * @param string $assignmentType
      * @param bool $escalateToManager
      * @param User|null $user
-     * @param ProcessRequestToken $token
      *
      * @return User|null
      */
@@ -987,8 +981,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      * Evaluates each expression rule and returns the list of groups and users
      * that can be assigned to
      *
-     * @param $activity
-     * @param $token
      * @return array
      */
     public function getAssigneesFromExpressionRules($activity, $token)
@@ -1069,7 +1061,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      * - requester: would assign it to the Process Manager.
      * - process_manager: would assign it to the same Process Manager.
      *
-     * @param ProcessRequestToken $processRequestToken
      * @return array Array of user IDs, always returns a flat array (never nested)
      */
     public function getAssignableUsersByAssignmentType(ProcessRequestToken $processRequestToken): array
@@ -1132,7 +1123,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      * Get a consolidated list of users within groups.
      *
      * @param mixed $group_id
-     * @param array $users
      *
      * @return array
      */
@@ -1335,8 +1325,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     /**
      * Get node element attributes
      *
-     * @param DOMElement $node
-     *
      * @return array
      */
     private function nodeAttributes(DOMElement $node)
@@ -1460,9 +1448,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
 
     /**
      * Get the requester of the current token
-     *
-     * @param $token
-     * @param $activity
      *
      * @return int|null $user_id
      * @throws TaskDoesNotHaveRequesterException
@@ -1705,7 +1690,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     /**
      * Validates a call activity configuration.
      *
-     * @param CallActivity $callActivity
      * @throw \Exception if the call activity is not properly configured.
      */
     private function validateCallActivity(CallActivity $callActivity)
@@ -1887,8 +1871,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
 
     /**
      * Filter settings with a string
-     *
-     * @param $query
      *
      * @param $filter string
      */

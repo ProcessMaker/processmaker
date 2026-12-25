@@ -82,8 +82,6 @@ class HandleEndEventRedirect extends HandleRedirectListener
 
     /**
      * Check if the request is a subprocess
-     *
-     * @param ProcessRequest|null $request
      */
     private function isSubprocess(?ProcessRequest $request): bool
     {
@@ -98,9 +96,6 @@ class HandleEndEventRedirect extends HandleRedirectListener
 
     /**
      * Handle the redirection for the main process
-     *
-     * @param ProcessRequest $request
-     * @param ProcessCompleted $event
      */
     private function handleMainProcessRedirect(ProcessRequest $request, ProcessCompleted $event): void
     {

@@ -53,8 +53,6 @@ class SyncTranslations extends Command
 
     /**
      * Display JSON translation results in a table format
-     *
-     * @param array $results
      */
     private function displayJsonResults(array $results): void
     {
@@ -102,8 +100,6 @@ class SyncTranslations extends Command
 
     /**
      * Display PHP translation results in a table format
-     *
-     * @param array $results
      */
     private function displayPhpResults(array $results): void
     {
@@ -140,8 +136,6 @@ class SyncTranslations extends Command
 
     /**
      * Format action for display
-     *
-     * @param string $action
      */
     private function formatAction(string $action): string
     {

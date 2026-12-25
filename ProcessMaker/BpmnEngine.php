@@ -52,7 +52,6 @@ class BpmnEngine implements EngineInterface
     /**
      * Test engine constructor.
      *
-     * @param RepositoryInterface $repository
      * @param EventBusInterface $dispatcher
      */
     public function __construct(RepositoryInterface $repository, $dispatcher)
@@ -72,8 +71,6 @@ class BpmnEngine implements EngineInterface
     }
 
     /**
-     * @param EventBusInterface $dispatcher
-     *
      * @return $this
      */
     public function setDispatcher(EventBusInterface $dispatcher)
@@ -97,8 +94,6 @@ class BpmnEngine implements EngineInterface
     }
 
     /**
-     * @param RepositoryInterface $repository
-     *
      * @return $this
      */
     public function setRepository(RepositoryInterface $repository)
@@ -110,8 +105,6 @@ class BpmnEngine implements EngineInterface
 
     /**
      * Load an execution instance from an external storage.
-     *
-     * @param ProcessRequest $instance
      *
      * @return ExecutionInstanceInterface|null
      */
@@ -143,7 +136,6 @@ class BpmnEngine implements EngineInterface
     /**
      * Load a process definitin to the engine
      *
-     * @param BpmnDocument $definitions
      * @return void
      */
     public function loadProcessDefinitions(BpmnDocument $definitions)

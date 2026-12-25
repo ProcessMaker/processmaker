@@ -41,8 +41,6 @@ class RestConfigBuilder implements Contracts\WebServiceConfigBuilderInterface
     /**
      * Prepare data to be used in body (mustache)
      *
-     * @param array $requestData
-     * @param array $outboundConfig
      * @param string $type PARAM HEADER BODY
      * @param array $data initial data
      *

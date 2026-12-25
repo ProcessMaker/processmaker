@@ -122,8 +122,6 @@ class Script extends ProcessMakerModel implements ScriptInterface
     /**
      * Validation rules
      *
-     * @param $existing
-     *
      * @return array
      */
     public static function rules($existing = null)
@@ -160,9 +158,6 @@ class Script extends ProcessMakerModel implements ScriptInterface
 
     /**
      * Executes a script given a configuration and data input.
-     *
-     * @param array $data
-     * @param array $config
      */
     public function runScript(array $data, array $config, $tokenId = '', $timeout = null, $sync = 1, $metadata = [])
     {
@@ -410,8 +405,6 @@ class Script extends ProcessMakerModel implements ScriptInterface
 
     /**
      * Filter settings with a string
-     *
-     * @param $query
      *
      * @param $filter string
      */

@@ -50,8 +50,6 @@ trait InteractsWithRawFilter
 
     /**
      * Determine if the value is using the raw() function
-     *
-     * @param  string  $value
      */
     public function containsRawValue(string $value): bool
     {
@@ -81,8 +79,6 @@ trait InteractsWithRawFilter
 
     /**
      * Remove the initial "row(" and the final ")" to unwrap the filter value
-     *
-     * @param  string  $value
      */
     protected function unwrapRawValue(string $value): string
     {

@@ -10,9 +10,6 @@ use Throwable;
  */
 class SyntaxErrorException extends Exception
 {
-    /**
-     * @param Throwable $previous
-     */
     public function __construct(Throwable $previous, String $body, $data)
     {
         $message = $previous->getMessage();

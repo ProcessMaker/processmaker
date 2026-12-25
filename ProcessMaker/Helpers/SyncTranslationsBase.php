@@ -33,8 +33,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Create a backup of a file before modification
-     *
-     * @param string $filepath
      */
     protected function createBackup(string $filepath): bool
     {
@@ -53,8 +51,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Clean up old backup files, keeping only the most recent MAX_BACKUPS
-     *
-     * @param string $filepath
      */
     protected function cleanupOldBackups(string $filepath): void
     {
@@ -121,8 +117,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Check if a file exists in the destination
-     *
-     * @param string $filename
      */
     protected function destinationFileExists(string $filename): bool
     {
@@ -131,8 +125,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Copy a file from resources-core to destination
-     *
-     * @param string $filename
      */
     protected function copyFileFromResourcesCore(string $filename): bool
     {
@@ -149,8 +141,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Get file content from destination
-     *
-     * @param string $filename
      */
     protected function getDestinationContent(string $filename): ?string
     {
@@ -163,8 +153,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Get file content from resources-core
-     *
-     * @param string $filename
      */
     protected function getResourcesCoreContent(string $filename): ?string
     {
@@ -179,9 +167,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Save content to destination
-     *
-     * @param string $filename
-     * @param string $content
      */
     protected function saveToDestination(string $filename, string $content): bool
     {
@@ -195,8 +180,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Process a single translation file
-     *
-     * @param string $languageCode
      */
     abstract protected function processLanguageFile(string $languageCode): array;
 }

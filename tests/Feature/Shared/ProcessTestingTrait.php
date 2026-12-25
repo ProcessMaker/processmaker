@@ -44,9 +44,6 @@ trait ProcessTestingTrait
 
     /**
      * Assign or create an user for a task
-     *
-     * @param DOMElement $task
-     * @param array $users
      */
     private function assignTaskUser(DOMElement $task, array &$users)
     {
@@ -72,9 +69,7 @@ trait ProcessTestingTrait
     /**
      * Star a process request
      *
-     * @param Process $process
      * @param string $startEvent
-     * @param array $data
      *
      * @return ProcessRequest
      */
@@ -90,9 +85,6 @@ trait ProcessTestingTrait
 
     /**
      * Complete a task by $token
-     *
-     * @param ProcessRequestToken $token
-     * @param array $data
      *
      * @return ProcessRequestToken|\Illuminate\Foundation\Testing\TestResponse
      */
@@ -118,8 +110,6 @@ trait ProcessTestingTrait
     /**
      * Trigger a catch event
      *
-     * @param ProcessRequestToken $token
-     * @param array $data
      * @return void
      */
     private function triggerCatchEvent(ProcessRequestToken $token, array $data = [])

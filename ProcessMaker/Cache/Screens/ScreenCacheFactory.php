@@ -14,7 +14,6 @@ class ScreenCacheFactory extends AbstractCacheFactory
     /**
      * Create the specific screen cache instance
      *
-     * @param CacheManager $cacheManager
      * @return CacheInterface
      */
     protected static function createInstance(CacheManager $cacheManager): CacheInterface

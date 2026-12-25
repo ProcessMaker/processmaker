@@ -19,9 +19,6 @@ class CaseParticipatedRepository
 
     /**
      * Store a new case participated.
-     *
-     * @param CaseStarted $case
-     * @param int $userId
      */
     public function create(CaseStarted $case, int $userId): void
     {
@@ -40,8 +37,6 @@ class CaseParticipatedRepository
 
     /**
      * Update the cases participated.
-     *
-     * @param CaseStarted $case
      */
     public function update(CaseStarted $case): void
     {
@@ -98,8 +93,6 @@ class CaseParticipatedRepository
     /**
      * Update the status of a case participated.
      *
-     * @param int $caseNumber
-     * @param array $statusData
      * @return void
      */
     public function updateStatus(int $caseNumber, array $statusData)

@@ -105,11 +105,6 @@ class PopulateCasesStartedAndParticipatedWithStagesAndProgress extends Upgrade
     /**
      * Process cases by status in batches for better performance
      *
-     * @param string $tableName
-     * @param string $status
-     * @param string $stageName
-     * @param int $progress
-     * @param string $description
      * @return void
      */
     private function processBatchByStatus(string $tableName, string $status, string $stageName, int $progress, string $description)

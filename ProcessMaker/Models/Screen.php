@@ -122,8 +122,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
     /**
      * Validation rules
      *
-     * @param $existing
-     *
      * @return array
      */
     public static function rules($existing = null)
@@ -258,8 +256,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
 
     /**
      * Filter settings with a string
-     *
-     * @param $query
      *
      * @param $filter string
      */

@@ -225,8 +225,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
     /**
      * Boot application as a process instance.
-     *
-     * @param array $argument
      */
     public function __construct(array $argument = [])
     {
@@ -666,8 +664,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     /**
      * Filter tokens with a string
      *
-     * @param $query
-     *
      * @param $filter string
      */
     public function scopeFilter($query, $filter)
@@ -1099,9 +1095,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
     /**
      * Get the assignees for the token.
-     *
-     * @param array $assignments
-     * @param array $variables
      */
     public function getAssignees(array $assignments, array $variables): array
     {
@@ -1118,8 +1111,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
     /**
      * Get the assignees from the expression
-     *
-     * @param string|array|null $form_data
      */
     public function getAssigneesFromExpression(string|array|null $form_data = []): array
     {
@@ -1290,9 +1281,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
     /**
      * Log an error when executing the token
-     *
-     * @param Throwable $error
-     * @param FlowElementInterface $bpmnElement
      */
     public function logError(Throwable $error, FlowElementInterface $bpmnElement)
     {
@@ -1516,7 +1504,6 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      * Reassign task
      *
      * @param mixed $userId
-     * @param User $requestingUser
      * @return void
      */
     public function reassign($toUserId, User $requestingUser, $comments = '')

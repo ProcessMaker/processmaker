@@ -40,7 +40,6 @@ class CaseUtils
 
     /**
      * Get the case number split into keywords.
-     * @param int $caseNumber
      */
     public static function getCaseNumberByKeywords(int $caseNumber): string
     {
@@ -69,7 +68,6 @@ class CaseUtils
     /**
      * Store processes.
      *
-     * @param Collection $processes
      * @param array|null $processData
      *     An optional array of additional process data. Each element in the array should have the following structure:
      *     [
@@ -91,7 +89,6 @@ class CaseUtils
     /**
      * Store requests.
      *
-     * @param Collection $requests
      * @param array|null $requestData
      *     An optional array of additional request data. Each element in the array should have the following structure:
      *     [
@@ -112,9 +109,6 @@ class CaseUtils
 
     /**
      * Store request tokens.
-     *
-     * @param Collection $requestTokens
-     * @param int|null $tokenId
      */
     public static function storeRequestTokens(Collection $requestTokens, ?int $tokenId = null): Collection
     {
@@ -128,7 +122,6 @@ class CaseUtils
     /**
      * Store tasks.
      *
-     * @param Collection $tasks
      * @param array|null $taskData
      *     An optional array of additional task data. Each element in the array should have the following structure:
      *     [
@@ -156,9 +149,6 @@ class CaseUtils
 
     /**
      * Store participants.
-     *
-     * @param Collection $participants
-     * @param int|null $participantId
      */
     public static function storeParticipants(Collection $participants, ?int $participantId = null): Collection
     {

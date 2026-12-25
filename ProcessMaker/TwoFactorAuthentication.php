@@ -354,9 +354,6 @@ class TwoFactorAuthentication
     }
 
     /**
-     * @param User $user
-     * @param string $code
-     *
      * @throws TwilioException
      */
     private function sendSms(User $user, string $code)

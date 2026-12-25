@@ -83,7 +83,6 @@ class Comment extends ProcessMakerModel
     /**
      * Scope comments hidden
      *
-     * @param $query
      * @param $parameter hidden, visible, all
      *
      * @return mixed

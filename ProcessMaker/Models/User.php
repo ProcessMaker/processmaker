@@ -455,7 +455,6 @@ class User extends Authenticatable implements HasMedia
     /**
      * Check if the user can self-serve themselves a task
      *
-     * @param ProcessRequestToken $task
      * @return bool
      */
     public function canSelfServe(ProcessRequestToken $task)

@@ -11,7 +11,6 @@ class FixBpmnSchemaService
     /**
      * Fix BPMN definition if is necesasary
      *
-     * @param string $bpmn
      * @throws \Exception
      */
     public static function fix(string $bpmn): string

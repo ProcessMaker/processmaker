@@ -26,8 +26,6 @@ class ScriptRunner
      * Run a script code.
      *
      * @param string $code
-     * @param array $data
-     * @param array $config
      * @param int $timeout
      * @param \ProcessMaker\Models\User $user
      *
@@ -41,8 +39,6 @@ class ScriptRunner
 
     /**
      * Get a runner instance from executor
-     *
-     * @param ScriptExecutor $executor
      *
      * @throws ScriptLanguageNotSupported
      * @throws BindingResolutionException

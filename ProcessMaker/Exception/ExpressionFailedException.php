@@ -10,9 +10,6 @@ use Throwable;
  */
 class ExpressionFailedException extends Exception
 {
-    /**
-     * @param Throwable $previous
-     */
     public function __construct(Throwable $previous)
     {
         parent::__construct(__(':error', ['error' => $previous->getMessage()]), 0, $previous);

@@ -36,8 +36,6 @@ class CaseController extends Controller
     /**
      * Delete a case and its related requests.
      *
-     * @param string $case_number
-     *
      * @OA\Delete(
      *     path="/cases/{case_number}",
      *     summary="Delete a case and its related requests",
@@ -163,7 +161,6 @@ class CaseController extends Controller
     /**
      * Get the stages summary based on the provided request.
      *
-     * @param ProcessRequest $request
      * @return array An array of stage results, each containing the stage ID, name, status,
      *               and completion date.
      */

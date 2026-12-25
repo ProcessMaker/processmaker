@@ -46,9 +46,6 @@ class ScriptVersion extends ProcessMakerModel implements ScriptInterface
 
     /**
      * Executes a script given a configuration and data input.
-     *
-     * @param array $data
-     * @param array $config
      */
     public function runScript(array $data, array $config, $tokenId = '', $timeout = null, $sync = 1, $metadata = [])
     {

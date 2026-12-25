@@ -10,7 +10,6 @@ class ProcessCollaborationObserver
     /**
      * Handle the process request "deleting" event.
      *
-     * @param  ProcessCollaboration  $processCollaboration
      * @return void
      */
     public function deleting(ProcessCollaboration $processCollaboration)

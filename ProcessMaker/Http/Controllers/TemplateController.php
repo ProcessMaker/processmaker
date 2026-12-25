@@ -20,7 +20,6 @@ class TemplateController extends Controller
 
     /**
      * @param string $type
-     * @param Request $request
      *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
@@ -34,9 +33,6 @@ class TemplateController extends Controller
     }
 
     /**
-     * @param string $type
-     * @param Request $request
-     *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
     public function import(string $type, Request $request)
@@ -45,7 +41,6 @@ class TemplateController extends Controller
     }
 
     /**
-     * @param string $type
      * @param Request $request
      *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
@@ -93,8 +88,6 @@ class TemplateController extends Controller
 
     /**
      * Get screen export page
-     *
-     * @param ScreenTemplates $screen
      *
      * @return object
      */

@@ -43,8 +43,6 @@ trait ExtendedPMQL
      * PMQL scope that extends the standard PMQL scope by supporting any custom
      * aliases specified in the model.
      *
-     * @param Builder $builder
-     * @param string $query
      * @param callable $callback
      *
      * @return mixed
@@ -91,9 +89,6 @@ trait ExtendedPMQL
     /**
      * Callback function to check for and handle any field aliases, value
      * aliases, or field wildcards specified in the given model.
-     *
-     * @param Expression $expression
-     * @param Builder $builder
      *
      * @return mixed
      */

@@ -147,8 +147,6 @@ class SanitizeHelper
     /**
      * Get exceptions for a screen. Used for web entry start events when no task exists yet.
      *
-     * @param Screen $screen
-     *
      * @return array
      */
     public static function getExceptionsForScreen(Screen $screen)

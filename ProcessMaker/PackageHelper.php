@@ -68,8 +68,6 @@ class PackageHelper
     /**
      * Handle "magic" invocation.
      *
-     * @param $methodName
-     * @param $parameters
      * @throws \Exception
      */
     public static function __callStatic(string $methodName, array $parameters): bool

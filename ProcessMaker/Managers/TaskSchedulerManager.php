@@ -68,7 +68,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Register in the database any Timer Start Event of a process
      *
-     * @param Process $process
      * @return void
      * @internal param string $script Path to the javascript to load
      */
@@ -336,8 +335,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
 
     /**
      * Create a scheduled job
-     *
-     * @param stdClass $config
      */
     public function executeScheduledJob(stdClass $config)
     {
@@ -347,8 +344,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
 
     /**
      * Round a date time to the nearest minute.
-     *
-     * @param DateTimeInterface $date
      *
      * @return DateTimeInterface
      */
@@ -360,8 +355,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Truncate date time to 0 seconds
      *
-     * @param DateTimeInterface $date
-     *
      * @return DateTimeInterface
      */
     public function truncateDateTime(DateTimeInterface $date)
@@ -372,7 +365,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Execute a timer start event
      *
-     * @param ScheduledTask $task
      * @param object $config
      */
     public function executeTimerStartEvent(ScheduledTask $task, $config)
@@ -421,8 +413,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
 
     /**
      * Determine if the timer should be skipped for the Actions By Email handle replies process.
-     *
-     * @param Process $process
      */
     private function shouldSkipHandleRepliesTimerStart(Process $process): bool
     {
@@ -498,8 +488,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
 
     /**
      * Reads the first non-empty value from supported Actions By Email / mail settings keys.
-     *
-     * @param array $keys
      */
     private function getAbeInboundSettingValue(array $keys): ?string
     {
@@ -572,8 +560,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
 
     /**
      * Identify the handle replies process by name.
-     *
-     * @param Process $process
      */
     private function isHandleRepliesProcess(Process $process): bool
     {
@@ -604,7 +590,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Execute a timer start event
      *
-     * @param ScheduledTask $task
      * @param object $config
      */
     public function executeIntermediateTimerEvent(ScheduledTask $task, $config)
@@ -676,9 +661,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Get next date for a timer configuration
      *
-     * @param DateTimeInterface $currentDate
      * @param object $intervalConfig
-     * @param DateTimeInterface $lastExecution
      *
      * @return DateTimeInterface
      */
@@ -739,7 +722,6 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Get the next datetime event of a cycle.
      *
-     * @param DateTimeInterface $currentDate
      * @param string $nayraInterval
      *
      * @return DateTimeInterface
@@ -770,9 +752,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Get the next DateTime execution for a datetime timer
      *
-     * @param DateTimeInterface $currentDate
      * @param object $jsonDateTime
-     * @param DateTimeInterface $lastExecution
      *
      * @return DateTime
      */
@@ -786,9 +766,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
     /**
      * Get the next DateTime execution for a duration timer
      *
-     * @param DateTimeInterface $currentDate
      * @param object $jsonInterval
-     * @param DateTimeInterface $lastExecution
      *
      * @return DateTime
      */
@@ -837,9 +815,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * event definition and an optional Token object
      *
      * @param string $datetime in ISO-8601 format
-     * @param TimerEventDefinitionInterface $eventDefinition
      * @param EntityInterface $element
-     * @param TokenInterface $token
      *
      * @return $this
      */
@@ -859,9 +835,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * and an optional Token object
      *
      * @param string $cycle in ISO-8601 format
-     * @param TimerEventDefinitionInterface $eventDefinition
      * @param EntityInterface $element
-     * @param TokenInterface $token
      */
     public function scheduleCycle(
         $cycle,
@@ -934,9 +908,7 @@ class TaskSchedulerManager implements JobManagerInterface, EventBusInterface
      * event definition and an optional Token object
      *
      * @param string $duration in ISO-8601 format
-     * @param TimerEventDefinitionInterface $eventDefinition
      * @param EntityInterface $element
-     * @param TokenInterface $token
      */
     public function scheduleDuration(
         $duration,

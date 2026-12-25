@@ -46,8 +46,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Create a cache key for a setting.
-     *
-     * @param array $params
      */
     public function createKey(array $params): string
     {
@@ -75,9 +73,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Get a value from the settings cache.
-     *
-     * @param string $key
-     * @param mixed $default
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -102,9 +97,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Resolve a setting from L1, then Redis, then the loader (typically DB).
-     *
-     * @param string $key
-     * @param callable $loader
      */
     public function resolve(string $key, callable $loader): mixed
     {
@@ -247,9 +239,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
     /**
      * Get a value from the settings cache, or store the value from the callback if the key exists.
      *
-     * @param string $key
-     * @param callable $callback
-     *
      * @throws \InvalidArgumentException
      */
     public function getOrCache(string $key, callable $callback): mixed
@@ -281,10 +270,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
      * The per-key generation is advanced before the Redis write so the envelope is
      * stamped with the new version. Concurrent resolve() fills stamped with the
      * previous generation are ignored by readers.
-     *
-     * @param string $key
-     * @param mixed $value
-     * @param null|int|\DateInterval $ttl
      */
     public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
     {
@@ -301,8 +286,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Delete a value from the settings cache.
-     *
-     * @param string $key
      */
     public function delete(string $key): bool
     {
@@ -327,8 +310,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Remove items from the settings cache by a given pattern.
-     *
-     * @param string $pattern
      *
      * @throws \Exception
      */
@@ -356,8 +337,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Check if a value exists in the settings cache.
-     *
-     * @param string $key
      */
     public function has(string $key): bool
     {
@@ -376,8 +355,6 @@ class SettingCacheManager extends CacheManagerBase implements CacheInterface
 
     /**
      * Check if a value is missing from the settings cache.
-     *
-     * @param string $key
      */
     public function missing(string $key): bool
     {
