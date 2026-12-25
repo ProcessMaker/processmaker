@@ -2,15 +2,9 @@
  * Client for the PM Studio MCP prompt templates. The prompt text lives in mcp-studio, never here.
  */
 import debounce from "lodash/debounce";
-import { findProjectType } from "./projectTypes";
 import { stripUrlUserInfo } from "./repoUrl";
 
 export const PROMPTS_RENDER_URL = "mcp-studio/prompts/render";
-
-/** The workspace variant mcp-studio renders for each project type the user can pick. */
-export function variantForProfile(profile) {
-  return findProjectType(profile)?.variant;
-}
 
 /**
  * @param {object} payload fields of POST mcp-studio/prompts/render
@@ -19,8 +13,8 @@ export function variantForProfile(profile) {
 export async function renderPrompt(payload) {
   const body = { ...payload };
   // Credentials in the repository URL must not leave the browser. The Git token is never a field.
-  if (body.repo_url) {
-    body.repo_url = stripUrlUserInfo(body.repo_url);
+  if (body.plugin?.repository_url) {
+    body.plugin = { ...body.plugin, repository_url: stripUrlUserInfo(body.plugin.repository_url) };
   }
 
   const { data } = await window.ProcessMaker.apiClient.post(PROMPTS_RENDER_URL, body);

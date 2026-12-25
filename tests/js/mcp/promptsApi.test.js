@@ -4,7 +4,6 @@ import {
   promptErrorMessage,
   PROMPTS_RENDER_URL,
   renderPrompt,
-  variantForProfile,
 } from "../../../resources/js/mcp/promptsApi";
 
 const failure = (status, errors) => ({ response: { status, data: { errors } } });
@@ -22,28 +21,16 @@ describe("promptsApi", () => {
     delete global.window;
   });
 
-  it.each([
-    ["pm4-classic", "pm4-without-plugin"],
-    ["pm4", "pm4-with-plugin"],
-    ["migration-classic", "migration-without-plugin"],
-    ["migration", "migration-with-plugin"],
-  ])("maps the %s project type to %s", (profile, variant) => {
-    expect(variantForProfile(profile)).toBe(variant);
-  });
-
-  it("has no variant for an unknown project type", () => {
-    expect(variantForProfile("other")).toBeUndefined();
-  });
-
   it("returns the content of the endpoint", async () => {
     await expect(renderPrompt({ scenario: "request" })).resolves.toBe("PROMPT");
     expect(post).toHaveBeenCalledWith(PROMPTS_RENDER_URL, { scenario: "request" });
   });
 
   it("removes credentials from the repository URL before sending it", async () => {
-    await renderPrompt({ repo_url: "https://user:secret@github.com/org/x.git" });
+    const plugin = { repository_url: "https://user:secret@github.com/org/x.git", branch: "main" };
+    await renderPrompt({ plugin });
 
-    expect(post.mock.calls[0][1].repo_url).toBe("https://github.com/org/x.git");
+    expect(post.mock.calls[0][1].plugin).toEqual({ repository_url: "https://github.com/org/x.git", branch: "main" });
   });
 
   it("rejects an answer without content", async () => {
@@ -54,7 +41,7 @@ describe("promptsApi", () => {
 
   it.each([
     [failure(404), "Enable or update PM Studio MCP to use this prompt."],
-    [failure(422, { variant: ["Migration is not enabled."] }), "Migration is not enabled."],
+    [failure(422, { project_type: ["Migration is not enabled."] }), "Migration is not enabled."],
     [failure(429), "Too many requests. Wait a minute and try again."],
     [failure(500), "The prompt could not be generated. Try again."],
     [new Error("offline"), "The prompt could not be generated. Try again."],

@@ -132,6 +132,9 @@ export default {
               this.showAddToModalSaveVersion(data.name, data.id);
             break;
             case 'ai-studio-mcp':
+              if (data.asset_type && String(data.asset_type).toLowerCase() !== 'process') {
+                break;
+              }
               if (typeof this.onAiStudioMcpSelected === 'function') {
                 this.onAiStudioMcpSelected(data, { assetType: 'process' });
               }

@@ -151,6 +151,7 @@
             "**/tests/js/admin/plugins/installButtons.test.js",
             "**/tests/js/mcp/aiStudioMcpRegistry.test.js",
             "**/tests/js/mcp/aiStudioMcpSuggestions.test.js",
+            "**/tests/js/mcp/aiDevelopmentForm.test.js",
             "**/tests/js/mcp/improvementTypes.test.js",
             "**/tests/js/mcp/requestPayload.test.js",
             "**/tests/js/mcp/projectTypes.test.js",
