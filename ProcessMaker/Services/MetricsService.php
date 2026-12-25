@@ -22,8 +22,6 @@ class MetricsService
 {
     /**
      * The CollectorRegistry instance used by the MetricsService.
-     *
-     * @var CollectorRegistry|null
      */
     private ?CollectorRegistry $collectionRegistry = null;
 

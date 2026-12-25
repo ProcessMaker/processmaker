@@ -12,15 +12,11 @@ use ProcessMaker\Nayra\Contracts\Engine\ExecutionInstanceInterface;
 
 class CaseRepository implements CaseRepositoryInterface
 {
-    /**
-     * @var CaseParticipatedRepository
-     */
     protected CaseParticipatedRepository $caseParticipatedRepository;
 
     /**
      * This property is used to store an instance of `CaseStarted`
      * when a case started is updated.
-     * @var CaseStarted|null
      */
     protected ?CaseStarted $case;
 

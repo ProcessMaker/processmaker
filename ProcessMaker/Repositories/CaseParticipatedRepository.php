@@ -13,7 +13,6 @@ class CaseParticipatedRepository
     /**
      * This property is used to store an instance of `CaseParticipated`
      * when a case participated is updated.
-     * @var CaseParticipated|null
      */
     protected ?CaseParticipated $caseParticipated;
 
