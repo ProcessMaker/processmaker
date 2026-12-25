@@ -3,16 +3,28 @@
     <b-modal
       v-if="!embedded"
       ref="modal"
-      size="lg"
       centered
       hide-footer
-      header-close-content="&times;"
-      hide-header
+      no-close-on-backdrop
       modal-class="ai-studio-mcp-modal"
+      header-class="ai-studio-mcp-modal__header"
       body-class="ai-studio-mcp-modal__body"
+      content-class="ai-studio-mcp-modal__content"
       data-cy="ai-studio-mcp-modal"
       @hidden="onModalHidden"
     >
+      <template #modal-header="{ close }">
+        <h5 class="ai-studio-mcp-modal__title">{{ $t("AI Development") }}</h5>
+        <button
+          type="button"
+          class="ai-studio-mcp-modal__close"
+          :aria-label="$t('Close')"
+          data-cy="ai-studio-mcp-close"
+          @click="close()"
+        >
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </template>
       <ai-studio-mcp-panel
         ref="panel"
         v-bind="panelProps"
@@ -93,16 +105,45 @@ export default {
 };
 </script>
 
-<style lang="scss">
-.ai-studio-mcp-modal .modal-content {
-  border: 1px solid #e8ecf2;
-  border-radius: 20px;
+<style>
+.ai-studio-mcp-modal .modal-dialog {
+  max-width: 540px;
+}
+
+.ai-studio-mcp-modal__content {
+  border: 0;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(16, 24, 40, 0.14);
+  box-shadow: 0 18px 48px rgba(16, 24, 40, 0.18);
+}
+
+.ai-studio-mcp-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.15rem 0.9rem;
+  border-bottom: 1px solid #eceff3;
+}
+
+.ai-studio-mcp-modal__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #2f3542;
+}
+
+.ai-studio-mcp-modal__close {
+  border: 0;
+  background: transparent;
+  color: #8b93a1;
+  font-size: 1.45rem;
+  line-height: 1;
+  padding: 0 0.15rem;
 }
 
 .ai-studio-mcp-modal__body {
-  padding: 1.85rem 2rem 1.75rem;
-  background: linear-gradient(180deg, #fbfcfe 0%, #fff 120px);
+  padding: 1rem 1.15rem 1.1rem;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
 }
 </style>

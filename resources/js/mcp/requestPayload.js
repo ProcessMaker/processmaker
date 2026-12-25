@@ -34,8 +34,9 @@ function projectOf(context) {
 function pluginOf({ pluginName, repoUrl, branch }) {
   const repositoryUrl = stripUrlUserInfo(repoUrl);
   const plugin = repositoryUrl ? { repository_url: repositoryUrl } : { name: pluginName };
+  const pluginBranch = String(branch ?? "").trim();
 
-  return branch.trim() ? { ...plugin, branch: branch.trim() } : plugin;
+  return pluginBranch ? { ...plugin, branch: pluginBranch } : plugin;
 }
 
 function buildNewProjectPayload(base, options) {
@@ -50,10 +51,9 @@ function buildNewProjectPayload(base, options) {
   return capabilities === "advanced" ? { ...payload, plugin: pluginOf(options) } : payload;
 }
 
-function buildImprovementPayload(base, { context, improvementType, improveAction }) {
+function buildImprovementPayload(base, { context, improvementType, improveAction, ...plugin }) {
   const assetType = assetTypeOf(context);
-
-  return {
+  const payload = {
     ...base,
     project_type: "pm4",
     capabilities: improvementType,
@@ -64,6 +64,8 @@ function buildImprovementPayload(base, { context, improvementType, improveAction
       asset: assetType === "project" ? null : { type: assetType, id: Number(context.assetId), name: context.assetName },
     },
   };
+
+  return improvementType === "advanced" ? { ...payload, plugin: pluginOf(plugin) } : payload;
 }
 
 export default function buildRequestPayload({ context, isCreateProjectMode, ...options }) {
@@ -79,3 +81,4 @@ export default function buildRequestPayload({ context, isCreateProjectMode, ...o
     ? buildNewProjectPayload(base, options)
     : buildImprovementPayload(base, { ...options, context: asset });
 }
+

@@ -56,6 +56,9 @@ export default {
                 this.showAddToProjectModal(data.title || data.name, data.id);
                 break;
               case 'ai-studio-mcp':
+                if (data.asset_type && String(data.asset_type).toLowerCase() !== 'script') {
+                  break;
+                }
                 if (typeof this.onAiStudioMcpSelected === 'function') {
                   this.onAiStudioMcpSelected(data, { assetType: 'script' });
                 }

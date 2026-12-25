@@ -20,11 +20,28 @@ const input = (overrides = {}) => ({
 });
 
 describe("buildRequestPayload", () => {
-  it("improves an existing asset, without plugin values", () => {
+  it("improves an existing asset with a plugin when capabilities are advanced", () => {
     expect(buildRequestPayload(input())).toEqual({
       scenario: "request",
       project_type: "pm4",
       capabilities: "advanced",
+      pm_base_url: "https://pm.test",
+      project: { id: 4, title: "PTO" },
+      plugin: { repository_url: "https://github.com/org/demo.git", branch: "main" },
+      request: {
+        action: "improve",
+        text: "Improve it",
+        attachments: ["spec.pdf"],
+        asset: { type: "screen", id: 7, name: "Form" },
+      },
+    });
+  });
+
+  it("improves an existing asset without plugin values when capabilities are standard", () => {
+    expect(buildRequestPayload(input({ improvementType: "standard" }))).toEqual({
+      scenario: "request",
+      project_type: "pm4",
+      capabilities: "standard",
       pm_base_url: "https://pm.test",
       project: { id: 4, title: "PTO" },
       request: {
