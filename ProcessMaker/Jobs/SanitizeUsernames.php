@@ -102,7 +102,6 @@ class SanitizeUsernames implements ShouldQueue
      * @param  string  $username
      * @param  int  $id
      *
-     * @return string
      * @throws \Exception
      */
     public static function filterAndValidateUsername(string $username, int $id): string
@@ -132,8 +131,6 @@ class SanitizeUsernames implements ShouldQueue
 
     /**
      * ProcessMaker-specific package comments is installed or now
-     *
-     * @return bool
      */
     public static function packageCommentsInstalled(): bool
     {

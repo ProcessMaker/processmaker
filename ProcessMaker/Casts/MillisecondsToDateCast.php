@@ -15,8 +15,6 @@ class MillisecondsToDateCast implements CastsAttributes
      * @param string $key
      * @param mixed $value
      * @param array<string, mixed> $attributes
-     *
-     * @return Carbon|null
      */
     public function get(Model $model, string $key, mixed $value, array $attributes): Carbon|null
     {
@@ -30,8 +28,6 @@ class MillisecondsToDateCast implements CastsAttributes
      * @param string $key
      * @param mixed $value
      * @param array<string, mixed> $attributes
-     *
-     * @return float|null
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): float|null
     {

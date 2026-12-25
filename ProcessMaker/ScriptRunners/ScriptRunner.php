@@ -44,7 +44,6 @@ class ScriptRunner
      *
      * @param ScriptExecutor $executor
      *
-     * @return Base|ScriptMicroserviceRunner|MockRunner
      * @throws ScriptLanguageNotSupported
      * @throws BindingResolutionException
      */

@@ -160,7 +160,6 @@ class CacheMetricsDecorator implements CacheInterface
      * Invalidate cache for a specific screen
      *
      * @param int $screenId Screen ID
-     * @return bool
      * @throws \RuntimeException If underlying cache doesn't support invalidate
      */
     public function invalidate($params): void
@@ -208,7 +207,6 @@ class CacheMetricsDecorator implements CacheInterface
      *
      * @param string $key
      * @param callable $callback
-     * @return mixed
      */
     public function getOrCache(string $key, callable $callback): mixed
     {

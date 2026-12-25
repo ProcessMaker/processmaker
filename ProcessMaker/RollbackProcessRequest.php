@@ -52,8 +52,6 @@ class RollbackProcessRequest
      * We may need to update this logic later.
      *
      * @param ProcessRequest $processRequest
-     *
-     * @return ProcessRequestToken|null
      */
     public function getErrorTask(ProcessRequest $processRequest) : ?ProcessRequestToken
     {
@@ -82,8 +80,6 @@ class RollbackProcessRequest
     /**
      * Find an element in the request that can be rolled-back to.
      * Return null if none are eligible.
-     *
-     * @return ProcessRequestToken|null
      */
     public function eligibleRollbackTask(ProcessRequestToken $currentTask) : ?ProcessRequestToken
     {
@@ -102,7 +98,6 @@ class RollbackProcessRequest
      * Rollback a token to the previous token and reset the request status.
      *
      * @param ProcessRequestToken $task
-     * @return ProcessRequestToken
      */
     public function rollback(
         ProcessRequestToken $currentTask,
@@ -192,8 +187,6 @@ class RollbackProcessRequest
 
     /**
      * Add a comment that the task was rolled back.
-     *
-     * @return void
      */
     private function addComment() : void
     {

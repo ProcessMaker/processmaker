@@ -8,8 +8,6 @@ trait HasUuids
 {
     /**
      * Add a UUID to the model.
-     *
-     * @return void
      */
     public static function bootHasUuids(): void
     {

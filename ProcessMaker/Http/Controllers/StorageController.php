@@ -27,8 +27,6 @@ class StorageController extends Controller
      * @param  Request  $request
      * @param  string  $path  The path to the file in storage/app/public
      *
-     * @return BinaryFileResponse
-     *
      * @throws NotFoundHttpException
      * @throws AccessDeniedHttpException
      */

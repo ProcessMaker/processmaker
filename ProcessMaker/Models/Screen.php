@@ -287,8 +287,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
 
     /**
      * Return the label to be used in grafana reports
-     *
-     * @return string
      */
     public function getPrometheusMetricLabel(): string
     {

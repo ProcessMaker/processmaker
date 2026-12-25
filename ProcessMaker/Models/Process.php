@@ -1109,7 +1109,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      * Normalize user IDs to ensure a flat array of unique numeric values.
      *
      * @param array|null $userIds
-     * @return array
      */
     private function normalizeUserIds($userIds): array
     {
@@ -1638,8 +1637,6 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
 
     /**
      * Get the unique Signal References for the Signal Start Events.
-     *
-     * @return array
      */
     public function getUpdatedStartEventsSignalEvents(): array
     {

@@ -543,8 +543,6 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
 
     /**
      * Get the label used in grafana reports
-     *
-     * @return string
      */
     public function getPrometheusMetricLabel(): string
     {

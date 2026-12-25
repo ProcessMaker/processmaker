@@ -14,7 +14,6 @@ class CaseSyncRepository
      * Sync the cases started.
      *
      * @param array $requestIds
-     * @return array
      */
     public static function syncCases(array $requestIds): array
     {

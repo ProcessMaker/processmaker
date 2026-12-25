@@ -51,7 +51,6 @@ class ProcessMakerAuthenticate extends Authenticate
 
     /**
      * @param \Illuminate\Http\Request $request
-     * @return bool
      */
     private function requestHasAcceptJsonHeader(\Illuminate\Http\Request $request): bool
     {

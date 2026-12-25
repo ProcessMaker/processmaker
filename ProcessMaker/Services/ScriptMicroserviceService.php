@@ -345,7 +345,6 @@ class ScriptMicroserviceService
      * Format preview output data
      *
      * @param array $response
-     * @return array
      */
     private function formatPreviewOutput(array $response): array
     {

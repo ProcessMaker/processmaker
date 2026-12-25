@@ -50,8 +50,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Create an execution instance.
-     *
-     * @return ExecutionInstanceInterface
      */
     public function createExecutionInstance(): ExecutionInstanceInterface
     {
@@ -66,8 +64,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
      *
      * @param string $instanceId
      * @param StorageInterface $storage
-     *
-     * @return ExecutionInstanceInterface|null
      */
     public function loadExecutionInstanceByUid($instanceId, StorageInterface $storage): ?ExecutionInstanceInterface
     {

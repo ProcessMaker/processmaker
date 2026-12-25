@@ -14,8 +14,6 @@ interface EncryptedDataInterface
      * @param string $key|null This parameter is always optional when the configured driver is "vault",
      * as the vault manages the keys. It is also optional when performing regular encryption with
      * the "local" driver. In this case, the current key is obtained from the environment parameters.
-     *
-     * @return string
      */
     public function encryptText(string $plainText, string $iv = null, string $key = null): string;
 
@@ -29,8 +27,6 @@ interface EncryptedDataInterface
      * @param string $key|null This parameter is always optional when the configured driver is "vault",
      * as the vault manages the keys. It is also optional when performing regular decryption with
      * the "local" driver. In this case, the current key is obtained from the environment parameters.
-     *
-     * @return string
      */
     public function decryptText(string $cipherText, string $iv = null, string $key = null): string;
 

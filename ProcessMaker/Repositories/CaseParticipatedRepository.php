@@ -22,7 +22,6 @@ class CaseParticipatedRepository
      *
      * @param CaseStarted $case
      * @param int $userId
-     * @return void
      */
     public function create(CaseStarted $case, int $userId): void
     {
@@ -43,7 +42,6 @@ class CaseParticipatedRepository
      * Update the cases participated.
      *
      * @param CaseStarted $case
-     * @return void
      */
     public function update(CaseStarted $case): void
     {

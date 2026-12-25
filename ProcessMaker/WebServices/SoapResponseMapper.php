@@ -13,8 +13,6 @@ class SoapResponseMapper implements WebServiceResponseMapperInterface
      * @param mixed $response
      * @param array $config
      * @param array $data
-     *
-     * @return array
      */
     public function map($response, array $config, array $data): array
     {

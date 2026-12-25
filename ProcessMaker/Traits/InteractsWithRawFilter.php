@@ -19,8 +19,6 @@ trait InteractsWithRawFilter
 
     /**
      * Unwrap the raw() and retrieve the string value passed
-     *
-     * @return Expression
      */
     public function getRawValue(): Expression
     {
@@ -54,8 +52,6 @@ trait InteractsWithRawFilter
      * Determine if the value is using the raw() function
      *
      * @param  string  $value
-     *
-     * @return bool
      */
     public function containsRawValue(string $value): bool
     {
@@ -64,8 +60,6 @@ trait InteractsWithRawFilter
 
     /**
      * Sets related properties
-     *
-     * @return void
      */
     protected function detectRawValue(): void
     {
@@ -89,8 +83,6 @@ trait InteractsWithRawFilter
      * Remove the initial "row(" and the final ")" to unwrap the filter value
      *
      * @param  string  $value
-     *
-     * @return string
      */
     protected function unwrapRawValue(string $value): string
     {
@@ -109,8 +101,6 @@ trait InteractsWithRawFilter
 
     /**
      * Returns true when this particular filter instance is using a raw() query filter
-     *
-     * @return bool
      */
     protected function filteringWithRawValue(): bool
     {
@@ -156,8 +146,6 @@ trait InteractsWithRawFilter
 
     /**
      * Validate the operator for this raw() filter
-     *
-     * @return bool
      */
     private function validateOperator(): void
     {

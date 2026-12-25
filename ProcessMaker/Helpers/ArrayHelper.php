@@ -12,7 +12,6 @@ class ArrayHelper
     /**
      * This method parse and stdClass Object to an Associative Array
      * @param stdClass $parameter
-     * @return array
      */
     public static function stdClassToArray(stdClass $parameter): array
     {
@@ -27,7 +26,6 @@ class ArrayHelper
      * The method returns an array with different keys values, and new values only with (+) prefix.
      * @param array $changedArray
      * @param array $originalArray
-     * @return array
      */
     public static function getArrayDifferencesWithFormat(array $changedArray, array $originalArray): array
     {
@@ -65,7 +63,6 @@ class ArrayHelper
      *
      * @param array $array1
      * @param array $arrays
-     * @return array
      */
     public static function customArrayDiffAssoc(array $array1, ...$arrays): array
     {

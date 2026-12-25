@@ -82,7 +82,6 @@ class SettingObserver
      * byKey() loaders that can refill Redis/L1 with the pre-commit value.
      *
      * @param  Setting  $setting
-     * @return void
      */
     public function saved(Setting $setting): void
     {
@@ -103,7 +102,6 @@ class SettingObserver
      * Handle the setting "deleted" event.
      *
      * @param  Setting  $setting
-     * @return void
      */
     public function deleted(Setting $setting): void
     {

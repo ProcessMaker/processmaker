@@ -6,8 +6,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
 {
     /**
      * Process all PHP translation files
-     *
-     * @return array
      */
     public function sync(): array
     {
@@ -25,7 +23,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      * Process a single language's PHP translation files
      *
      * @param string $languageCode
-     * @return array
      */
     protected function processLanguageFile(string $languageCode): array
     {
@@ -83,7 +80,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      *
      * @param string $languageCode
      * @param string $filename
-     * @return array
      */
     private function processPhpFile(string $languageCode, string $filename): array
     {
@@ -195,7 +191,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      * Parse PHP array from file content
      *
      * @param string $content
-     * @return array|null
      */
     private function parsePhpArray(string $content): ?array
     {
@@ -224,7 +219,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      *
      * @param array $translations
      * @param string $originalContent
-     * @return string
      */
     private function generatePhpArray(array $translations, string $originalContent): string
     {
@@ -254,7 +248,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      *
      * @param mixed $value
      * @param int $indentLevel
-     * @return string
      */
     private function formatPhpValue($value, int $indentLevel = 0): string
     {
@@ -270,7 +263,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      *
      * @param array $array
      * @param int $indentLevel
-     * @return string
      */
     private function formatPhpArray(array $array, int $indentLevel = 0): string
     {
@@ -294,7 +286,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      * Escape PHP string for output
      *
      * @param string $string
-     * @return string
      */
     private function escapePhpString(string $string): string
     {
@@ -306,7 +297,6 @@ class SyncPhpTranslations extends SyncTranslationsBase
      *
      * @param string $languageCode
      * @param string $filename
-     * @return bool
      */
     private function copyPhpFileFromResourcesCore(string $languageCode, string $filename): bool
     {

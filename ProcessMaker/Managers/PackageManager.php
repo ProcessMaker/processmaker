@@ -56,8 +56,6 @@ class PackageManager
 
     /**
      * Get all json translations registered from packages
-     *
-     * @return array
      */
     public function getJsonTranslationsRegistered() : array
     {

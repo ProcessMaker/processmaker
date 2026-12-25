@@ -172,7 +172,6 @@ abstract class BaseFilter
      * json values
      *
      * @param [type] $query
-     * @return void
      */
     private function manuallyAddJsonWhere($query): void
     {
@@ -204,8 +203,6 @@ abstract class BaseFilter
      * leading "data."), so they must never be interpolated into raw SQL. Each segment is
      * validated against a strict allow-list and the assembled path is returned to be passed
      * as a bound parameter to json_extract().
-     *
-     * @return string
      */
     private function jsonSelectorPath(): string
     {

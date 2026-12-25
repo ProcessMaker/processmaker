@@ -62,8 +62,6 @@ trait PluginServiceProviderTrait
 
     /**
      * Get the package name for the Server Timing header
-     *
-     * @return string
      */
     protected function getPackageName(): string
     {

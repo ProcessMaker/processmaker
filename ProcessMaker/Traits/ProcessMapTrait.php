@@ -164,7 +164,6 @@ trait ProcessMapTrait
      * Get the stages for a specific process ID.
      *
      * @param int $processId
-     * @return array|null
      */
     public static function getStagesByProcessId(int $processId): ?array
     {

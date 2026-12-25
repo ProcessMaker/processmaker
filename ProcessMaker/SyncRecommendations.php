@@ -19,8 +19,6 @@ class SyncRecommendations
 
     /**
      * Sync the Recommendations from the central repository
-     *
-     * @return void
      */
     public function sync(): void
     {
@@ -36,8 +34,6 @@ class SyncRecommendations
      * Indicates if a provided domain matches for this instance
      *
      * @param  string  $domain
-     *
-     * @return bool
      */
     protected static function matchesInstance(string $domain): bool
     {
@@ -52,8 +48,6 @@ class SyncRecommendations
      * URL and attempts to save/update it locally
      *
      * @param  string  $url
-     *
-     * @return void
      */
     protected function save(string $url): void
     {

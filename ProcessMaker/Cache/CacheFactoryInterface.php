@@ -12,7 +12,6 @@ interface CacheFactoryInterface
      *
      * @param CacheManager $cacheManager
      * @param CacheMetricsInterface $metrics
-     * @return CacheInterface
      */
     public static function create(CacheManager $cacheManager, CacheMetricsInterface $metrics): CacheInterface;
 }

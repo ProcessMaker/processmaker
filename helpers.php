@@ -13,8 +13,6 @@ if (!function_exists('job_pending')) {
      * Check if a given job (by instance or class) is already pending in the queue.
      *
      * @param $job
-     *
-     * @return bool
      */
     function job_pending($job): bool
     {
@@ -355,8 +353,6 @@ if (!function_exists('calculateProgressById')) {
 if (!function_exists('validateURL')) {
     /**
      * Validate the URL
-     *
-     * @return Closure
      */
     function validateURL(): Closure
     {
