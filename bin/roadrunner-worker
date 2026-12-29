@@ -105,9 +105,10 @@ try {
         $status = ForkIsolation::waitForChild($pid);
 
         if (!pcntl_wifexited($status) || pcntl_wexitstatus($status) !== 0) {
-            // Child crashed or was killed. If it already wrote a response,
-            // RoadRunner ignores a second payload; otherwise this unblocks
-            // the request instead of leaving the relay unanswered.
+            // Child crashed or was killed. The parent cannot tell whether a
+            // response frame was already written on the shared relay, so do
+            // not send a second frame. Log and stop this worker; RoadRunner
+            // will replace it and fail any unanswered request.
             $message = sprintf(
                 'Octane request child exited abnormally (status=%s).',
                 pcntl_wifexited($status)
@@ -115,13 +116,9 @@ try {
                     : 'signal:'.(pcntl_wifsignaled($status) ? pcntl_wtermsig($status) : 'unknown')
             );
 
-            try {
-                $psr7Client->getWorker()->error($message);
-            } catch (Throwable) {
-                // The child may already have responded on the shared relay.
-            }
-
             Stream::throwable(new RuntimeException($message));
+
+            exit(1);
         }
     }
 } catch (Throwable $e) {
