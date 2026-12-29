@@ -41,6 +41,7 @@ class EncryptedDataController extends Controller
         EncryptedData::assertCanViewContext($user, $token, $processRequest);
 
         $existing = $uuid ? EncryptedData::where('uuid', $uuid)->first() : null;
+        EncryptedData::assertScreenMatchesContext($screenId, $token, $processRequest, $existing);
         if ($existing) {
             EncryptedData::assertCanAccessValue($user, $existing, $fieldName, $taskId, $requestId);
         }
@@ -96,9 +97,12 @@ class EncryptedDataController extends Controller
         // Check if the user is assigned to the encrypted field
         EncryptedData::checkUserPermission($userId, $screenId, $fieldName);
 
+        [$token, $processRequest] = EncryptedData::resolveViewingContext($taskId, $requestId);
+
         // Get encrypted data
         $encryptedData = EncryptedData::where('uuid', $uuid)->firstOrFail();
 
+        EncryptedData::assertScreenMatchesContext($screenId, $token, $processRequest, $encryptedData);
         EncryptedData::assertCanAccessValue($user, $encryptedData, $fieldName, $taskId, $requestId);
 
         $cipherText = $encryptedData->data;

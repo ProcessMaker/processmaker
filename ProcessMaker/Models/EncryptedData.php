@@ -3,6 +3,7 @@
 namespace ProcessMaker\Models;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use ProcessMaker\Managers\DataManager;
 use ProcessMaker\Models\Process;
@@ -141,6 +142,33 @@ class EncryptedData extends ProcessMakerModel
     }
 
     /**
+     * Require the supplied screen to belong to the current task or request.
+     * Legacy rows created before this change skip the check so Reveal still works.
+     *
+     * @throws ValidationException
+     */
+    public static function assertScreenMatchesContext($screenId, ?ProcessRequestToken $token, ?ProcessRequest $processRequest, ?self $encryptedData = null): void
+    {
+        if ($encryptedData && self::isLegacyRow($encryptedData)) {
+            return;
+        }
+        if (!$token && !$processRequest) {
+            return;
+        }
+
+        $allowed = [];
+        if ($token) {
+            $allowed = self::screenIdsForToken($token);
+        } elseif ($processRequest) {
+            $allowed = self::screenIdsForRequest($processRequest);
+        }
+
+        if (!in_array((int) $screenId, $allowed, true)) {
+            self::denyAccess();
+        }
+    }
+
+    /**
      * Ensure the current user may read or overwrite this encrypted value.
      *
      * Field assignment is checked separately. This binds the UUID to the
@@ -159,24 +187,35 @@ class EncryptedData extends ProcessMakerModel
         [$token, $processRequest] = self::resolveViewingContext($taskId, $requestId);
         self::assertCanViewContext($user, $token, $processRequest);
 
+        $legacy = self::isLegacyRow($encryptedData);
+
         if ($processRequest) {
-            if ($encryptedData->request_id && !self::requestsAreRelated($processRequest, (int) $encryptedData->request_id)) {
+            if ($encryptedData->request_id && !self::requestsAreRelated($processRequest, (int) $encryptedData->request_id, $legacy)) {
                 self::denyAccess();
             }
 
             $data = self::viewingData($token, $processRequest);
             if (self::dataContainsFieldUuid($data, $fieldName, $encryptedData->uuid)) {
+                if (!$legacy && !$encryptedData->request_id && !self::canClaimUnboundValue($encryptedData, $processRequest, $user)) {
+                    self::denyAccess();
+                }
                 self::bindRequestId($encryptedData, $processRequest);
 
                 return;
             }
 
             // Conceal then Reveal before the task is saved: the UUID is only
-            // on the form, so the creator may still Reveal it.
-            if (self::isCreator($encryptedData, $user)) {
+            // on the form. Legacy rows have no created_by, so allow that
+            // unsaved Reveal for a user who can already view the task.
+            if (self::isCreator($encryptedData, $user) || $legacy) {
                 return;
             }
 
+            self::denyAccess();
+        }
+
+        // Once a new value is bound to a request, Reveal requires that context.
+        if ($encryptedData->request_id) {
             self::denyAccess();
         }
 
@@ -198,6 +237,26 @@ class EncryptedData extends ProcessMakerModel
         if (!$token && $processRequest && !$user->can('view', $processRequest)) {
             self::denyAccess();
         }
+    }
+
+    /**
+     * Bind start-web-entry secrets once the request is saved with those UUIDs.
+     */
+    public static function bindUnboundValuesFromRequest(ProcessRequest $processRequest): void
+    {
+        if (!$processRequest->user_id) {
+            return;
+        }
+
+        $uuids = self::uuidsInData($processRequest->data ?: []);
+        if ($uuids === []) {
+            return;
+        }
+
+        self::whereNull('request_id')
+            ->where('created_by', $processRequest->user_id)
+            ->whereIn('uuid', $uuids)
+            ->update(['request_id' => $processRequest->id]);
     }
 
     /**
@@ -274,7 +333,7 @@ class EncryptedData extends ProcessMakerModel
     /**
      * Same request, or a parent/child subprocess in either direction.
      */
-    public static function requestsAreRelated(ProcessRequest $current, int $storedRequestId): bool
+    public static function requestsAreRelated(ProcessRequest $current, int $storedRequestId, bool $allowDataParent = false): bool
     {
         if ((int) $current->id === $storedRequestId) {
             return true;
@@ -285,14 +344,14 @@ class EncryptedData extends ProcessMakerModel
             return false;
         }
 
-        return in_array($storedRequestId, self::ancestorRequestIds($current), true)
-            || in_array((int) $current->id, self::ancestorRequestIds($stored), true);
+        return in_array($storedRequestId, self::ancestorRequestIds($current, $allowDataParent), true)
+            || in_array((int) $current->id, self::ancestorRequestIds($stored, $allowDataParent), true);
     }
 
     /**
      * @return int[]
      */
-    private static function ancestorRequestIds(ProcessRequest $request): array
+    private static function ancestorRequestIds(ProcessRequest $request, bool $allowDataParent = false): array
     {
         $ids = [];
         $visited = [];
@@ -301,11 +360,88 @@ class EncryptedData extends ProcessMakerModel
         while ($current && !isset($visited[$current->id])) {
             $visited[$current->id] = true;
             $ids[] = (int) $current->id;
-            $parentId = $current->parent_request_id ?: Arr::get($current->data, '_parent.request_id');
+            $parentId = $current->parent_request_id;
+            if (!$parentId && $allowDataParent) {
+                $parentId = Arr::get($current->data, '_parent.request_id');
+            }
             $current = $parentId ? ProcessRequest::find($parentId) : null;
         }
 
         return $ids;
+    }
+
+    /**
+     * @return int[]
+     */
+    private static function screenIdsForToken(ProcessRequestToken $token): array
+    {
+        try {
+            $ids = $token->getScreenAndNestedIds() ?: [];
+        } catch (Throwable $e) {
+            $ids = [];
+        }
+
+        $screen = $token->getScreen();
+        if ($screen) {
+            $ids[] = $screen->id;
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    /**
+     * @return int[]
+     */
+    private static function screenIdsForRequest(ProcessRequest $processRequest): array
+    {
+        $ids = [];
+        foreach ($processRequest->tokens as $token) {
+            $ids = array_merge($ids, self::screenIdsForToken($token));
+        }
+
+        $summary = $processRequest->getSummaryScreen();
+        if ($summary) {
+            $ids[] = $summary->screen_id ?? $summary->id;
+        }
+        if ($processRequest->process?->cancel_screen_id) {
+            $ids[] = $processRequest->process->cancel_screen_id;
+        }
+        if ($processRequest->process?->request_detail_screen_id) {
+            $ids[] = $processRequest->process->request_detail_screen_id;
+        }
+
+        return array_values(array_unique(array_map('intval', array_filter($ids))));
+    }
+
+    /**
+     * @return string[]
+     */
+    private static function uuidsInData($data): array
+    {
+        if (is_string($data) && Str::isUuid($data)) {
+            return [$data];
+        }
+        if (!is_array($data)) {
+            return [];
+        }
+
+        $uuids = [];
+        foreach ($data as $value) {
+            $uuids = array_merge($uuids, self::uuidsInData($value));
+        }
+
+        return array_values(array_unique($uuids));
+    }
+
+    private static function canClaimUnboundValue(self $encryptedData, ProcessRequest $processRequest, User $user): bool
+    {
+        return self::isCreator($encryptedData, $user)
+            || ((int) $encryptedData->created_by === (int) $processRequest->user_id);
+    }
+
+    private static function isLegacyRow(self $encryptedData): bool
+    {
+        return empty($encryptedData->created_by);
     }
 
     private static function isCreator(self $encryptedData, User $user): bool
