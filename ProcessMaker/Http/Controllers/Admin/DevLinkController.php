@@ -42,7 +42,7 @@ class DevLinkController extends Controller
             'redirect' => $redirectUri,
         ])
         ->get()
-        ->each(function ($c) {
+        ->each(function ($c): void {
             $c->delete();
         });
 

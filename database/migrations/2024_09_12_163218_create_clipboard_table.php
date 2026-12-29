@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('clipboards', function (Blueprint $table) {
+        Schema::create('clipboards', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('user_id')->nullable();
             $table->mediumText('config');

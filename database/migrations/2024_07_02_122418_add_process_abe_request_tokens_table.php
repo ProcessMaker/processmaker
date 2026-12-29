@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('process_abe_request_tokens', function (Blueprint $table) {
+        Schema::create('process_abe_request_tokens', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('user_id')->nullable();

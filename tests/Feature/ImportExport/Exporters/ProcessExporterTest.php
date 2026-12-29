@@ -78,7 +78,7 @@ class ProcessExporterTest extends TestCase
         $this->runExportAndImport(
             $process,
             ProcessExporter::class,
-            function () use ($process, $cancelScreen, $requestDetailScreen, $user) {
+            function () use ($process, $cancelScreen, $requestDetailScreen, $user): void {
                 DB::delete('delete from process_notification_settings');
                 $process->forceDelete();
                 $process->embed()->delete();
@@ -126,7 +126,7 @@ class ProcessExporterTest extends TestCase
             'aggregation' => 'grant.total',
         ]);
 
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process): void {
             $process->forceDelete();
         });
 
@@ -167,7 +167,7 @@ class ProcessExporterTest extends TestCase
             'name' => 'signal process a',
         ]);
 
-        $this->runExportAndImport($processA, ProcessExporter::class, function () use ($processA) {
+        $this->runExportAndImport($processA, ProcessExporter::class, function () use ($processA): void {
             SignalManager::getGlobalSignalProcess()->forceDelete();
             $processA->forceDelete();
             app()->forgetInstance(SignalHelper::class);
@@ -191,7 +191,7 @@ class ProcessExporterTest extends TestCase
         Utils::setAttributeAtXPath($parentProcess, '/bpmn:definitions/bpmn:process/bpmn:callActivity[2]', 'calledElement', 'ProcessId-' . $subProcess->id);
         $parentProcess->save();
 
-        $this->runExportAndImport($parentProcess, ProcessExporter::class, function () use ($parentProcess, $subProcess, $packageProcess, $screen) {
+        $this->runExportAndImport($parentProcess, ProcessExporter::class, function () use ($parentProcess, $subProcess, $packageProcess, $screen): void {
             $screen->forceDelete();
             $subProcess->forceDelete();
             $parentProcess->forceDelete();
@@ -251,7 +251,7 @@ class ProcessExporterTest extends TestCase
         $process->save();
 
         // Export and Import process
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $screenA, $screenB, $interstitialScreen) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $screenA, $screenB, $interstitialScreen): void {
             $process->forceDelete();
             $screenA->forceDelete();
             $screenB->forceDelete();
@@ -315,7 +315,7 @@ class ProcessExporterTest extends TestCase
         $process->save();
 
         // Export and Import process
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $script) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $script): void {
             $process->forceDelete();
             $script->forceDelete();
             $this->assertDatabaseMissing('processes', ['name' => $process->name]);
@@ -482,7 +482,7 @@ class ProcessExporterTest extends TestCase
         $process->save();
 
         // Export and Import process
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $screenA, $screenB) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process, $screenA, $screenB): void {
             $process->forceDelete();
             $screenA->forceDelete();
             $screenB->forceDelete();
@@ -525,7 +525,7 @@ class ProcessExporterTest extends TestCase
         $process->save();
 
         // Export and Import process
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process): void {
             $process->forceDelete();
             $this->assertDatabaseMissing('processes', ['name' => $process->name]);
         });
@@ -542,7 +542,7 @@ class ProcessExporterTest extends TestCase
         $process->save();
 
         // Export and Import process
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($process): void {
             $process->forceDelete();
             $this->assertDatabaseMissing('processes', ['name' => $process->name]);
         });

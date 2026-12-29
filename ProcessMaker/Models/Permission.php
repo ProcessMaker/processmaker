@@ -22,7 +22,7 @@ class Permission extends ProcessMakerModel
     {
         parent::boot();
 
-        $clearCacheCallback = function () {
+        $clearCacheCallback = function (): void {
             self::clearAndRebuildCache();
         };
 
@@ -137,11 +137,11 @@ class Permission extends ProcessMakerModel
     public static function getUsersByGroup(array $groups)
     {
         $users = DB::table('assignables')
-                ->join('permissions', function ($join) use ($groups) {
+                ->join('permissions', function ($join) use ($groups): void {
                     $join->on('assignables.permission_id', '=', 'permissions.id')
                     ->whereIn('permissions.group', $groups);
                 })
-                ->join('users', function ($join) {
+                ->join('users', function ($join): void {
                     $join->on('assignables.assignable_type', '=', DB::raw("'ProcessMaker\\\Models\\\User'"))
                     ->on('assignables.assignable_id', '=', 'users.id');
                 })

@@ -329,7 +329,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     {
         $caseNumber = $request->input('case_number');
 
-        return $query->whereHas('processRequest', function ($query) use ($caseNumber) {
+        return $query->whereHas('processRequest', function ($query) use ($caseNumber): void {
             $query->where('case_number', $caseNumber);
         });
     }
@@ -356,7 +356,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function scopeGetProcess($query)
     {
-        return $query->with(['process' => function ($query) {
+        return $query->with(['process' => function ($query): void {
             $query->select('id', 'name');
         }]);
     }
@@ -366,7 +366,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function scopeGetUser($query)
     {
-        return $query->with(['user' => function ($query) {
+        return $query->with(['user' => function ($query): void {
             $query->select('id', 'firstname', 'lastname', 'username', 'avatar');
         }]);
     }
@@ -682,7 +682,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
             }
         } else {
             $filter = '%' . mb_strtolower($filter) . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where(DB::raw('LOWER(element_name)'), 'like', $filter)
                     ->orWhere(DB::raw('LOWER(data)'), 'like', $filter)
                     ->orWhere(DB::raw('LOWER(status)'), 'like', $filter)
@@ -690,13 +690,13 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
                     ->orWhere('process_request_tokens.created_at', 'like', $filter)
                     ->orWhere('process_request_tokens.due_at', 'like', $filter)
                     ->orWhere('process_request_tokens.updated_at', 'like', $filter)
-                    ->orWhereHas('processRequest', function ($query) use ($filter) {
+                    ->orWhereHas('processRequest', function ($query) use ($filter): void {
                         $query->where(DB::raw('LOWER(name)'), 'like', $filter);
                     })
-                    ->orWhereHas('processRequest', function ($query) use ($filter) {
+                    ->orWhereHas('processRequest', function ($query) use ($filter): void {
                         $query->where(DB::raw('LOWER(data)'), 'like', $filter);
                     })
-                    ->orWhereHas('process', function ($query) use ($filter) {
+                    ->orWhereHas('process', function ($query) use ($filter): void {
                         $query->where(DB::raw('LOWER(name)'), 'like', $filter);
                     });
             });
@@ -769,7 +769,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -799,7 +799,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
             $processManagerIds = $builder->getQuery()->processManagerIds ?? null;
         }
 
-        return function ($query) use ($value, $statusMap, $expression, $user, $processManagerIds) {
+        return function ($query) use ($value, $statusMap, $expression, $user, $processManagerIds): void {
             // Also check in the current query in case it's available there
             $currentProcessManagerIds = $query->getQuery()->processManagerIds ?? null;
             $finalProcessManagerIds = $processManagerIds ?? $currentProcessManagerIds;
@@ -845,7 +845,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasRequest($value, $expression)
     {
-        return function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
             $processRequests = ProcessRequest::where('name', $expression->operator, $value)->get();
             $query->whereIn('process_request_tokens.process_request_id', $processRequests->pluck('id'));
         };
@@ -861,7 +861,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasTask($value, $expression)
     {
-        return function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
             $query->where('process_request_tokens.element_name', $expression->operator, $value);
         };
     }
@@ -876,7 +876,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasCase_Number(string $value, Expression $expression): callable
     {
-        return function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
             $query->whereHas('processRequest', function ($query) use ($expression, $value) {
                 return $query->where('case_number', $expression->operator, $value);
             });
@@ -893,8 +893,8 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasCase_Title(string $value, Expression $expression): callable
     {
-        return function ($query) use ($expression, $value) {
-            $query->whereHas('processRequest', function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
+            $query->whereHas('processRequest', function ($query) use ($expression, $value): void {
                 $query->where('case_title', $expression->operator, $value);
             });
         };
@@ -910,8 +910,8 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasProcess_Name(string $value, Expression $expression): callable
     {
-        return function ($query) use ($expression, $value) {
-            $query->whereHas('processRequest', function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
+            $query->whereHas('processRequest', function ($query) use ($expression, $value): void {
                 $query->where('name', $expression->operator, $value);
             });
         };
@@ -924,8 +924,8 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
      */
     public function valueAliasAssigneeByFullName($value, $expression)
     {
-        return function ($query) use ($expression, $value) {
-            $query->whereHas('user', function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
+            $query->whereHas('user', function ($query) use ($expression, $value): void {
                 $query->whereRaw("CONCAT(firstname, ' ', lastname) " . $expression->operator . ' ?', [$value]);
             });
         };
@@ -942,7 +942,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     public function fieldWildcard($value, $expression)
     {
         if (is_object($expression->field->field())) {
-            return function ($query) use ($expression, $value) {
+            return function ($query) use ($expression, $value): void {
                 $field = $expression->field->toEloquent();
                 $operator = $expression->operator;
 
@@ -961,7 +961,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
 
                 $pmql = "{$field} {$operator} {$value}";
 
-                return function ($query) use ($pmql) {
+                return function ($query) use ($pmql): void {
                     $requestIds = ProcessRequest::pmql($pmql)->pluck('id');
                     $query->whereIn('process_request_id', $requestIds);
                 };
@@ -1748,13 +1748,13 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     public static function scopeWhereUserAssigned($query, $userId)
     {
         $userColumn = 'user_id';
-        $query->where(function ($query) use ($userColumn, $userId) {
+        $query->where(function ($query) use ($userColumn, $userId): void {
             $query->where($userColumn, $userId);
-            $query->orWhere(function ($query) use ($userColumn, $userId) {
+            $query->orWhere(function ($query) use ($userColumn, $userId): void {
                 $query->whereNull($userColumn);
                 $query->where('process_request_tokens.is_self_service', 1);
                 $user = User::find($userId);
-                $query->where(function ($query) use ($user) {
+                $query->where(function ($query) use ($user): void {
                     foreach ($user->groups as $group) {
                         $query->orWhereJsonContains(
                             'process_request_tokens.self_service_groups', strval($group->getKey())

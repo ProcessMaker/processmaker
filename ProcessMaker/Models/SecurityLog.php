@@ -91,7 +91,7 @@ class SecurityLog extends ProcessMakerModel
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -107,7 +107,7 @@ class SecurityLog extends ProcessMakerModel
     {
         $filter = '%' . mb_strtolower($filter) . '%';
 
-        $query->where(function ($query) use ($filter) {
+        $query->where(function ($query) use ($filter): void {
             $query->where(DB::raw('LOWER(`event`)'), 'like', $filter)
                 ->orWhere(DB::raw('LOWER(`meta`)'), 'like', $filter)
                 ->orWhere('ip', 'like', $filter);

@@ -13,7 +13,7 @@ class LoginTest extends DuskTestCase
 {
     public function test_login_page_loads()
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit(new LoginPage)
                 ->assertRouteIs('login');
         });
@@ -27,7 +27,7 @@ class LoginTest extends DuskTestCase
             'status' => 'ACTIVE',
         ]);
 
-        $this->browse(function (Browser $browser) use ($user) {
+        $this->browse(function (Browser $browser) use ($user): void {
             $browser->visit(new LoginPage)
                 ->type('@username', $user->username)
                 ->type('@password', 'secret')
@@ -45,7 +45,7 @@ class LoginTest extends DuskTestCase
             'status' => 'INACTIVE',
         ]);
 
-        $this->browse(function (Browser $browser) use ($user) {
+        $this->browse(function (Browser $browser) use ($user): void {
             $browser->visit(new LoginPage)
                 ->type('username', $user->username)
                 ->type('password', 'secret')

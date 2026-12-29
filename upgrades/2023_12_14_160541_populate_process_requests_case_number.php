@@ -47,7 +47,7 @@ class PopulateProcessRequestsCaseNumber extends Upgrade
 
         // Get all the process requests that don't have a parent request and are not system processes
         $this->getParentNonSystemRequests()->orderBy('process_requests.id')
-        ->chunk($chunkSize, function ($records) use (&$caseNumber, $startTime, $count) {
+        ->chunk($chunkSize, function ($records) use (&$caseNumber, $startTime, $count): void {
             $inserts = [];
             foreach ($records as $record) {
                 // UPDATE process_requests SET case_number = {$caseNumber} WHERE id = {$record->id};
@@ -107,7 +107,7 @@ class PopulateProcessRequestsCaseNumber extends Upgrade
         return DB::table('process_requests')
             ->select('process_requests.id')
             ->whereNull('parent_request_id')
-            ->whereNotExists(function ($query) {
+            ->whereNotExists(function ($query): void {
                 $query->select(DB::raw(1))
                     ->from('category_assignments')
                     ->leftJoin('process_categories', 'category_assignments.category_id', '=', 'process_categories.id')

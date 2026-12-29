@@ -15,7 +15,7 @@ final class CaseRetentionLogCsvWriter
     {
         fwrite($stream, "\xEF\xBB\xBF");
 
-        $query->clone()->chunkById(500, function ($rows) use ($stream) {
+        $query->clone()->chunkById(500, function ($rows) use ($stream): void {
             foreach ($rows as $row) {
                 $caseIds = $row->case_ids;
                 if (is_array($caseIds)) {

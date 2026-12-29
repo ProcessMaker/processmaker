@@ -24,7 +24,7 @@ class ScriptsInScreen
     {
         $config = $screen->watchers;
         if (is_array($config)) {
-            $this->findInArray($config, function ($item) use (&$scripts) {
+            $this->findInArray($config, function ($item) use (&$scripts): void {
                 if (is_array($item) && !empty($item['script_id'])) {
                     $scriptId = (string) $item['script_id'];
                     $id = (string) ($item['script']['id'] ?? '');

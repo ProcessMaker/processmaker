@@ -8,7 +8,7 @@ class CreateUserResourceViewsTable extends Migration
 {
     public function up()
     {
-        Schema::create('user_resource_views', function (Blueprint $table) {
+        Schema::create('user_resource_views', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('user_id');
             $table->morphs('viewable');

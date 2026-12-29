@@ -32,7 +32,7 @@ class PerformanceTest extends TestCase
         $importer = new Importer($payload, $options);
 
         $queryCount = 0;
-        \DB::listen(function ($query) use (&$queryCount) {
+        \DB::listen(function ($query) use (&$queryCount): void {
             $queryCount++;
         });
         $startTime = microtime(true);

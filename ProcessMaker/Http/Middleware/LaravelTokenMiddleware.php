@@ -108,7 +108,7 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
      */
     protected function startSession(Request $request, $session)
     {
-        return tap($session, function ($session) use ($request) {
+        return tap($session, function ($session) use ($request): void {
             // only start session if it is not already started
             $session->start();
         });
@@ -122,7 +122,7 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
      */
     public function loadSessionId(Request $request)
     {
-        return tap($this->manager->driver(), function ($session) use ($request) {
+        return tap($this->manager->driver(), function ($session) use ($request): void {
             $sessionIdFromCookie = $this->validateValue(
                 $session->getName(),
                 $this->decryptCookie(

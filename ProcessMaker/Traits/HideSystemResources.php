@@ -52,7 +52,7 @@ trait HideSystemResources
         if (substr(static::class, -8) === 'Category') {
             return $query->where('is_system', true);
         } else {
-            return $query->whereHas('categories', function ($query) {
+            return $query->whereHas('categories', function ($query): void {
                 $query->where('is_system', true);
             });
         }
@@ -108,7 +108,7 @@ trait HideSystemResources
             ->when(CachedSchema::hasColumn($tableName, 'asset_type'), function ($query) {
                 return $query->whereNull('asset_type');
             })
-            ->whereDoesntHave('categories', function ($query) {
+            ->whereDoesntHave('categories', function ($query): void {
                 $query->where('is_system', true);
             });
     }
@@ -117,15 +117,15 @@ trait HideSystemResources
     {
         // Direct EXISTS avoids Process global scopes (e.g. published/process_versions).
         if (!$optimized) {
-            return $query->whereHas('process.categories', function ($query) {
+            return $query->whereHas('process.categories', function ($query): void {
                 $query->where('is_system', false);
             });
         }
 
-        return $query->whereExists(function ($sub) {
+        return $query->whereExists(function ($sub): void {
             $sub->select(DB::raw(1))
                 ->from('processes')
-                ->join('category_assignments', function ($join) {
+                ->join('category_assignments', function ($join): void {
                     $join->on('category_assignments.assignable_id', '=', 'processes.id')
                         ->where('category_assignments.assignable_type', '=', Process::class);
                 })

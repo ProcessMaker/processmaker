@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('inbox_rule_logs', function (Blueprint $table) {
+        Schema::create('inbox_rule_logs', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('user_id')->index();
             $table->integer('inbox_rule_id');

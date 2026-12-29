@@ -30,17 +30,17 @@ return new class extends Migration {
                 $screen->save();
             }
         }
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->dropColumn('category');
         });
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->dropColumn('category');
         });
 
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->dropColumn('category');
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->dropColumn('category');
         });
     }
@@ -52,16 +52,16 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
         foreach (Script::all() as $script) {

@@ -97,7 +97,7 @@ class UserTest extends TestCase
             'screens' => 'view-screen-categories',
         ];
 
-        $testFor = function ($singular, $plural) {
+        $testFor = function ($singular, $plural): void {
             $viewCatPerm = Permission::factory()->create(['name' => 'view-' . $singular . '-categories']);
             $editCatePerm = Permission::factory()->create(['name' => 'edit-' . $singular . '-categories']);
 

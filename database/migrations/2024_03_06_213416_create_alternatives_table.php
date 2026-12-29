@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('alternatives', function (Blueprint $table) {
+        Schema::create('alternatives', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('process_id')->constrained('processes');
             $table->unsignedInteger('process_version_a_id')->constrained('process_versions')->nullable();

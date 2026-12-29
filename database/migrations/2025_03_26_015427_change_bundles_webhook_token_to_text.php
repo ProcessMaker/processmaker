@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('bundles', function ($table) {
+        Schema::table('bundles', function ($table): void {
             $table->text('webhook_token')->nullable()->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration {
     public function down(): void
     {
         // Change the column type back to String
-        Schema::table('bundles', function ($table) {
+        Schema::table('bundles', function ($table): void {
             $table->string('webhook_token')->change();
         });
     }

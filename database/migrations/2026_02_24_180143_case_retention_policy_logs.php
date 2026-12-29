@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('case_retention_policy_logs', function (Blueprint $table) {
+        Schema::create('case_retention_policy_logs', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('process_id');
             $table->json('case_ids')->nullable();

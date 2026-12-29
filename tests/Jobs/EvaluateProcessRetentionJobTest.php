@@ -173,7 +173,7 @@ class EvaluateProcessRetentionJobTest extends TestCase
         $cases = CaseNumber::factory()->count(1200)->sequence(function () use ($processRequest) {
             return ['process_request_id' => $processRequest->id, 'created_at' => Carbon::now()->subMonths(13)->toIso8601String()];
         })->create();
-        $cases->each(function ($case) {
+        $cases->each(function ($case): void {
             // Create one CaseStarted per CaseNumber
             CaseStarted::factory()->create([
                 'case_number' => $case->id,

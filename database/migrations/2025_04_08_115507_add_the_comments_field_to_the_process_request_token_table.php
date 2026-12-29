@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->longText('comments')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->dropColumn('comments');
         });
     }

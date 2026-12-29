@@ -59,11 +59,11 @@ Route::get('files/{file}/contents', [ApiFileController::class, 'download'])
     ->name('web.files.download')
     ->middleware('sanitize', AuthenticateUnlessPublicFile::class);
 
-Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '2fa')->group(function () {
+Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '2fa')->group(function (): void {
 
     // Routes related to Authentication (password reset, etc)
     // Auth::routes();
-    Route::prefix('admin')->group(function () {
+    Route::prefix('admin')->group(function (): void {
         Route::get('queues', [QueuesController::class, 'index'])->name('queues.index');
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('can:view-settings');
         Route::get('ldap-logs', [LdapLogsController::class, 'index'])->name('ldap.index')->middleware('can:view-settings');
@@ -85,7 +85,7 @@ Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '
         Route::get('tenant-queues', [TenantQueueController::class, 'index'])->name('tenant-queue.index');
 
         // DevLink
-        Route::middleware('admin')->group(function () {
+        Route::middleware('admin')->group(function (): void {
             Route::get('devlink/oauth-client', [DevLinkController::class, 'getOauthClient'])->name('devlink.oauth-client');
             Route::get('devlink/{router?}', [DevLinkController::class, 'index'])->where(['router' => '.*'])->name('devlink.index');
         });
@@ -112,7 +112,7 @@ Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '
 
     Route::get('admin', [AdminController::class, 'index'])->name('admin.index');
 
-    Route::prefix('designer')->group(function () {
+    Route::prefix('designer')->group(function (): void {
         Route::get('environment-variables', [EnvironmentVariablesController::class, 'index'])->name('environment-variables.index')->middleware('can:view-environment_variables');
         Route::get('environment-variables/{environment_variable}/edit', [EnvironmentVariablesController::class, 'edit'])->name('environment-variables.edit')->middleware('can:edit-environment_variables,environment_variable ');
 
@@ -238,7 +238,7 @@ Route::middleware('auth', 'session_kill', 'sanitize', 'force_change_password', '
 
 Route::group([
     'middleware' => ['web', 'auth:web,anon', 'sanitize', 'bindings'],
-], function () {
+], function (): void {
     Route::get('tasks/update_variable/{token_abe}', [TaskController::class, 'updateVariable'])->name('tasks.abe.update');
 });
 

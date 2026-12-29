@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('cases_participated', function (Blueprint $table) {
+        Schema::table('cases_participated', function (Blueprint $table): void {
             $table->index('case_number', 'cases_participated_case_number_index');
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('cases_participated', function (Blueprint $table) {
+        Schema::table('cases_participated', function (Blueprint $table): void {
             $table->dropIndex('cases_participated_case_number_index');
         });
     }

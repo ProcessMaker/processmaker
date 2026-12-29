@@ -13,7 +13,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->string('name', 32)->after('config')->nullable();
             $table->string('helper', 255)->after('name')->nullable();
             $table->string('group', 32)->after('helper')->nullable();
@@ -47,7 +47,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('settings', function (Blueprint $table) {
+        Schema::table('settings', function (Blueprint $table): void {
             $table->dropColumn(['name', 'helper', 'group', 'format', 'hidden', 'readonly', 'ui']);
         });
 

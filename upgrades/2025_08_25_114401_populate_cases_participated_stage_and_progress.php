@@ -98,7 +98,7 @@ class PopulateCasesParticipatedStageAndProgress extends Upgrade
             // Get batch of IDs to process
             $batchIds = DB::table($tableName)
                 ->where('case_status', $status)
-                ->where(function ($query) {
+                ->where(function ($query): void {
                     $query->whereNull('last_stage_name')
                         ->orWhereNull('progress');
                 })

@@ -241,7 +241,7 @@ class DevLinkTest extends TestCase
             'url' => self::REMOTE_INSTANCE_URL,
             'access_token' => 'unreachable-token',
         ]);
-        Http::fake(function () {
+        Http::fake(function (): void {
             throw new ConnectionException('Unable to connect to remote instance.');
         });
 
@@ -840,7 +840,7 @@ class DevLinkTest extends TestCase
         ]);
 
         Http::fake([
-            'remote-instance.test/*' => function () {
+            'remote-instance.test/*' => function (): void {
                 throw new ConnectionException('Connection failed');
             },
         ]);

@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('inbox_rules', function (Blueprint $table) {
+        Schema::table('inbox_rules', function (Blueprint $table): void {
             $table->json('submit_button')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('inbox_rules', function (Blueprint $table) {
+        Schema::table('inbox_rules', function (Blueprint $table): void {
             $table->dropColumn('submit_button');
         });
     }

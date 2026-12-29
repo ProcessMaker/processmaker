@@ -14,7 +14,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest;
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->index(['user_id', 'status']);
             $table->index(['status']);
         });
@@ -28,7 +28,7 @@ return new class extends Migration {
     public function down()
     {
         $model = new ProcessRequest;
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->dropIndex('process_requests_user_id_status_index');
             $table->dropIndex('process_requests_status_index');
         });

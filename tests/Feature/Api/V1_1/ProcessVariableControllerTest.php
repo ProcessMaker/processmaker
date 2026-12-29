@@ -628,7 +628,7 @@ class ProcessVariableControllerTest extends TestCase
         $savedSearch = $this->requesterSavedSearch(['requester_department' => 'engineering']);
 
         $throwSortError = true;
-        DB::connection()->beforeExecuting(function ($query) use (&$throwSortError) {
+        DB::connection()->beforeExecuting(function ($query) use (&$throwSortError): void {
             if (!$throwSortError || !$this->isIdSampleQuery($query)) {
                 return;
             }
@@ -715,7 +715,7 @@ class ProcessVariableControllerTest extends TestCase
     {
         $versionId = $process->getLatestVersion()->id;
 
-        ProcessRequest::withoutEvents(function () use ($user, $process, $data, $versionId) {
+        ProcessRequest::withoutEvents(function () use ($user, $process, $data, $versionId): void {
             ProcessRequest::factory()->create([
                 'name' => 'Request',
                 'status' => 'ACTIVE',

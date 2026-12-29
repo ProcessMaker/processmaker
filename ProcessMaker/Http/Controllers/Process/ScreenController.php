@@ -140,7 +140,7 @@ class ScreenController extends Controller
         if (!$fileContents) {
             return abort(404);
         } else {
-            return response()->streamDownload(function () use ($fileContents) {
+            return response()->streamDownload(function () use ($fileContents): void {
                 echo $fileContents;
             }, $fileName, [
                 'Content-type' => 'application/json',

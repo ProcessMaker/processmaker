@@ -83,7 +83,7 @@ class RetryProcessRequest
 
         $this->unlockProcessRequest();
 
-        $this->getRetriableTasks()->each(function (ProcessRequestToken $token) {
+        $this->getRetriableTasks()->each(function (ProcessRequestToken $token): void {
             // Load the token instance
             $token = $token->loadTokenInstance();
 
@@ -197,7 +197,7 @@ class RetryProcessRequest
         $reactivated = true;
 
         $this->getRequestsFromTokens()->each(
-            function ($request) use ($reactivated) {
+            function ($request) use ($reactivated): void {
                 $success = ProcessRequest::findOrFail($request)
                                          ->fill(['status' => 'ACTIVE'])
                                          ->save();

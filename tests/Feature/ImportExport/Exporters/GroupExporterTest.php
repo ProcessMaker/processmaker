@@ -58,7 +58,7 @@ class GroupExporterTest extends TestCase
         $permissionIds = Permission::whereIn('name', $permissions)->pluck('id')->toArray();
         $group->permissions()->sync($permissionIds);
 
-        $this->runExportAndImport($group, GroupExporter::class, function () {
+        $this->runExportAndImport($group, GroupExporter::class, function (): void {
             DB::rollBack(); // Delete all created items since DB::beginTransaction
             $this->assertEquals(0, Group::get()->count());
             $this->assertEquals(0, GroupMember::get()->count());

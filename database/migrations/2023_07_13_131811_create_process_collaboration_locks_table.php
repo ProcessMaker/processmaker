@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_collaboration_locks', function (Blueprint $table) {
+        Schema::create('process_collaboration_locks', function (Blueprint $table): void {
             $table->string('uuid', 36);
             $table->primary('uuid');
         });

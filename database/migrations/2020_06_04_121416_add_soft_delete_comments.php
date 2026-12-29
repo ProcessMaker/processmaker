@@ -14,7 +14,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new Comment();
-        Schema::connection($model->getConnectionName())->table('comments', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('comments', function (Blueprint $table): void {
             $table->json('up')->nullable()->after('commentable_type');
             $table->json('down')->nullable()->after('commentable_type');
             $table->softDeletes();
@@ -29,7 +29,7 @@ return new class extends Migration {
     public function down()
     {
         $model = new Comment();
-        Schema::connection($model->getConnectionName())->table('comments', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('comments', function (Blueprint $table): void {
             $table->dropColumn('up');
             $table->dropColumn('down');
             $table->dropSoftDeletes();

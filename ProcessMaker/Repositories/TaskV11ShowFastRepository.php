@@ -54,7 +54,7 @@ class TaskV11ShowFastRepository
             $token->setRelation('process', $process);
         }
 
-        $token->load(['draft' => function ($query) {
+        $token->load(['draft' => function ($query): void {
             $query->select(['id', 'task_id', 'data']);
         }]);
 

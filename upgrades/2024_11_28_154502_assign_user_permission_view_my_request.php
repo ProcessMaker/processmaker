@@ -31,7 +31,7 @@ class AssignUserPermissionViewMyRequest extends Upgrade
         $chunkSize = 500;
         DB::table('users AS u')
             // Check if the user has the permission
-            ->leftJoin('assignables AS a', function ($join) use ($permissionId) {
+            ->leftJoin('assignables AS a', function ($join) use ($permissionId): void {
                 $join->on('u.id', '=', 'a.assignable_id')
                 ->where('a.assignable_type', 'ProcessMaker\Models\User')
                 ->where('a.permission_id', $permissionId);
@@ -42,7 +42,7 @@ class AssignUserPermissionViewMyRequest extends Upgrade
             ->where('u.status', 'ACTIVE')
             ->select('u.id')
             ->orderBy('u.id')
-            ->chunk($chunkSize, function ($users) use ($permissionId) {
+            ->chunk($chunkSize, function ($users) use ($permissionId): void {
                 $records = array_map(function ($user) use ($permissionId) {
                     return [
                         'permission_id' => $permissionId,

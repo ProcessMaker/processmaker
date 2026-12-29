@@ -19,7 +19,7 @@ class CategoryAssignment extends Pivot
     public static function boot()
     {
         parent::boot();
-        static::saved(function ($pivot) {
+        static::saved(function ($pivot): void {
             switch ($pivot->assignable_type) {
                 case Process::class:
                     //$pivot->assignable->process_category_id = $pivot->category->getKey();

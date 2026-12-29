@@ -101,14 +101,14 @@ class ScriptController extends Controller
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
             if (!$isSelectList) {
-                $query->where(function ($query) use ($filter) {
+                $query->where(function ($query) use ($filter): void {
                     $query->Where('title', 'like', $filter)
                         ->orWhere('description', 'like', $filter)
                         ->orWhere('language', 'like', $filter)
-                        ->orWhereIn('scripts.id', function ($qry) use ($filter) {
+                        ->orWhereIn('scripts.id', function ($qry) use ($filter): void {
                             $qry->select('assignable_id')
                                 ->from('category_assignments')
-                                ->leftJoin('script_categories', function ($join) {
+                                ->leftJoin('script_categories', function ($join): void {
                                     $join->on('script_categories.id', '=', 'category_assignments.category_id');
                                     $join->where('category_assignments.category_type', '=', ScriptCategory::class);
                                     $join->where('category_assignments.assignable_type', '=', Script::class);
@@ -117,7 +117,7 @@ class ScriptController extends Controller
                         });
                 });
             } else {
-                $query->where(function ($query) use ($filter) {
+                $query->where(function ($query) use ($filter): void {
                     $query->Where('title', 'like', $filter);
                 });
             }

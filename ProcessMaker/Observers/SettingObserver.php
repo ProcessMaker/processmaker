@@ -127,7 +127,7 @@ class SettingObserver
         }
 
         // Use app()->terminating to ensure the cache is refreshed after the settings have been saved.
-        app()->terminating(function () {
+        app()->terminating(function (): void {
             // Do this synchronously so we dont have to wait after settings have been saved.
             // This command runs pretty fast and only when an admin is updating settings.
             RefreshArtisanCaches::dispatchSync();

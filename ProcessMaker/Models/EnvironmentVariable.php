@@ -57,7 +57,7 @@ class EnvironmentVariable extends ProcessMakerModel
     {
         parent::boot();
 
-        static::saving(function (self $environmentVariable) {
+        static::saving(function (self $environmentVariable): void {
             $environmentVariable->normalizeAssetLink();
         });
     }

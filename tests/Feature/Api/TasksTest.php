@@ -1156,7 +1156,7 @@ class TasksTest extends TestCase
         $this->createOwnTask();
 
         $queries = [];
-        DB::listen(function ($query) use (&$queries) {
+        DB::listen(function ($query) use (&$queries): void {
             $queries[] = $query->sql;
         });
 
@@ -2232,7 +2232,7 @@ class TasksTest extends TestCase
         $subQuery->select('id', 'updated_at')->latest('updated_at')->take(25);
 
         $query->select('process_request_tokens.*')
-            ->joinSub($subQuery, 'cte', function ($join) {
+            ->joinSub($subQuery, 'cte', function ($join): void {
                 $join->on('process_request_tokens.id', '=', 'cte.id');
             });
 

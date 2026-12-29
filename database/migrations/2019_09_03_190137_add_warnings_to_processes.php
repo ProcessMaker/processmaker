@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->text('warnings')->nullable();
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropColumn('warnings');
         });
     }

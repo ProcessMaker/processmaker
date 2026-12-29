@@ -9,9 +9,9 @@ use ProcessMaker\Http\Controllers\Api\V1_1\TaskController;
 // Define the prefix and name for version 1.1 of the API routes
 Route::prefix('api/1.1')
     ->name('api.1.1.')
-    ->group(function () {
+    ->group(function (): void {
         // Tasks Endpoints
-        Route::name('tasks.')->prefix('tasks')->group(function () {
+        Route::name('tasks.')->prefix('tasks')->group(function (): void {
             // Route to list optimized tasks
             Route::get('/tasksOptimized', [TaskController::class, 'indexOptimized'])
                 ->name('indexOptimized');
@@ -40,7 +40,7 @@ Route::prefix('api/1.1')
         });
 
         // Cases Endpoints
-        Route::name('cases.')->prefix('cases')->group(function () {
+        Route::name('cases.')->prefix('cases')->group(function (): void {
             // Route to list all cases
             Route::get('get_all_cases', [CaseController::class, 'getAllCases'])
                 ->name('all_cases');
@@ -59,7 +59,7 @@ Route::prefix('api/1.1')
         });
 
         // Clipboard Endpoints
-        Route::name('clipboard.')->prefix('clipboard')->group(function () {
+        Route::name('clipboard.')->prefix('clipboard')->group(function (): void {
             // Get clipboard by user
             Route::get('/get_by_user', [ClipboardController::class, 'showByUserId'])
                 ->name('user');
@@ -72,7 +72,7 @@ Route::prefix('api/1.1')
         });
 
         // Process Variables Endpoints
-        Route::name('process_variables.')->prefix('processes/variables')->group(function () {
+        Route::name('process_variables.')->prefix('processes/variables')->group(function (): void {
             // Route to list process variables
             Route::get('/', [ProcessVariableController::class, 'index'])
                 ->name('index');

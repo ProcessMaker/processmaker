@@ -744,7 +744,7 @@ class ExportImportTest extends TestCase
 
     public function testNestedScreensRecursion()
     {
-        $this->spy(Screen::class, function ($mock) {
+        $this->spy(Screen::class, function ($mock): void {
             $mock->shouldNotReceive('findOrFail');
         });
 

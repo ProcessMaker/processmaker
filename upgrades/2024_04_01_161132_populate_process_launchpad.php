@@ -37,7 +37,7 @@ class PopulateProcessLaunchpad extends Upgrade
     {
         // Populate
         $chunkSize = 50;
-        Process::whereNotNull('launchpad_properties')->chunk($chunkSize, function ($processes) {
+        Process::whereNotNull('launchpad_properties')->chunk($chunkSize, function ($processes): void {
             foreach ($processes as $process) {
                 $this->updateLaunchpadProperties($process);
             }

@@ -29,7 +29,7 @@ class Logger
         $this->operationId = $operationId;
 
         if ($userId) {
-            Event::listen(MessageLogged::class, function (MessageLogged $e) {
+            Event::listen(MessageLogged::class, function (MessageLogged $e): void {
                 if ($e->level === 'warning') {
                     return;
                 }

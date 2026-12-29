@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             // Update 'user_id' column to be nullable
             $table->unsignedBigInteger('user_id')->nullable()->change();
 
@@ -27,7 +27,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             // Remove the 'unique_template_id' column
             $table->dropColumn('unique_template_id');
 

@@ -24,10 +24,10 @@ class ManifestTest extends TestCase
 
     private function mockExporter($dependents)
     {
-        return $this->mock(ScreenExporter::class, function ($mock) use ($dependents) {
+        return $this->mock(ScreenExporter::class, function ($mock) use ($dependents): void {
             $dependentMocks = [];
             foreach ($dependents as $dependent) {
-                $dependentMocks[] = $this->mock(Dependent::class, function ($dependentMock) use ($dependent) {
+                $dependentMocks[] = $this->mock(Dependent::class, function ($dependentMock) use ($dependent): void {
                     $dependentMock->uuid = $dependent;
                 });
             }

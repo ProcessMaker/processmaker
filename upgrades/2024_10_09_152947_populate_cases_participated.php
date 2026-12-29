@@ -92,7 +92,7 @@ class PopulateCasesParticipated extends Upgrade
             ])
             ->join(
                 DB::raw('JSON_TABLE(cs.participants, \'$[*]\' COLUMNS(item INT PATH \'$\')) AS participants'),
-                function ($join) {
+                function ($join): void {
                     // The join condition is essentially empty, just joins for each item in participants
                 }
             );

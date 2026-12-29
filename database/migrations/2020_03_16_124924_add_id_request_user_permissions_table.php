@@ -14,10 +14,10 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table): void {
             $table->dropPrimary(['request_id', 'user_id']);
         });
-        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table): void {
             $table->increments('id');
         });
     }
@@ -29,7 +29,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('request_user_permissions', function (Blueprint $table): void {
             $table->dropColumn(['id']);
             $table->primary(['request_id', 'user_id']);
         });

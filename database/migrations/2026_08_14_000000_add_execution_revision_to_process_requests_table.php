@@ -12,7 +12,7 @@ return new class extends Migration {
     public function up(): void
     {
         $connection = (new ProcessRequest())->getConnectionName();
-        Schema::connection($connection)->table('process_requests', function (Blueprint $table) {
+        Schema::connection($connection)->table('process_requests', function (Blueprint $table): void {
             $table->unsignedBigInteger('execution_revision')->default(0);
         });
     }
@@ -23,7 +23,7 @@ return new class extends Migration {
     public function down(): void
     {
         $connection = (new ProcessRequest())->getConnectionName();
-        Schema::connection($connection)->table('process_requests', function (Blueprint $table) {
+        Schema::connection($connection)->table('process_requests', function (Blueprint $table): void {
             $table->dropColumn('execution_revision');
         });
     }

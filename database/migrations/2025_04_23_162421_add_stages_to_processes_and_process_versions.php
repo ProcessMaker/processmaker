@@ -10,11 +10,11 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             // Add a 'stages' column to store the stages related to the process
             $table->json('stages')->nullable();
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->json('stages')->nullable();
         });
     }
@@ -24,11 +24,11 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropColumn('stages');
         });
 
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropColumn('stages');
         });
     }

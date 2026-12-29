@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('media_logs', function (Blueprint $table) {
+        Schema::create('media_logs', function (Blueprint $table): void {
             $table->id();
             $table->string('event_type', 50);
             $table->unsignedInteger('user_id');

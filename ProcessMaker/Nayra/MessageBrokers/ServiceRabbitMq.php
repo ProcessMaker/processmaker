@@ -105,7 +105,7 @@ class ServiceRabbitMq
         $this->connect();
 
         // Set callback to process the transactions
-        $callback = function ($message) {
+        $callback = function ($message): void {
             DBHelper::db_health_check();
 
             // Parse transactions

@@ -31,7 +31,7 @@ class WebEntryUrlFixer extends Upgrade
     {
         $appUrl = config('app.url');
         $chunkSize = 50;
-        Process::chunk($chunkSize, function ($processes) use ($appUrl) {
+        Process::chunk($chunkSize, function ($processes) use ($appUrl): void {
             foreach ($processes as $process) {
                 $this->updateWebEntryUrl($process, $appUrl);
             }

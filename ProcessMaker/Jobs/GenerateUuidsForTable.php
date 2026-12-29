@@ -41,7 +41,7 @@ class GenerateUuidsForTable implements ShouldQueue
     {
         $query = DB::table($this->table)
             ->select($this->primary, $this->field)
-            ->orderBy($this->primary)->chunk(1000, function ($records) {
+            ->orderBy($this->primary)->chunk(1000, function ($records): void {
                 // Assign UUIDs if needed
                 foreach ($records as &$record) {
                     if (!$record->{$this->field} || trim($record->{$this->field}) === '') {
@@ -50,7 +50,7 @@ class GenerateUuidsForTable implements ShouldQueue
                 }
 
                 // Set UUIDs in transaction for performance reasons
-                DB::transaction(function () use ($records) {
+                DB::transaction(function () use ($records): void {
                     foreach ($records as &$record) {
                         DB::table($this->table)
                             ->where($this->primary, $record->{$this->primary})

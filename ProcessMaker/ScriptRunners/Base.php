@@ -194,7 +194,7 @@ abstract class Base
     private function getEnvironmentVariables($useEscape = true)
     {
         $variablesParameter = [];
-        EnvironmentVariable::chunk(50, function ($variables) use (&$variablesParameter, $useEscape) {
+        EnvironmentVariable::chunk(50, function ($variables) use (&$variablesParameter, $useEscape): void {
             foreach ($variables as $variable) {
                 // Fix variables that have spaces
                 $variable['name'] = str_replace(' ', '_', $variable['name']);

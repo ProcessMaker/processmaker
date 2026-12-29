@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('process_templates', function (Blueprint $table) {
+        Schema::table('process_templates', function (Blueprint $table): void {
             $table->string('asset_type')->nullable()->after('is_system');
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('process_templates', function (Blueprint $table) {
+        Schema::table('process_templates', function (Blueprint $table): void {
             $table->dropColumn('asset_type');
         });
     }

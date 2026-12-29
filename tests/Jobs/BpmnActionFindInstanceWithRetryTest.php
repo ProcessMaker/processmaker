@@ -140,7 +140,7 @@ class BpmnActionFindInstanceWithRetryTest extends TestCase
         // Mock Log to capture delay values
         $capturedDelays = [];
         Log::shouldReceive('warning')
-            ->andReturnUsing(function ($message) use (&$capturedDelays) {
+            ->andReturnUsing(function ($message) use (&$capturedDelays): void {
                 if (preg_match('/retrying in (\d+)ms/', $message, $matches)) {
                     $capturedDelays[] = (int) $matches[1];
                 }

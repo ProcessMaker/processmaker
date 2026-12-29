@@ -38,7 +38,7 @@ class DevLinkController extends Controller
         $filter = $request->input('filter', '');
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where('id', 'like', $filter)
                     ->orWhere('name', 'like', $filter)
                     ->orWhere('url', 'like', $filter);
@@ -144,7 +144,7 @@ class DevLinkController extends Controller
         $filter = $request->input('filter', '');
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $bundlesQuery->where(function ($bundlesQuery) use ($filter) {
+            $bundlesQuery->where(function ($bundlesQuery) use ($filter): void {
                 $bundlesQuery->where('id', 'like', $filter)
                     ->orWhere('name', 'like', $filter)
                     ->orWhere('version', 'like', $filter);
@@ -258,7 +258,7 @@ class DevLinkController extends Controller
 
     public function deleteBundle(Bundle $bundle)
     {
-        DB::transaction(function () use ($bundle) {
+        DB::transaction(function () use ($bundle): void {
             $lockedBundle = Bundle::whereKey($bundle->id)->lockForUpdate()->firstOrFail();
             $lockedBundle->assets()->delete();
             $lockedBundle->settings()->delete();
@@ -475,7 +475,7 @@ class DevLinkController extends Controller
 
     public function deleteBundleAsset(BundleAsset $bundleAsset)
     {
-        DB::transaction(function () use ($bundleAsset) {
+        DB::transaction(function () use ($bundleAsset): void {
             $bundle = Bundle::whereKey($bundleAsset->bundle_id)->lockForUpdate()->firstOrFail();
 
             if (
@@ -495,7 +495,7 @@ class DevLinkController extends Controller
 
     public function deleteBundleSetting(BundleSetting $bundleSetting)
     {
-        DB::transaction(function () use ($bundleSetting) {
+        DB::transaction(function () use ($bundleSetting): void {
             Bundle::whereKey($bundleSetting->bundle_id)->lockForUpdate()->firstOrFail();
             $bundleSetting->delete();
         });

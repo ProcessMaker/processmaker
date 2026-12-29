@@ -451,7 +451,7 @@ class ProcessControllerTest extends TestCase
         ]);
 
         $queries = [];
-        DB::listen(function ($query) use (&$queries) {
+        DB::listen(function ($query) use (&$queries): void {
             $queries[] = $query;
         });
 

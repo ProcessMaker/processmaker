@@ -34,7 +34,7 @@ class CallActivity implements CallActivityInterface
     {
         $this->attachEvent(
             ActivityInterface::EVENT_ACTIVITY_ACTIVATED,
-            function (ActivityInterface $callActivity, TokenInterface $token) {
+            function (ActivityInterface $callActivity, TokenInterface $token): void {
                 $config = json_decode($callActivity->getProperty('config'), true);
                 $startId = is_array($config) && isset($config['startEvent']) ? $config['startEvent'] : null;
                 $instance = $this->callSubprocess($token, $startId);

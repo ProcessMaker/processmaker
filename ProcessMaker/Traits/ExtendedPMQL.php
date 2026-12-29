@@ -113,7 +113,7 @@ trait ExtendedPMQL
                 $value = $value->toEloquent();
             }
 
-            return function ($query) use ($expression, $value, $realFieldName) {
+            return function ($query) use ($expression, $value, $realFieldName): void {
                 switch ($expression->operator) {
                     case Expression::OPERATOR_IN:
                         $query->whereIn($realFieldName, $value);
@@ -151,7 +151,7 @@ trait ExtendedPMQL
             if (method_exists($model, $method)) {
                 if (is_array($value)) {
                     // For "IN" and "NOT IN" Operators, convert to a series of "where"s
-                    return function ($query) use ($model, $method, $value, $expression, $builder, $user) {
+                    return function ($query) use ($model, $method, $value, $expression, $builder, $user): void {
                         $originalOperator = $expression->operator;
 
                         // Always use equal operator in alias methods because

@@ -13,7 +13,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->unsignedInteger('delegation_user_id')->nullable();
             $table->unsignedInteger('manager_id')->nullable();
             $table->json('schedule')->nullable();
@@ -30,7 +30,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropForeign('users_delegation_user_id_foreign');
             $table->dropForeign('users_manager_id_foreign');
             $table->dropColumn([

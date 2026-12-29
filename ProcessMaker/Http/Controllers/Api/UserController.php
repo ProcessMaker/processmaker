@@ -142,7 +142,7 @@ class UserController extends Controller
         $filter = $request->input('filter', '');
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where('username', 'like', $filter)
                     ->orWhere('firstname', 'like', $filter)
                     ->orWhere('lastname', 'like', $filter)
@@ -284,7 +284,7 @@ class UserController extends Controller
         $filter = $request->input('filter', '');
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where('username', 'like', $filter)
                     ->orWhere('firstname', 'like', $filter)
                     ->orWhere('lastname', 'like', $filter);
@@ -1169,7 +1169,7 @@ class UserController extends Controller
         $filter = $request->input('filter', '');
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->Where('username', 'like', $filter)
                     ->orWhere('firstname', 'like', $filter)
                     ->orWhere('lastname', 'like', $filter)

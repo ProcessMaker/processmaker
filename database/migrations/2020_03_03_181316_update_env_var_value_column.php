@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('environment_variables', function (Blueprint $table) {
+        Schema::table('environment_variables', function (Blueprint $table): void {
             $table->longText('value')->change();
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('environment_variables', function (Blueprint $table) {
+        Schema::table('environment_variables', function (Blueprint $table): void {
             $table->text('value')->change();
         });
     }

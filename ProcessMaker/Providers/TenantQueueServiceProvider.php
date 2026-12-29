@@ -41,27 +41,27 @@ class TenantQueueServiceProvider extends ServiceProvider
      */
     protected function registerQueueEventListeners(): void
     {
-        Event::listen(JobQueued::class, function (JobQueued $event) {
+        Event::listen(JobQueued::class, function (JobQueued $event): void {
             $this->trackJobByTenant($event, 'pushed', $event->id, $event->queue ?? 'default');
         });
 
         // Job pending
-        Queue::before(function (JobProcessing $event) {
+        Queue::before(function (JobProcessing $event): void {
             $this->trackJobByTenant($event->job, 'pending');
         });
 
         // Job completed
-        Queue::after(function (JobProcessed $event) {
+        Queue::after(function (JobProcessed $event): void {
             $this->trackJobByTenant($event->job, 'completed');
         });
 
         // Job failed
-        Queue::failing(function (JobFailed $event) {
+        Queue::failing(function (JobFailed $event): void {
             $this->trackJobByTenant($event->job, 'failed');
         });
 
         // Job exception occurred
-        Queue::exceptionOccurred(function (JobExceptionOccurred $event) {
+        Queue::exceptionOccurred(function (JobExceptionOccurred $event): void {
             $this->trackJobByTenant($event->job, 'exception');
         });
     }
@@ -218,7 +218,7 @@ class TenantQueueServiceProvider extends ServiceProvider
         $alreadyCounted = Redis::sismember($countedJobsKey, $jobId);
 
         if (!$alreadyCounted) {
-            Redis::pipeline(function ($pipe) use ($counterKey, $status, $countedJobsKey, $jobId) {
+            Redis::pipeline(function ($pipe) use ($counterKey, $status, $countedJobsKey, $jobId): void {
                 // Increment the counter
                 $pipe->hincrby($counterKey, $status, 1);
                 $pipe->hincrby($counterKey, 'total', 1);
@@ -253,7 +253,7 @@ class TenantQueueServiceProvider extends ServiceProvider
             if ($wasCountedInStatus) {
                 // This job was previously counted in a different status
                 // Remove it from the previous status and decrement the counter
-                Redis::pipeline(function ($pipe) use ($tenantId, $status, $jobId, $countedJobsKey) {
+                Redis::pipeline(function ($pipe) use ($tenantId, $status, $jobId, $countedJobsKey): void {
                     $counterKey = "tenant_job_counters:{$tenantId}";
 
                     // Decrement the previous status counter
@@ -278,14 +278,14 @@ class TenantQueueServiceProvider extends ServiceProvider
         $jobIds = Redis::lrange($listKey, 0, -1);
 
         if (!in_array($jobId, $jobIds)) {
-            Redis::pipeline(function ($pipe) use ($listKey, $jobId) {
+            Redis::pipeline(function ($pipe) use ($listKey, $jobId): void {
                 $pipe->lpush($listKey, $jobId);
                 $pipe->ltrim($listKey, 0, 999); // Keep only last 1000 jobs
                 $pipe->expire($listKey, 86400); // Expire in 24 hours
             });
         } else {
             // If job is already in the list, move it to the front (most recent)
-            Redis::pipeline(function ($pipe) use ($listKey, $jobId) {
+            Redis::pipeline(function ($pipe) use ($listKey, $jobId): void {
                 $pipe->lrem($listKey, $jobId, 0);
                 $pipe->lpush($listKey, $jobId);
                 $pipe->expire($listKey, 86400); // Expire in 24 hours

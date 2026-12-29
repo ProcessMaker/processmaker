@@ -47,13 +47,13 @@ trait PluginServiceProviderTrait
 
         $package = $this->getPackageName();
 
-        $this->booting(function () use ($package) {
+        $this->booting(function () use ($package): void {
             self::$bootStart = microtime(true);
 
             ProcessMakerServiceProvider::setPackageBootStart($package, self::$bootStart);
         });
 
-        $this->booted(function () use ($package) {
+        $this->booted(function () use ($package): void {
             self::$bootTime = microtime(true);
 
             ProcessMakerServiceProvider::setPackageBootedTime($package, self::$bootTime);
@@ -239,7 +239,7 @@ trait PluginServiceProviderTrait
      */
     public function loadUpgradeMigrationsFrom($paths)
     {
-        $this->callAfterResolving('upgrade', function ($migrator) use ($paths) {
+        $this->callAfterResolving('upgrade', function ($migrator) use ($paths): void {
             foreach ((array) $paths as $path) {
                 $migrator->path($path);
             }

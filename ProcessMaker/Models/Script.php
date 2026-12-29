@@ -102,11 +102,11 @@ class Script extends ProcessMakerModel implements ScriptInterface
     {
         parent::boot();
 
-        $clearCacheCallback = function () {
+        $clearCacheCallback = function (): void {
             self::clearAndRebuildUserProjectAssetsCache();
         };
 
-        self::saving(function ($script) use ($clearCacheCallback) {
+        self::saving(function ($script) use ($clearCacheCallback): void {
             // If a script executor has not been set, choose one
             // automatically based on the scripts set language
             $script->setDefaultExecutor();
@@ -403,7 +403,7 @@ class Script extends ProcessMakerModel implements ScriptInterface
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -418,14 +418,14 @@ class Script extends ProcessMakerModel implements ScriptInterface
     public function scopeFilter($query, $filterStr)
     {
         $filter = '%' . mb_strtolower($filterStr) . '%';
-        $query->where(function ($query) use ($filter, $filterStr) {
+        $query->where(function ($query) use ($filter, $filterStr): void {
             $query->where('scripts.title', 'like', $filter)
                  ->orWhere('scripts.description', 'like', $filter)
                  ->orWhere('scripts.status', '=', $filterStr)
-                 ->orWhereIn('scripts.id', function ($qry) use ($filter) {
+                 ->orWhereIn('scripts.id', function ($qry) use ($filter): void {
                      $qry->select('assignable_id')
                          ->from('category_assignments')
-                         ->leftJoin('script_categories', function ($join) {
+                         ->leftJoin('script_categories', function ($join): void {
                              $join->on('script_categories.id', '=', 'category_assignments.category_id');
                              $join->where('category_assignments.category_type', '=', ScriptCategory::class);
                              $join->where('category_assignments.assignable_type', '=', self::class);

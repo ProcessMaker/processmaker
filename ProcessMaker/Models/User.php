@@ -158,23 +158,23 @@ class User extends Authenticatable implements HasMedia
     {
         parent::boot();
 
-        static::deleting(function ($user) {
+        static::deleting(function ($user): void {
             $user->status = 'INACTIVE';
             // Persist the inactive status without treating the delete as a user update.
             $user->saveQuietly();
         });
 
-        static::restoring(function ($user) {
+        static::restoring(function ($user): void {
             // SoftDeletes::restore() saves this with deleted_at=null; avoid a second updated event.
             $user->status = 'ACTIVE';
         });
 
-        static::deleted(function ($user) {
+        static::deleted(function ($user): void {
             $user->status = 'INACTIVE';
             $user->removeFromGroups();
         });
 
-        static::updating(function (self $user) {
+        static::updating(function (self $user): void {
             // A username change reopens authenticator enrollment. Clear the stored
             // secret as well so the user can scan a new QR code.
             if ($user->isDirty('username')
@@ -496,7 +496,7 @@ class User extends Authenticatable implements HasMedia
             'user_id' => null,
         ]);
 
-        $taskQuery->where(function ($query) use ($groupIds) {
+        $taskQuery->where(function ($query) use ($groupIds): void {
             // Check if `self_service_groups` contains any of the user's groups
             foreach ($groupIds as $groupId) {
                 $query->orWhereJsonContains('self_service_groups->groups', (int) $groupId);

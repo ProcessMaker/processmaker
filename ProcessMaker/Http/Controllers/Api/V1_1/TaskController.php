@@ -139,7 +139,7 @@ class TaskController extends Controller
         }
 
         if ($request->has('process_request_id')) {
-            $query->where(function ($q) use ($request) {
+            $query->where(function ($q) use ($request): void {
                 $q->where('process_request_id', $request->input('process_request_id'));
                 $this->addSubprocessTasks($request, $q);
             });
@@ -229,7 +229,7 @@ class TaskController extends Controller
             array_merge($this->defaultFields, ['process_request_id', 'process_id'])
         )
         ->with([
-            'processRequest' => function ($query) {
+            'processRequest' => function ($query): void {
                 $query->select('id', 'process_version_id');
             },
         ])->findOrFail($taskId);

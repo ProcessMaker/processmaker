@@ -81,7 +81,7 @@ return new class extends Migration {
             return;
         }
 
-        Schema::table($table, function (Blueprint $table) use ($name, $columns) {
+        Schema::table($table, function (Blueprint $table) use ($name, $columns): void {
             $table->index($columns, $name);
         });
     }

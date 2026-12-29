@@ -14,7 +14,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->boolean('is_system')->after('is_administrator')->default(false);
         });
 
@@ -30,7 +30,7 @@ return new class extends Migration {
     {
         User::where('username', AnonymousUser::ANONYMOUS_USERNAME)->forceDelete();
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('is_system');
         });
     }

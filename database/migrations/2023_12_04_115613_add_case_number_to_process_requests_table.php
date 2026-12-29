@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('process_requests', function (Blueprint $table) {
+        Schema::table('process_requests', function (Blueprint $table): void {
             $table->unsignedInteger('case_number')->nullable();
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('process_requests', function (Blueprint $table) {
+        Schema::table('process_requests', function (Blueprint $table): void {
             $table->dropColumn('case_number');
         });
     }

@@ -92,7 +92,7 @@ class ScriptMicroserviceRunner
     private function getEnvironmentVariables(User $user)
     {
         $variablesParameter = [];
-        EnvironmentVariable::chunk(50, function (Collection $variables) use (&$variablesParameter) {
+        EnvironmentVariable::chunk(50, function (Collection $variables) use (&$variablesParameter): void {
             foreach ($variables as $variable) {
                 // Fix variables that have spaces
                 $name = str_replace(' ', '_', $variable->name);

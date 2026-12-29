@@ -18,15 +18,15 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->dropColumn('versions');
         });
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->integer('version_id')->nullable();
             $table->string('version_type')->nullable();
         });
         try {
-            Schema::table('script_versions', function (Blueprint $table) {
+            Schema::table('script_versions', function (Blueprint $table): void {
                 $table->dropUnique('script_versions_key_unique');
             });
         } catch (QueryException $e) {
@@ -51,14 +51,14 @@ return new class extends Migration {
     public function down()
     {
         $model = new ProcessRequest();
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->dropColumn(['version_id', 'version_type']);
         });
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->json('versions')->nullable();
         });
         try {
-            Schema::table('script_versions', function (Blueprint $table) {
+            Schema::table('script_versions', function (Blueprint $table): void {
                 $table->unique(['key']);
             });
         } catch (QueryException $e) {

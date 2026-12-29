@@ -10,10 +10,10 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->boolean('is_default')->default(false);
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->boolean('is_default')->default(false);
         });
     }
@@ -23,10 +23,10 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->dropColumn('is_default');
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->dropColumn('is_default');
         });
     }

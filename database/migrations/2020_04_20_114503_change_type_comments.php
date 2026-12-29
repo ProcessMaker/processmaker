@@ -16,7 +16,7 @@ return new class extends Migration {
         $model = new Comment();
         $schema = Schema::connection($model->getConnectionName());
 
-        $schema->table('comments', function (Blueprint $table) {
+        $schema->table('comments', function (Blueprint $table): void {
             $table->string('type')->default('LOG')->change();
         });
     }

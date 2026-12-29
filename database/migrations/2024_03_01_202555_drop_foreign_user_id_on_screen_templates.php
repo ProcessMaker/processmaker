@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             // Drop the foreign key constraint for the 'user_id' column
             $table->dropForeign(['user_id']);
         });
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             // Add back the foreign key constraint for the 'user_id' column
             $table->foreign('user_id')->references('id')->on('users');
         });

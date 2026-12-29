@@ -169,7 +169,7 @@ class DownloadSecurityLog implements ShouldQueue
         $this->initialTagsXML($this->format === static::FORMAT_XML, $stream);
 
         // Use a cursor to iterate over the table data
-        $query->orderBy('id')->cursor()->each(function ($record) use ($stream) {
+        $query->orderBy('id')->cursor()->each(function ($record) use ($stream): void {
             // Convert each record to an array and write it to the stream
             $stream = $this->format === static::FORMAT_CSV ? $this->toCSV($stream, (array) $record) : $this->toXML($stream, (array) $record);
         });

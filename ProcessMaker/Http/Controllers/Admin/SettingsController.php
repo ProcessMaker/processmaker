@@ -62,7 +62,7 @@ class SettingsController extends Controller
             }, $settings),
         ];
 
-        return response()->streamDownload(function () use ($file) {
+        return response()->streamDownload(function () use ($file): void {
             echo json_encode($file);
         }, $fileName, [
             'Content-type' => 'application/json',

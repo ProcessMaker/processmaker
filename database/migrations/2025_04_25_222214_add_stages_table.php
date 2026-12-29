@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('stages', function (Blueprint $table) {
+        Schema::create('stages', function (Blueprint $table): void {
             $table->id(); // Auto-incrementing ID for the stage
             $table->unsignedInteger('process_id')->nullable(); // Foreign key for the process
             $table->integer('process_version_id')->nullable();

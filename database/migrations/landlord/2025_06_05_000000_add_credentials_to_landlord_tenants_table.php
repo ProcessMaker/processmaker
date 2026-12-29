@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('tenants', function (Blueprint $table) {
+        Schema::table('tenants', function (Blueprint $table): void {
             $table->string('username')->nullable()->after('database');
             $table->text('password')->nullable()->after('username');
         });
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('tenants', function (Blueprint $table) {
+        Schema::table('tenants', function (Blueprint $table): void {
             $table->dropColumn(['username', 'password']);
         });
     }

@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('screen_versions', function (Blueprint $table) {
+        Schema::create('screen_versions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('screen_id');
             $table->unsignedInteger('screen_category_id')->nullable();

@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('webentry_routes', function (Blueprint $table) {
+        Schema::create('webentry_routes', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('first_segment')->unique();
             $table->json('params')->nullable();
@@ -34,7 +34,7 @@ return new class extends Migration {
     public function down()
     {
         Schema::dropIfExists('webentry_routes');
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             // Remove index by: user_id, status, due_at, due_notified
             $table->dropIndex(['user_id', 'status', 'due_at', 'due_notified']);
         });

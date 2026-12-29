@@ -86,7 +86,7 @@ class PopulateCaseStarted extends Upgrade
             ->where('process_categories.is_system', false) // Filter out system categories
             ->whereNotNull('process_requests.case_number')
             ->whereNull('process_requests.parent_request_id')
-            ->whereNotIn('process_requests.case_number', function ($subquery) {
+            ->whereNotIn('process_requests.case_number', function ($subquery): void {
                 // Filter out requests that have already been populated in the cases_started table
                 $subquery->select('case_number')->from('cases_started');
             })

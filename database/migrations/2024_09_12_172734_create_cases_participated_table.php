@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cases_participated', function (Blueprint $table) {
+        Schema::create('cases_participated', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('user_id');
             $table->unsignedInteger('case_number');

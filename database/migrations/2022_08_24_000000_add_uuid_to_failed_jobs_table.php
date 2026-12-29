@@ -15,12 +15,12 @@ return new class extends Migration {
     public function up()
     {
         if (!Schema::hasColumn('failed_jobs', 'uuid')) {
-            Schema::table('failed_jobs', function (Blueprint $table) {
+            Schema::table('failed_jobs', function (Blueprint $table): void {
                 $table->string('uuid')->after('id')->nullable()->unique();
             });
         }
 
-        DB::table('failed_jobs')->whereNull('uuid')->chunkById(100, static function ($jobs) {
+        DB::table('failed_jobs')->whereNull('uuid')->chunkById(100, static function ($jobs): void {
             foreach ($jobs as $job) {
                 DB::table('failed_jobs')
                   ->where('id', $job->id)
@@ -36,7 +36,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('failed_jobs', function (Blueprint $table) {
+        Schema::table('failed_jobs', function (Blueprint $table): void {
             $table->dropColumn('uuid');
         });
     }

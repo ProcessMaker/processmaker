@@ -122,7 +122,7 @@ class TenantDomainCacheTest extends TestCase
             return;
         }
 
-        Schema::connection('landlord')->create('tenants', function (Blueprint $table) {
+        Schema::connection('landlord')->create('tenants', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('domain')->unique();

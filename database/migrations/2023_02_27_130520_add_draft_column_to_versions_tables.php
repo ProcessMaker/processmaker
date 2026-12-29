@@ -12,16 +12,16 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->boolean('draft')->default(false)->after('user_id');
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->boolean('draft')->default(false)->after('screen_category_id');
         });
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->boolean('draft')->default(false)->after('script_id');
         });
-        Schema::table('script_executor_versions', function (Blueprint $table) {
+        Schema::table('script_executor_versions', function (Blueprint $table): void {
             $table->boolean('draft')->default(false)->after('script_executor_id');
         });
     }
@@ -33,16 +33,16 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropColumn('draft');
         });
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->dropColumn('draft');
         });
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->dropColumn('draft');
         });
-        Schema::table('script_executor_versions', function (Blueprint $table) {
+        Schema::table('script_executor_versions', function (Blueprint $table): void {
             $table->dropColumn('draft');
         });
     }

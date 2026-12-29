@@ -90,7 +90,7 @@ class WorkflowServiceProvider extends ServiceProvider
             if ($globalEvents) {
                 $eventDefinitionBus->attachEvent(
                     SignalEventDefinition::class,
-                    function (ThrowEventInterface $source, EventDefinitionInterface $sourceEventDefinition, TokenInterface $token) {
+                    function (ThrowEventInterface $source, EventDefinitionInterface $sourceEventDefinition, TokenInterface $token): void {
                         WorkflowManagerFacade::throwSignalEventDefinition($sourceEventDefinition, $token);
                     }
                 );

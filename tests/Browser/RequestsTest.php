@@ -29,7 +29,7 @@ class RequestsTest extends DuskTestCase
 
     public function test_request_route_protected()
     {
-        $this->browse(function (Browser $browser) {
+        $this->browse(function (Browser $browser): void {
             $browser->visit('/requests')
                 ->assertPathIs('/login');
         });
@@ -39,7 +39,7 @@ class RequestsTest extends DuskTestCase
     {
         $user = $this->setuser();
 
-        $this->browse(function ($first) use ($user) {
+        $this->browse(function ($first) use ($user): void {
             $first->loginAs($user)
                 ->visit(new RequestsPage)
                 ->assertRouteIs('requests.index')
@@ -51,7 +51,7 @@ class RequestsTest extends DuskTestCase
     {
         $user = $this->setuser();
 
-        $this->browse(function ($first) use ($user) {
+        $this->browse(function ($first) use ($user): void {
             $first->loginAs($user)
                 ->visit(new RequestsPage)
                 ->assertVue('pmql', '(status = "In Progress") AND (requester = "' . $user->username . '")', '#requests-listing');
@@ -63,7 +63,7 @@ class RequestsTest extends DuskTestCase
         // Initial load of the site would have no requests started
         $user = $this->setuser();
 
-        $this->browse(function ($first) use ($user) {
+        $this->browse(function ($first) use ($user): void {
             $first->loginAs($user)
                 ->visit(new RequestsPage)
                 ->waitUntilMissing('.vuetable')
@@ -75,12 +75,12 @@ class RequestsTest extends DuskTestCase
     {
         $user = $this->setuser();
 
-        $this->browse(function ($first) use ($user) {
+        $this->browse(function ($first) use ($user): void {
             $first->loginAs($user)
                 ->visit(new RequestsPage)
                 ->waitFor('#navbar')
                 ->click('#navbar-request-button')
-                ->whenAvailable('#requests-modal', function ($modal) {
+                ->whenAvailable('#requests-modal', function ($modal): void {
                     $modal->assertSee('New Request')
                         ->waitFor('.no-requests')
                         ->assertSee("You don't have any Processes.");

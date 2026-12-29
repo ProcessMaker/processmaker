@@ -14,7 +14,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('process_request_locks', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_request_locks', function (Blueprint $table): void {
             $table->json('request_ids')->nullable();
         });
     }
@@ -27,7 +27,7 @@ return new class extends Migration {
     public function down()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('process_request_locks', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_request_locks', function (Blueprint $table): void {
             $table->dropColumn('request_ids');
         });
     }

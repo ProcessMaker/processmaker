@@ -70,7 +70,7 @@ class Notification extends ProcessMakerModel
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->{$model->getKeyName()} = Uuid::uuid4()->toString();
         });
 

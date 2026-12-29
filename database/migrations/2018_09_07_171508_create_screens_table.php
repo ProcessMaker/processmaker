@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('screens', function (Blueprint $table) {
+        Schema::create('screens', function (Blueprint $table): void {
             // NOTE: Remember to update ScreenVersions when updating this table
             $table->increments('id');
             $table->unsignedInteger('screen_category_id')->nullable();
@@ -27,7 +27,7 @@ return new class extends Migration {
             // Indexes
             $table->index('screen_category_id');
         });
-        Schema::table('processes', function ($table) {
+        Schema::table('processes', function ($table): void {
             $table->foreign('cancel_screen_id')->references('id')->on('screens');
         });
     }
@@ -39,7 +39,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('processes', function ($table) {
+        Schema::table('processes', function ($table): void {
             $table->dropForeign(['cancel_screen_id']);
         });
         Schema::dropIfExists('screens');

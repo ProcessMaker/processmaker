@@ -13,7 +13,7 @@ class CreateDevLinksTable extends Migration
      */
     public function up()
     {
-        Schema::create('dev_links', function (Blueprint $table) {
+        Schema::create('dev_links', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('url');

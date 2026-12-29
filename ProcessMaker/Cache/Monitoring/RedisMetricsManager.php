@@ -29,7 +29,7 @@ class RedisMetricsManager implements CacheMetricsInterface
     public function recordHit(string $key, $microtime, array $labels = []): void
     {
         $baseKey = self::METRICS_PREFIX . $key;
-        Redis::pipeline(function ($pipe) use ($baseKey, $microtime) {
+        Redis::pipeline(function ($pipe) use ($baseKey, $microtime): void {
             $pipe->hincrby($baseKey, self::HITS_KEY, 1);
             $pipe->rpush($baseKey . ':' . self::HIT_TIMES_KEY, $microtime);
             $pipe->ltrim($baseKey . ':' . self::HIT_TIMES_KEY, -100, -1);
@@ -45,7 +45,7 @@ class RedisMetricsManager implements CacheMetricsInterface
     public function recordMiss(string $key, $microtime, array $labels = []): void
     {
         $baseKey = self::METRICS_PREFIX . $key;
-        Redis::pipeline(function ($pipe) use ($baseKey, $microtime) {
+        Redis::pipeline(function ($pipe) use ($baseKey, $microtime): void {
             $pipe->hincrby($baseKey, self::MISSES_KEY, 1);
             $pipe->rpush($baseKey . ':' . self::MISS_TIMES_KEY, $microtime);
             $pipe->ltrim($baseKey . ':' . self::MISS_TIMES_KEY, -100, -1);
@@ -61,7 +61,7 @@ class RedisMetricsManager implements CacheMetricsInterface
     public function recordWrite(string $key, int $size, array $labels = []): void
     {
         $baseKey = self::METRICS_PREFIX . $key;
-        Redis::pipeline(function ($pipe) use ($baseKey, $size) {
+        Redis::pipeline(function ($pipe) use ($baseKey, $size): void {
             $pipe->hset($baseKey, self::MEMORY_KEY, $size);
             $pipe->hset($baseKey, self::LAST_WRITE_KEY, microtime(true));
         });

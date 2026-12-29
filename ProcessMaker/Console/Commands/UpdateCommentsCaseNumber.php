@@ -40,7 +40,7 @@ class UpdateCommentsCaseNumber extends Command
             ->whereNull('comments.case_number')
             ->select('comments.id', 'process_requests.case_number')
             ->orderBy('comments.id', 'asc')
-            ->chunk($chunkSize, function ($comments) {
+            ->chunk($chunkSize, function ($comments): void {
                 $updates = $comments->mapWithKeys(function ($comment) {
                     if (!is_null($comment->case_number) && !empty($comment->case_number)) {
                         return [$comment->id => ['case_number' => $comment->case_number]];
@@ -66,7 +66,7 @@ class UpdateCommentsCaseNumber extends Command
             ->whereNull('comments.case_number')
             ->select('comments.id', 'process_requests.case_number')
             ->orderBy('comments.id', 'asc')
-            ->chunk($chunkSize, function ($comments) {
+            ->chunk($chunkSize, function ($comments): void {
                 $updates = $comments->mapWithKeys(function ($comment) {
                     if (!is_null($comment->case_number) && !empty($comment->case_number)) {
                         return [$comment->id => ['case_number' => $comment->case_number]];

@@ -52,7 +52,7 @@ return new class extends Migration {
 
         do {
             $users = DB::table('users AS u')
-                ->leftJoin('assignables AS a', function ($join) use ($permissionId) {
+                ->leftJoin('assignables AS a', function ($join) use ($permissionId): void {
                     $join->on('u.id', '=', 'a.assignable_id')
                         ->where('a.assignable_type', User::class)
                         ->where('a.permission_id', $permissionId);

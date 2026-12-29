@@ -56,7 +56,7 @@ class ProcessRequestFactory extends Factory
             'case_number' => $caseNumber,
             'case_title' => $caseTitle,
             'case_title_formatted' => $caseTitle,
-        ])->afterCreating(function (ProcessRequest $request) use ($caseNumber, $caseTitle) {
+        ])->afterCreating(function (ProcessRequest $request) use ($caseNumber, $caseTitle): void {
             $request->case_number = $caseNumber;
             $request->case_title = $caseTitle;
             $request->case_title_formatted = $caseTitle;

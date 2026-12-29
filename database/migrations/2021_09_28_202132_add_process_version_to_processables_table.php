@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('processables', function (Blueprint $table) {
+        Schema::table('processables', function (Blueprint $table): void {
             $table->integer('process_version_id')
                   ->unsigned()
                   ->after('process_id')
@@ -32,7 +32,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('processables', function (Blueprint $table) {
+        Schema::table('processables', function (Blueprint $table): void {
             $table->dropIfExists('process_version_id');
         });
     }

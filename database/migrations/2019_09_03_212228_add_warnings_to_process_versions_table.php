@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->text('warnings')->nullable();
             DB::statement('ALTER TABLE process_versions CHANGE bpmn bpmn MEDIUMTEXT');
         });
@@ -25,7 +25,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             DB::statement('ALTER TABLE process_versions CHANGE bpmn bpmn TEXT');
             $table->dropColumn('warnings');
         });

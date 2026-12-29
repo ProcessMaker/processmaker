@@ -195,7 +195,7 @@ trait TaskControllerIndexMethods
     {
         $processRequestColumns = $this->optimizedProcessRequestSelectColumns();
 
-        return function ($q) use ($includeData, $processRequestColumns) {
+        return function ($q) use ($includeData, $processRequestColumns): void {
             $q->select($processRequestColumns);
             if (!$includeData) {
                 $q->exclude(['data']);
@@ -357,14 +357,14 @@ trait TaskControllerIndexMethods
     private function applyUserIdFilter($query, $column, $filterByFields, $fieldFilter)
     {
         $key = array_search($column, $filterByFields);
-        $query->where(function ($query) use ($key, $column, $fieldFilter) {
+        $query->where(function ($query) use ($key, $column, $fieldFilter): void {
             $userColumn = is_string($key) ? $key : $column;
             $query->where($userColumn, $fieldFilter);
-            $query->orWhere(function ($query) use ($userColumn, $fieldFilter) {
+            $query->orWhere(function ($query) use ($userColumn, $fieldFilter): void {
                 $query->whereNull($userColumn);
                 $query->where('process_request_tokens.is_self_service', 1);
                 $user = User::find($fieldFilter);
-                $query->where(function ($query) use ($user) {
+                $query->where(function ($query) use ($user): void {
                     foreach ($user->groups as $group) {
                         $query->orWhereJsonContains(
                             'process_request_tokens.self_service_groups', strval($group->getKey())
@@ -426,30 +426,30 @@ trait TaskControllerIndexMethods
         $hitlEnabled = app(SmartExtractConfiguration::class)->hitlEnabled();
         $resolveManagedProcessVisibility = $resolveManagedProcessVisibility && $nonSystem && !$hitlEnabled;
         $includeScreen = filter_var($request->input('includeScreen'), FILTER_VALIDATE_BOOLEAN);
-        $query->when(!$allTasks, function ($query) use ($includeScreen) {
-            $query->where(function ($query) use ($includeScreen) {
+        $query->when(!$allTasks, function ($query) use ($includeScreen): void {
+            $query->where(function ($query) use ($includeScreen): void {
                 if ($includeScreen) {
                     $query->orWhere('element_type', '=', 'task');
                     $query->orWhere('element_type', '=', 'startEvent');
                 } else {
                     $query->where('element_type', '=', 'task');
                 }
-                $query->orWhere(function ($query) {
+                $query->orWhere(function ($query): void {
                     $query->where('element_type', '=', 'serviceTask');
                     $query->where('element_name', '=', 'AI Assistant');
                 });
             });
         })
-            ->when($nonSystem && !$resolveManagedProcessVisibility, function ($query) use ($hitlEnabled, $optimized) {
+            ->when($nonSystem && !$resolveManagedProcessVisibility, function ($query) use ($hitlEnabled, $optimized): void {
                 if (!$hitlEnabled) {
                     $query->nonSystem($optimized);
 
                     return;
                 }
 
-                $query->where(function ($query) use ($optimized) {
+                $query->where(function ($query) use ($optimized): void {
                     $query->nonSystem($optimized);
-                    $query->orWhere(function ($query) {
+                    $query->orWhere(function ($query): void {
                         $query->where('element_type', '=', 'task');
                         $query->where('element_name', '=', 'Manual Document Review');
                     });
@@ -743,7 +743,7 @@ trait TaskControllerIndexMethods
                 }
 
                 // Manually apply the Self Service filter for process managers
-                $selfServiceTasks = function ($query) use ($processManagerIds) {
+                $selfServiceTasks = function ($query) use ($processManagerIds): void {
                     $query->whereIn('process_request_tokens.process_id', $processManagerIds)
                         ->where('process_request_tokens.is_self_service', 1)
                         ->whereNull('process_request_tokens.user_id')
@@ -751,7 +751,7 @@ trait TaskControllerIndexMethods
                 };
 
                 if (!empty($statusFilters)) {
-                    $query->where(function ($query) use ($statusFilters, $selfServiceTasks) {
+                    $query->where(function ($query) use ($statusFilters, $selfServiceTasks): void {
                         Filter::filter($query, $statusFilters);
                         $query->orWhere($selfServiceTasks);
                     });
@@ -791,7 +791,7 @@ trait TaskControllerIndexMethods
             return $query;
         }
 
-        $query->where(function ($query) use ($user) {
+        $query->where(function ($query) use ($user): void {
             $query->where('process_request_tokens.user_id', $user->id)
                 ->orWhereIn('process_request_tokens.id', $user->availableSelfServiceTasksQuery());
         });
@@ -800,15 +800,15 @@ trait TaskControllerIndexMethods
     public function applyProcessManager($query, $user, $request, $resolveManagedProcessVisibility = false)
     {
         $ids = Process::select(['id'])
-            ->where(function ($subQuery) use ($user) {
+            ->where(function ($subQuery) use ($user): void {
                 // Handle both single ID and array of IDs in JSON
                 $subQuery->whereRaw("JSON_EXTRACT(properties, '$.manager_id') = ?", [$user->id])
                     ->orWhereRaw("JSON_CONTAINS(JSON_EXTRACT(properties, '$.manager_id'), CAST(? AS JSON))", [$user->id]);
             })
             ->where('status', 'ACTIVE')
-            ->when($resolveManagedProcessVisibility, function ($query) {
+            ->when($resolveManagedProcessVisibility, function ($query): void {
                 // Match token nonSystem(): at least one category must be non-system.
-                $query->whereHas('categories', function ($query) {
+                $query->whereHas('categories', function ($query): void {
                     $query->where('is_system', false);
                 });
             })
@@ -831,7 +831,7 @@ trait TaskControllerIndexMethods
 
         // Apply condition for regular tasks from managed processes
         // Self-service tasks will be added after PMQL to avoid conflicts
-        $query->where(function ($query) use ($ids, $request) {
+        $query->where(function ($query) use ($ids, $request): void {
             $query->whereIn('process_request_tokens.process_id', $ids);
 
             if (!$this->requestHasStatusFilter($request)) {

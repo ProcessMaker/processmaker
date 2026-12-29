@@ -34,7 +34,7 @@ class InboxRule extends ProcessMakerModel
      */
     protected static function booted()
     {
-        static::deleting(function (InboxRule $inboxRule) {
+        static::deleting(function (InboxRule $inboxRule): void {
             if (class_exists(SavedSearch::class)) {
                 $inboxRule->savedSearch()->delete();
             }

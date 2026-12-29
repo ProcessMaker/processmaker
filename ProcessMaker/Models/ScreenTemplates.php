@@ -67,7 +67,7 @@ class ScreenTemplates extends Template implements HasMedia
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -81,7 +81,7 @@ class ScreenTemplates extends Template implements HasMedia
      */
     public function valueAliasName($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $templates = self::where('name', $expression->operator, $value)->pluck('id');
             $query->whereIn('screen_templates.id', $templates);
         };
@@ -96,7 +96,7 @@ class ScreenTemplates extends Template implements HasMedia
      */
     public function valueAliasScreen($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $templates = self::where('name', $expression->operator, $value)->pluck('id');
             $query->whereIn('screen_templates.id', $templates);
         };
@@ -111,7 +111,7 @@ class ScreenTemplates extends Template implements HasMedia
      */
     public function valueAliasId($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $templates = self::where('id', $expression->operator, $value)->pluck('id');
             $query->whereIn('screen_templates.id', $templates);
         };
@@ -126,8 +126,8 @@ class ScreenTemplates extends Template implements HasMedia
      */
     public function valueAliasCategory($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
-            $categoryAssignment = DB::table('category_assignments')->leftJoin('screen_categories', function ($join) {
+        return function ($query) use ($value, $expression): void {
+            $categoryAssignment = DB::table('category_assignments')->leftJoin('screen_categories', function ($join): void {
                 $join->on('screen_categories.id', '=', 'category_assignments.category_id');
                 $join->where('category_assignments.category_type', '=', ScreenCategory::class);
                 $join->where('category_assignments.assignable_type', '=', self::class);
@@ -149,7 +149,7 @@ class ScreenTemplates extends Template implements HasMedia
         $user = User::where('username', $value)->get()->first();
 
         if ($user) {
-            return function ($query) use ($user, $expression) {
+            return function ($query) use ($user, $expression): void {
                 $query->where('screen_templates.user_id', $expression->operator, $user->id);
             };
         } else {
@@ -167,17 +167,17 @@ class ScreenTemplates extends Template implements HasMedia
     public function scopeFilter($query, $filterStr)
     {
         $filter = '%' . mb_strtolower($filterStr) . '%';
-        $query->where(function ($query) use ($filter) {
+        $query->where(function ($query) use ($filter): void {
             $query->where('screen_templates.name', 'like', $filter)
                  ->orWhere('screen_templates.description', 'like', $filter)
-                 ->orWhereHas('user', function ($query) use ($filter) {
+                 ->orWhereHas('user', function ($query) use ($filter): void {
                      $query->where('firstname', 'like', $filter)
                          ->orWhere('lastname', 'like', $filter);
                  })
-                 ->orWhereIn('screen_templates.id', function ($qry) use ($filter) {
+                 ->orWhereIn('screen_templates.id', function ($qry) use ($filter): void {
                      $qry->select('assignable_id')
                          ->from('category_assignments')
-                         ->leftJoin('screen_categories', function ($join) {
+                         ->leftJoin('screen_categories', function ($join): void {
                              $join->on('screen_categories.id', '=', 'category_assignments.category_id');
                              $join->where('category_assignments.category_type', '=', ScreenCategory::class);
                              $join->where('category_assignments.assignable_type', '=', self::class);
@@ -266,7 +266,7 @@ class ScreenTemplates extends Template implements HasMedia
     protected static function boot()
     {
         parent::boot();
-        static::deleting(function ($screenTemplate) {
+        static::deleting(function ($screenTemplate): void {
             Screen::where('uuid', $screenTemplate->editing_screen_uuid)->delete();
         });
     }

@@ -24,7 +24,7 @@ use ProcessMaker\Http\Middleware as ProcessMakerMiddleware;
 */
 
 $app = Application::configure(basePath: realpath(__DIR__ . '/../'))
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
         // Replace Laravel default middleware with custom implementations
         $middleware->replace(
             Illuminate\Foundation\Http\Middleware\TrimStrings::class,

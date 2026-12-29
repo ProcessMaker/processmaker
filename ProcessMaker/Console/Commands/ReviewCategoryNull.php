@@ -47,7 +47,7 @@ class ReviewCategoryNull extends Command
 
         DB::table($table)->select('id', 'title')
             ->whereNull([$field, 'key'])
-            ->orderBy('id', 'DESC')->chunkById(100, function (Collection $items) use ($table, $field, $class, $default) {
+            ->orderBy('id', 'DESC')->chunkById(100, function (Collection $items) use ($table, $field, $class, $default): void {
                 foreach ($items as $item) {
                     $category = DB::table('category_assignments')
                         ->select('category_id')

@@ -12,12 +12,12 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
 
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });

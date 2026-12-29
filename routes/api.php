@@ -46,7 +46,7 @@ use ProcessMaker\Http\Controllers\Api\UserTokenController;
 use ProcessMaker\Http\Controllers\Auth\TwoFactorAuthController;
 use ProcessMaker\Http\Controllers\TestStatusController;
 
-Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->prefix('api/1.0')->name('api.')->group(function () {
+Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->prefix('api/1.0')->name('api.')->group(function (): void {
     // Users
     Route::get('users', [UserController::class, 'index'])->name('users.index'); // Permissions handled in the controller
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show'); // Permissions handled in the controller
@@ -244,7 +244,7 @@ Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->p
     Route::delete('drafts/{task}', [TaskDraftController::class, 'delete'])->name('taskdraft.delete');
 
     // Inbox Rules
-    Route::prefix('tasks/rules')->group(function () {
+    Route::prefix('tasks/rules')->group(function (): void {
         Route::get('/', [InboxRulesController::class, 'index'])->name('inboxrules.index');
         Route::get('/{inbox_rule}', [InboxRulesController::class, 'show'])->name('inboxrules.show');
         Route::post('/', [InboxRulesController::class, 'store'])->name('inboxrules.store');
@@ -402,7 +402,7 @@ Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->p
     Route::post('encrypted_data/decryptText', [EncryptedDataController::class, 'decryptText'])->name('encrypted_data.decrypt_text');
 
     // DevLink
-    Route::middleware('admin')->group(function () {
+    Route::middleware('admin')->group(function (): void {
         Route::get('devlink', [DevLinkController::class, 'index'])->name('devlink.index');
         Route::post('devlink', [DevLinkController::class, 'store'])->name('devlink.store');
         Route::put('devlink/{devLink}', [DevLinkController::class, 'update'])->name('devlink.update');
@@ -460,7 +460,7 @@ Route::middleware('auth:api', 'setlocale', 'bindings', 'sanitize', 'manager')->p
     Route::get('cases-retention/logs', [CasesRetentionController::class, 'logs'])->name('cases-retention.logs');
 });
 
-Route::middleware([ValidateSignature::class, 'setlocale'])->prefix('api/1.0')->name('api.')->group(function () {
+Route::middleware([ValidateSignature::class, 'setlocale'])->prefix('api/1.0')->name('api.')->group(function (): void {
     Route::get('cases-retention/logs/export/download/{token}', [CasesRetentionController::class, 'downloadExportFile'])
         ->name('cases-retention.logs.export.download');
 });

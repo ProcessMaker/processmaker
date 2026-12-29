@@ -58,7 +58,7 @@ class UpgradeServiceProvider extends ServiceProvider implements DeferrableProvid
      */
     public function registerListeners(): void
     {
-        $this->app['events']->listen(CommandFinished::class, function (CommandFinished $event) {
+        $this->app['events']->listen(CommandFinished::class, function (CommandFinished $event): void {
             // We only want to refresh the artisan caches and
             // restart horizon if any upgrade migrations were
             // run, rolled back, or reset

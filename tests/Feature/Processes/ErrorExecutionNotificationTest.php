@@ -45,7 +45,7 @@ class ErrorExecutionNotificationTest extends TestCase
     {
         $mock = Mockery::mock(MockRunner::class);
         $mock->shouldReceive('setTokenId');
-        $mock->shouldReceive('run')->andReturnUsing(function () {
+        $mock->shouldReceive('run')->andReturnUsing(function (): void {
             throw new \RuntimeException('Some error');
         });
 

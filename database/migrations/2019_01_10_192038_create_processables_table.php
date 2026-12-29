@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('processables', function (Blueprint $table) {
+        Schema::create('processables', function (Blueprint $table): void {
             $table->unsignedInteger('process_id');
             $table->string('node')->nullable();
             $table->unsignedInteger('processable_id');

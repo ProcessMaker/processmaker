@@ -14,7 +14,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest;
-        Schema::connection($model->getConnectionName())->create('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->create('process_requests', function (Blueprint $table): void {
             //Columns
             $table->increments('id');
             $table->unsignedInteger('process_id');

@@ -29,7 +29,7 @@ class WebServiceSoapTest extends TestCase
 
     public function testExecution()
     {
-        $mockedDataSource = Mockery::mock(Model::class, function ($mock) {
+        $mockedDataSource = Mockery::mock(Model::class, function ($mock): void {
             $mock->shouldReceive('getAttribute')->with('credentials')->andReturn([
                 'wsdl'=>'1/TPG_Customer.wsdl',
                 'username'=>'test',
@@ -62,7 +62,7 @@ class WebServiceSoapTest extends TestCase
         $this->app = $this->createApplication();
 
         // Mock SoapClientInterface
-        $mock = Mockery::mock(SoapClientInterface::class, function ($mock) {
+        $mock = Mockery::mock(SoapClientInterface::class, function ($mock): void {
             $mock->shouldReceive('callMethod')
                 ->with('Ping', ['body' => ['PingRq' => 'success']])
                 ->andReturn((object) ['PingRs' => (object) ['_' => 'success']]);

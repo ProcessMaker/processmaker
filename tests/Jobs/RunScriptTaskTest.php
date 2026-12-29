@@ -169,7 +169,7 @@ class RunScriptTaskTest extends TestCase
     {
         $mock = Mockery::mock(MockRunner::class);
         $mock->shouldReceive('setTokenId');
-        $mock->shouldReceive('run')->andReturnUsing(function () use ($status) {
+        $mock->shouldReceive('run')->andReturnUsing(function () use ($status): void {
             $response = new Response(
                 new \GuzzleHttp\Psr7\Response($status, [], 'Service Unavailable')
             );

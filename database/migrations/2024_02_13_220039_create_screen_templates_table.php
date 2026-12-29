@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('screen_templates', function (Blueprint $table) {
+        Schema::create('screen_templates', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique()->nullable();
             $table->string('name');

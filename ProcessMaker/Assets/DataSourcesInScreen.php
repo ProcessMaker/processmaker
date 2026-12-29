@@ -24,7 +24,7 @@ class DataSourcesInScreen
     {
         $watchers = $screen->watchers;
         if (is_array($watchers)) {
-            $this->findInArray($watchers, function ($item) use (&$dataSources) {
+            $this->findInArray($watchers, function ($item) use (&$dataSources): void {
                 if (is_array($item)) {
                     $scriptId = (string) ($item['script_id'] ?? '');
                     $id = (string) ($item['script']['id'] ?? '');
@@ -40,7 +40,7 @@ class DataSourcesInScreen
 
         $config = $screen->versionFor(null)->config;
         if (is_array($config)) {
-            $this->findInArray($config, function ($item) use (&$dataSources) {
+            $this->findInArray($config, function ($item) use (&$dataSources): void {
                 if (is_array($item) && isset($item['component']) && $item['component'] === 'FormSelectList' && !empty($item['config']['options']['selectedDataSource'])) {
                     $dataSources[] = [$this->type, (int) $item['config']['options']['selectedDataSource']];
                 }
@@ -93,7 +93,7 @@ class DataSourcesInScreen
 
         $config = $screen->config;
         if (is_array($config)) {
-            $this->findInArray($config, function ($item, $keyDotNotation) use ($references, &$config) {
+            $this->findInArray($config, function ($item, $keyDotNotation) use ($references, &$config): void {
                 if (is_array($item) && isset($item['component']) && $item['component'] === 'FormSelectList' && !empty($item['config']['options']['selectedDataSource'])) {
                     $oldRef = $item['config']['options']['selectedDataSource'];
                     if (isset($references[$this->type][$oldRef])) {

@@ -214,7 +214,7 @@ class UsersTest extends TestCase
         $url = self::API_TEST_URL;
 
         $deletedUser = (object) [];
-        User::withoutEvents(function () use (&$deletedUser) {
+        User::withoutEvents(function () use (&$deletedUser): void {
             $deletedUser = User::factory()->create([
                 'deleted_at' => '2019-01-01',
                 'status' => 'ACTIVE',
@@ -740,7 +740,7 @@ class UsersTest extends TestCase
     public function testRestoreSoftDeletedUserDispatchesOneUpdatedEvent()
     {
         $deletedUser = null;
-        User::withoutEvents(function () use (&$deletedUser) {
+        User::withoutEvents(function () use (&$deletedUser): void {
             $deletedUser = User::factory()->create([
                 'deleted_at' => now(),
                 'status' => 'INACTIVE',
@@ -748,7 +748,7 @@ class UsersTest extends TestCase
         });
 
         $updatedEventCount = 0;
-        User::updated(function () use (&$updatedEventCount) {
+        User::updated(function () use (&$updatedEventCount): void {
             $updatedEventCount++;
         });
 
@@ -773,10 +773,10 @@ class UsersTest extends TestCase
 
         $updatedEventCount = 0;
         $deletedEventCount = 0;
-        User::updated(function () use (&$updatedEventCount) {
+        User::updated(function () use (&$updatedEventCount): void {
             $updatedEventCount++;
         });
-        User::deleted(function () use (&$deletedEventCount) {
+        User::deleted(function () use (&$deletedEventCount): void {
             $deletedEventCount++;
         });
 

@@ -75,7 +75,7 @@ class AssignmentExporterTest extends TestCase
 
         $process->save();
 
-        $this->runExportAndImport($process, ProcessExporter::class, function () {
+        $this->runExportAndImport($process, ProcessExporter::class, function (): void {
             User::query()->forceDelete();
             Group::query()->forceDelete();
             GroupMember::query()->forceDelete();
@@ -134,7 +134,7 @@ class AssignmentExporterTest extends TestCase
 
         $process->save();
 
-        $this->runExportAndImport($process, ProcessExporter::class, function () use ($user1, $group1) {
+        $this->runExportAndImport($process, ProcessExporter::class, function () use ($user1, $group1): void {
             $user1->forceDelete();
             $group1->forceDelete();
             Process::query()->forceDelete();
@@ -157,7 +157,7 @@ class AssignmentExporterTest extends TestCase
 
         $process->save();
 
-        $this->runExportAndImport($process, ProcessExporter::class, function () {
+        $this->runExportAndImport($process, ProcessExporter::class, function (): void {
             User::query()->forceDelete();
             Group::query()->forceDelete();
             Process::query()->forceDelete();

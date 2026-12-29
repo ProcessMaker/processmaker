@@ -302,7 +302,7 @@ class GroupMemberController extends Controller
         if (!empty($filter)) {
             //filter by name group
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->Where('name', 'like', $filter);
             });
         }
@@ -407,7 +407,7 @@ class GroupMemberController extends Controller
         if (!empty($filter)) {
             //filter by name group
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where('firstname', 'like', $filter)
                       ->orWhere('lastname', 'like', $filter)
                       ->orWhere('username', 'like', $filter);
