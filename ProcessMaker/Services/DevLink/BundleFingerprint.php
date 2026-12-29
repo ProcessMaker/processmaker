@@ -44,7 +44,7 @@ class BundleFingerprint
 
         usort(
             $payloads,
-            fn ($left, $right) => $this->payloadSortKey($left) <=> $this->payloadSortKey($right),
+            fn ($left, $right): int => $this->payloadSortKey($left) <=> $this->payloadSortKey($right),
         );
 
         return $payloads;
@@ -92,7 +92,7 @@ class BundleFingerprint
 
         usort(
             $payloads,
-            fn ($left, $right) => $this->payloadSortKey($left) <=> $this->payloadSortKey($right),
+            fn ($left, $right): int => $this->payloadSortKey($left) <=> $this->payloadSortKey($right),
         );
 
         return $payloads;

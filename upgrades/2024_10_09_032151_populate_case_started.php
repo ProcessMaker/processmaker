@@ -276,8 +276,8 @@ class PopulateCaseStarted extends Upgrade
 
         // Filter the data for tasks and remove the element_type key
         return array_values(array_map(
-            fn ($item) => array_diff_key($item, ['element_type' => '']),
-            array_filter($data, fn ($item) => $item['element_type'] === 'task')
+            fn ($item): array => array_diff_key($item, ['element_type' => '']),
+            array_filter($data, fn ($item): bool => $item['element_type'] === 'task')
         ));
     }
 

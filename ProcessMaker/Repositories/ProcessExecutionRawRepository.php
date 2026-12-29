@@ -504,7 +504,7 @@ class ProcessExecutionRawRepository
             "SELECT id FROM users WHERE id IN ($userPlaceholders) AND status NOT IN ($statusPlaceholders)",
             array_merge($userIds, Process::NOT_ASSIGNABLE_USER_STATUS)
         );
-        $activeIds = array_flip(array_map(fn ($row) => (int) $row->id, $activeRows));
+        $activeIds = array_flip(array_map(fn ($row): int => (int) $row->id, $activeRows));
         $users = array_intersect_key($users, $activeIds);
     }
 

@@ -100,7 +100,7 @@ class Bundle extends ProcessMakerModel implements HasMedia
     public function invalidAssets()
     {
         return $this->assets->filter(
-            fn (BundleAsset $asset) => $asset->integrity_status !== BundleAsset::INTEGRITY_VALID
+            fn (BundleAsset $asset): bool => $asset->integrity_status !== BundleAsset::INTEGRITY_VALID
         );
     }
 

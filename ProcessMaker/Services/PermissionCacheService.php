@@ -305,7 +305,7 @@ class PermissionCacheService implements PermissionCacheInterface
         $this->withTrackedPermissionKeysLock(function () use ($key): void {
             $keys = array_values(array_filter(
                 $this->getTrackedPermissionKeysFromCache(),
-                fn ($trackedKey) => $trackedKey !== $key
+                fn ($trackedKey): bool => $trackedKey !== $key
             ));
 
             if (empty($keys)) {

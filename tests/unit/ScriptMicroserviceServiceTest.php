@@ -147,7 +147,7 @@ class ScriptMicroserviceServiceTest extends TestCase
         $this->service->handle($request, $this->scriptTaskContext($token));
 
         Queue::assertPushed(CompleteActivity::class, 1);
-        Queue::assertPushed(CompleteActivity::class, fn ($job) => $job->tokenId === $token->id);
+        Queue::assertPushed(CompleteActivity::class, fn ($job): bool => $job->tokenId === $token->id);
     }
 
     public function testHandleScriptTaskError()

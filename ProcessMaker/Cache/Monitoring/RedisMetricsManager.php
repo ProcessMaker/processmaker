@@ -169,7 +169,7 @@ class RedisMetricsManager implements CacheMetricsInterface
             }
         }
 
-        uasort($metrics, fn ($a, $b) => $b['total_accesses'] <=> $a['total_accesses']);
+        uasort($metrics, fn ($a, $b): int => $b['total_accesses'] <=> $a['total_accesses']);
 
         return array_slice($metrics, 0, $count, true);
     }

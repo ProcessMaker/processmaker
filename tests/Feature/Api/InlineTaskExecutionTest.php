@@ -415,9 +415,9 @@ class InlineTaskExecutionTest extends TestCase
 
     private function assertNoRequestLocks(ProcessRequest ...$requests): void
     {
-        $requestIds = collect($requests)->pluck('id')->map(fn ($id) => (int) $id);
+        $requestIds = collect($requests)->pluck('id')->map(fn ($id): int => (int) $id);
         $locks = ProcessRequestLock::all()->filter(function (ProcessRequestLock $lock) use ($requestIds) {
-            $lockedIds = collect($lock->request_ids ?? [])->map(fn ($id) => (int) $id);
+            $lockedIds = collect($lock->request_ids ?? [])->map(fn ($id): int => (int) $id);
 
             return $requestIds->contains((int) $lock->request_id)
                 || $lockedIds->intersect($requestIds)->isNotEmpty();

@@ -70,7 +70,7 @@ class LicensedPackageManifest extends PackageManifest
             $packages = $default->concat($data['packages']);
         }
 
-        return $packages->map(fn ($k) => "processmaker/{$k}");
+        return $packages->map(fn ($k): string => "processmaker/{$k}");
     }
 
     private function hasLicenseFile()
@@ -104,7 +104,7 @@ class LicensedPackageManifest extends PackageManifest
         $packages = array_merge($packages, $composer['extra']['processmaker']['docker-executors']);
 
         return collect($packages)
-            ->map(fn ($k, $v) => "processmaker/{$v}")
+            ->map(fn ($k, $v): string => "processmaker/{$v}")
             ->values();
     }
 

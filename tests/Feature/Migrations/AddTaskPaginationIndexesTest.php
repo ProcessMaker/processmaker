@@ -44,7 +44,7 @@ class AddTaskPaginationIndexesTest extends TestCase
         $this->assertTrue(Schema::hasIndex('process_request_tokens', self::PAGE_INDEX));
         $this->assertStatisticsWereRefreshed($queries);
         $this->assertFalse(collect($queries)->contains(
-            fn (string $query) => str_starts_with($query, 'ALTER TABLE `process_request_tokens`')
+            fn (string $query): bool => str_starts_with($query, 'ALTER TABLE `process_request_tokens`')
         ));
     }
 

@@ -330,7 +330,7 @@ class ScreenController extends Controller
         $originalScreenCategoryId = $original['screen_category_id'];
         $originalProjects = collect(json_decode($screen->getProjectsAttribute(), true))
             ->pluck('id')
-            ->map(fn ($id) => (string) $id)
+            ->map(fn ($id): string => (string) $id)
             ->toArray();
 
         // Extract request values

@@ -47,7 +47,7 @@ class CaseUtils
     {
         $caseNumber = (string) $caseNumber;
         $keywords = array_map(
-            fn ($i) => self::CASE_NUMBER_PREFIX . substr($caseNumber, 0, $i),
+            fn ($i): string => self::CASE_NUMBER_PREFIX . substr($caseNumber, 0, $i),
             range(1, strlen($caseNumber))
         );
 

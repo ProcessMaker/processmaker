@@ -27,7 +27,7 @@ class JsonColumnIndexTest extends TestCase
         $indexes = collect(DB::select("SHOW INDEXES FROM {$this->table}"));
 
         foreach ($fields as $field) {
-            $this->assertTrue($indexes->contains(fn ($i) => $i->Key_name === 'data_$.' . $field));
+            $this->assertTrue($indexes->contains(fn ($i): bool => $i->Key_name === 'data_$.' . $field));
         }
 
         // Attempt to add it again

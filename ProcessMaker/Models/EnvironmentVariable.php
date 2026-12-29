@@ -176,7 +176,7 @@ class EnvironmentVariable extends ProcessMakerModel
     {
         return collect(ExporterMap::TYPES)
             ->map(fn (array $type) => $type[0])
-            ->filter(fn (string $class) => class_exists($class))
+            ->filter(fn (string $class): bool => class_exists($class))
             ->values()
             ->all();
     }

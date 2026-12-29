@@ -107,7 +107,7 @@ class TransitionExecutorsTest extends TestCase
             function ($service) use ($executor) {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
-                    ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
+                    ->withArgs(fn (ScriptExecutor $passed): bool => $passed->uuid === $executor->uuid)
                     ->andReturn(['status' => 'success']);
             },
             [
@@ -140,7 +140,7 @@ class TransitionExecutorsTest extends TestCase
             function ($service) use ($executor) {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
-                    ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
+                    ->withArgs(fn (ScriptExecutor $passed): bool => $passed->uuid === $executor->uuid)
                     ->andReturn(['status' => 'updated']);
             },
             [
@@ -203,7 +203,7 @@ class TransitionExecutorsTest extends TestCase
             function ($service) use ($executor) {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
-                    ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
+                    ->withArgs(fn (ScriptExecutor $passed): bool => $passed->uuid === $executor->uuid)
                     ->andReturn(['status' => 'success']);
             },
             [
@@ -230,7 +230,7 @@ class TransitionExecutorsTest extends TestCase
             function ($service) use ($executor) {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
-                    ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
+                    ->withArgs(fn (ScriptExecutor $passed): bool => $passed->uuid === $executor->uuid)
                     ->andReturnUsing(function () {
                         $response = new Response(
                             new \GuzzleHttp\Psr7\Response(500, [], 'SDK build failed hard')
@@ -261,7 +261,7 @@ class TransitionExecutorsTest extends TestCase
             function ($service) use ($executor) {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
-                    ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
+                    ->withArgs(fn (ScriptExecutor $passed): bool => $passed->uuid === $executor->uuid)
                     ->andThrow(new \RuntimeException('websocket boom'));
             },
             []
@@ -340,7 +340,7 @@ class TransitionExecutorsTest extends TestCase
             $client->shouldReceive('receive')
                 ->times(count($messages))
                 ->andReturnValues(array_map(
-                    fn ($message) => json_encode($message),
+                    fn ($message): string|false => json_encode($message),
                     $messages
                 ));
         }

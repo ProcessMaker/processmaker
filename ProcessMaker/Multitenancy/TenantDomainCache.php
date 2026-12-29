@@ -94,7 +94,7 @@ class TenantDomainCache
             ->whereNotNull('domain')
             ->where('domain', '!=', '')
             ->pluck('id', 'domain')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn ($id): int => (int) $id)
             ->all();
     }
 

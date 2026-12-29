@@ -555,7 +555,7 @@ abstract class ExporterBase implements ExporterInterface
                 $seperator = $this->incrementStringSeparator[$index];
                 $handlers[$attr] = fn ($name) => $this->incrementString($name, $seperator);
             } elseif (is_null($this->incrementStringSeparator)) {
-                $handlers[$attr] = fn ($value) => $this->incrementNumber($value);
+                $handlers[$attr] = fn ($value): int => $this->incrementNumber($value);
             } else {
                 $seperator = $this->incrementStringSeparator;
                 $handlers[$attr] = fn ($name) => $this->incrementString($name, $seperator);

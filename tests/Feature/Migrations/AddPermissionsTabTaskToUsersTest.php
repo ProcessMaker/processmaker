@@ -24,7 +24,7 @@ class AddPermissionsTabTaskToUsersTest extends TestCase
     {
         (new PermissionSeeder)->run();
 
-        [$existingUser, $newUser, $adminUser] = User::withoutEvents(fn () => [
+        [$existingUser, $newUser, $adminUser] = User::withoutEvents(fn (): array => [
             User::factory()->create(['is_administrator' => false]),
             User::factory()->create(['is_administrator' => false]),
             User::factory()->admin()->create(),

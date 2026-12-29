@@ -95,7 +95,7 @@ class Application extends IlluminateApplication
     {
         // Must be rebound before registerConfiguredProviders() runs but after bootstrapping is done
         // so we can access storage and cache facades.
-        $this->singleton(PackageManifest::class, fn () => new LicensedPackageManifest(
+        $this->singleton(PackageManifest::class, fn (): LicensedPackageManifest => new LicensedPackageManifest(
             new Filesystem, $this->basePath(), $this->getCachedPackagesPath()
         ));
 

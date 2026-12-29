@@ -709,10 +709,10 @@ class ProcessTest extends TestCase
         $this->assertStringNotContainsString('`processes`.`svg`', $listingQuery['query']);
 
         $projectQueries = collect($queriesWithMoreProcesses)->filter(
-            fn ($query) => str_contains($query['query'], 'from `project_assets`')
+            fn ($query): bool => str_contains($query['query'], 'from `project_assets`')
         );
         $notificationQueries = collect($queriesWithMoreProcesses)->filter(
-            fn ($query) => str_contains($query['query'], 'from `process_notification_settings`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_notification_settings`')
         );
         $versionQueries = collect($queriesWithMoreProcesses)->filter(function ($query) {
             preg_match('/\bfrom\s+`?([^`\s]+)`?/i', $query['query'], $matches);
@@ -820,7 +820,7 @@ class ProcessTest extends TestCase
         }
 
         $notificationQuery = collect($queriesWithEvents)->first(
-            fn ($query) => str_contains($query['query'], 'from `process_notification_settings`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_notification_settings`')
         );
 
         $this->assertNotNull($notificationQuery);
@@ -874,7 +874,7 @@ class ProcessTest extends TestCase
         $response->assertJsonPath('data.0.task_notifications.AdvancedTask.manager.due', true);
         $this->assertArrayNotHasKey('notification_settings', $response->json('data.0'));
         $this->assertCount(1, collect($queries)->filter(
-            fn ($query) => str_contains($query['query'], 'from `process_notification_settings`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_notification_settings`')
         ));
     }
 
@@ -897,10 +897,10 @@ class ProcessTest extends TestCase
         $defaultResponse->assertJsonPath('data.0.bookmark_id', 0);
         $defaultResponse->assertJsonPath('data.0.launchpad', null);
         $this->assertFalse($defaultQueries->contains(
-            fn ($query) => str_contains($query['query'], 'from `user_process_bookmarks`')
+            fn ($query): bool => str_contains($query['query'], 'from `user_process_bookmarks`')
         ));
         $this->assertFalse($defaultQueries->contains(
-            fn ($query) => str_contains($query['query'], 'from `process_launchpad`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_launchpad`')
         ));
 
         $enabledRoute = route('api.processes.index', [
@@ -914,10 +914,10 @@ class ProcessTest extends TestCase
         $enabledResponse->assertJsonPath('data.0.bookmark_id', $bookmark->id);
         $enabledResponse->assertJsonPath('data.0.launchpad.id', $launchpad->id);
         $this->assertCount(1, $enabledQueries->filter(
-            fn ($query) => str_contains($query['query'], 'from `user_process_bookmarks`')
+            fn ($query): bool => str_contains($query['query'], 'from `user_process_bookmarks`')
         ));
         $this->assertCount(1, $enabledQueries->filter(
-            fn ($query) => str_contains($query['query'], 'from `process_launchpad`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_launchpad`')
         ));
     }
 
@@ -940,7 +940,7 @@ class ProcessTest extends TestCase
         $response->assertJsonPath('meta.current_page', 3);
         $response->assertJsonPath('meta.last_page', 2);
         $this->assertFalse($queries->contains(
-            fn ($query) => str_contains($query['query'], 'from `process_notification_settings`')
+            fn ($query): bool => str_contains($query['query'], 'from `process_notification_settings`')
         ));
     }
 

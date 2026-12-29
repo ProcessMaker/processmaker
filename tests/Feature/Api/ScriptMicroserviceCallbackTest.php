@@ -95,7 +95,7 @@ class ScriptMicroserviceCallbackTest extends TestCase
 
         $response->assertStatus(200);
         Queue::assertPushed(CompleteActivity::class, 1);
-        Queue::assertPushed(CompleteActivity::class, fn ($job) => $job->tokenId === $token->id);
+        Queue::assertPushed(CompleteActivity::class, fn ($job): bool => $job->tokenId === $token->id);
     }
 
     public function testKeyCannotBeReplayed(): void
@@ -141,7 +141,7 @@ class ScriptMicroserviceCallbackTest extends TestCase
         Event::assertDispatched(ScriptResponseEvent::class, function ($event) use ($owner) {
             return $event->userId === $owner->id && $event->nonce === 'owner-nonce';
         });
-        Event::assertNotDispatched(ScriptResponseEvent::class, fn ($event) => $event->userId === $victim->id);
+        Event::assertNotDispatched(ScriptResponseEvent::class, fn ($event): bool => $event->userId === $victim->id);
     }
 
     private function createScriptTaskToken(): ProcessRequestToken

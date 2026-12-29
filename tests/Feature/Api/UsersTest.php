@@ -1512,7 +1512,7 @@ class UsersTest extends TestCase
         $this->assertContains($groupUser->id, array_column($users, 'id'));
 
         // Assert the $user has 3 active tasks
-        $tokenCount = collect($users)->first(fn ($r) => $r['id'] === $user->id)['active_tasks_count'];
+        $tokenCount = collect($users)->first(fn ($r): bool => $r['id'] === $user->id)['active_tasks_count'];
         $this->assertEquals(3, $tokenCount);
 
         // Make a request without specifying assignable_for_task_id
@@ -1580,7 +1580,7 @@ class UsersTest extends TestCase
         $this->assertContains($groupUser->id, array_column($users, 'id'));
 
         // Assert the $user has 3 active tasks
-        $tokenCount = collect($users)->first(fn ($r) => $r['id'] === $user->id)['active_tasks_count'];
+        $tokenCount = collect($users)->first(fn ($r): bool => $r['id'] === $user->id)['active_tasks_count'];
         $this->assertEquals(3, $tokenCount);
 
         // Test POST endpoint without assignable_for_task_id

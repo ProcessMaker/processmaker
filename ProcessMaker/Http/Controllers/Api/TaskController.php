@@ -238,7 +238,7 @@ class TaskController extends Controller
                 'nullable',
                 'string',
                 function ($attribute, $value, $fail) use ($allowedStatuses) {
-                    $statuses = array_map(fn ($v) => mb_strtoupper(trim($v)), explode(',', $value));
+                    $statuses = array_map(fn ($v): string => mb_strtoupper(trim($v)), explode(',', $value));
                     $statuses = array_filter($statuses);
                     foreach ($statuses as $status) {
                         if (!in_array($status, $allowedStatuses)) {

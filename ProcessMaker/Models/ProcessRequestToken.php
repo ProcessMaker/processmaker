@@ -341,7 +341,7 @@ class ProcessRequestToken extends ProcessMakerModel implements TokenInterface
     public function scopeFilterByStatus($query, $request)
     {
         $status = $request->input('status', 'ACTIVE');
-        $statuses = array_map(fn ($v) => mb_strtoupper(trim($v)), explode(',', $status));
+        $statuses = array_map(fn ($v): string => mb_strtoupper(trim($v)), explode(',', $status));
         $statuses = array_filter($statuses);
 
         if (count($statuses) === 1) {

@@ -462,7 +462,7 @@ class ProcessControllerTest extends TestCase
         $this->assertEquals(50, $stage['agregation_sum']);
         $this->assertEquals(5, $stage['agregation_count']);
 
-        $stageQueries = array_filter($queries, fn ($query) => str_contains($query->sql, 'var_aggregation_sum'));
+        $stageQueries = array_filter($queries, fn ($query): bool => str_contains($query->sql, 'var_aggregation_sum'));
         $this->assertCount(1, $stageQueries);
         $stageQuery = array_values($stageQueries)[0];
         $this->assertStringContainsString('JSON_EXTRACT(data, ?)', $stageQuery->sql);

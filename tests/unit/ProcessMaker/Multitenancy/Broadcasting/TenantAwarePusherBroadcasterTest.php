@@ -112,7 +112,7 @@ class TenantAwarePusherBroadcasterTest extends TestCase
             'socket_id' => '1.234',
             'channel_name' => $channelName,
         ]);
-        $request->setUserResolver(fn () => $user);
+        $request->setUserResolver(fn (): User => $user);
 
         return $request;
     }

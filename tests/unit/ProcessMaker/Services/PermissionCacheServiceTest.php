@@ -127,7 +127,7 @@ class PermissionCacheServiceTest extends TestCase
         // Cache user permissions
         $this->cacheService->cacheUserPermissions($this->userId, $this->userPermissions);
         $this->cacheService->putLegacyUserPermissions($this->userId, $this->userPermissions, 3600);
-        $this->cacheService->rememberUserPermissionGroups($this->userId, 3600, fn () => ['Projects', 'Process Catalog']);
+        $this->cacheService->rememberUserPermissionGroups($this->userId, 3600, fn (): array => ['Projects', 'Process Catalog']);
 
         // Verify cache exists
         $this->assertNotNull(Cache::get("user_permissions:{$this->userId}"));
