@@ -159,8 +159,10 @@ final class ForkIsolation
             }
 
             // BusyBox/Alpine: argv may be passed with or without argv[0].
-            pcntl_exec($shell, ['-c', $command]);
-            pcntl_exec($shell, [$shell, '-c', $command]);
+            // A failed exec emits a warning that Laravel turns into an exception,
+            // which would skip the FFI/_exit and SIGKILL fallbacks below.
+            @pcntl_exec($shell, ['-c', $command]);
+            @pcntl_exec($shell, [$shell, '-c', $command]);
         }
     }
 

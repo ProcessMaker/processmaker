@@ -91,6 +91,9 @@ class SwitchTenantTest extends TestCase
         } finally {
             $switch->forgetCurrent();
         }
+
+        $restoredPath = Storage::disk('local')->path('import/options.json');
+        $this->assertSame($landlordPath, $restoredPath);
     }
 
     private function fakeTenant(): Tenant
