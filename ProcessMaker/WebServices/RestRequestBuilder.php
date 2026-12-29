@@ -237,7 +237,7 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
                 'client_secret' => $this->config['credentials']['client_secret'],
             ];
 
-            $token = $this->response($this->call('POST', $this->config['credentials']['url'], ['Accept' => 'application/json'], json_encode($config), 'form-data'), [], ['dataMapping' => []], new Mustache_Engine());
+            $token = $this->response($this->call('POST', $this->config['credentials']['url'], ['Accept' => 'application/json'], json_encode($config), 'form-data'), [], ['dataMapping' => []], app(Mustache_Engine::class));
             $headers['Authorization'] = 'Bearer ' . $token['response']['access_token'];
         }
 

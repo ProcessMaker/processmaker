@@ -3,7 +3,6 @@
 namespace ProcessMaker\Mail;
 
 use Illuminate\Support\Facades\Log;
-use Mustache_Engine;
 use ProcessMaker\Models\Screen;
 use ProcessMaker\Packages\Connectors\ActionsByEmail\EmailProvider;
 
@@ -145,6 +144,6 @@ class TaskActionByEmail
 
     private function mustache($str, $data)
     {
-        return (new Mustache_Engine())->render($str, $data);
+        return app(\Mustache_Engine::class)->render($str, $data);
     }
 }
