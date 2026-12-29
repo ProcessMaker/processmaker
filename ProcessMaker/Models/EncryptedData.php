@@ -2,11 +2,14 @@
 
 namespace ProcessMaker\Models;
 
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
+use ProcessMaker\Managers\DataManager;
 use ProcessMaker\Models\Process;
 use ProcessMaker\Models\ProcessMakerModel;
 use ProcessMaker\Models\Screen;
 use ProcessMaker\Traits\HasUuids;
+use Throwable;
 
 class EncryptedData extends ProcessMakerModel
 {
@@ -37,6 +40,8 @@ class EncryptedData extends ProcessMakerModel
         'field_name',
         'iv',
         'data',
+        'created_by',
+        'request_id',
     ];
 
     /**
@@ -98,5 +103,223 @@ class EncryptedData extends ProcessMakerModel
                 'encrypted_field_assignments_invalid' => __('You are not assigned to this encrypted field.'),
             ]);
         }
+    }
+
+    /**
+     * Resolve the task and request used as the viewing context.
+     *
+     * @throws ValidationException
+     */
+    public static function resolveViewingContext($taskId, $requestId): array
+    {
+        $token = null;
+        $processRequest = null;
+
+        if ($taskId) {
+            $token = ProcessRequestToken::find($taskId);
+            if (!$token) {
+                throw ValidationException::withMessages([
+                    'task_id' => __('The selected Task id is invalid.'),
+                ]);
+            }
+            $processRequest = $token->processRequest;
+            if ($requestId && (int) $requestId !== (int) $token->process_request_id) {
+                throw ValidationException::withMessages([
+                    'request_id' => __('The request id does not match the task.'),
+                ]);
+            }
+        } elseif ($requestId) {
+            $processRequest = ProcessRequest::find($requestId);
+            if (!$processRequest) {
+                throw ValidationException::withMessages([
+                    'request_id' => __('The selected Request id is invalid.'),
+                ]);
+            }
+        }
+
+        return [$token, $processRequest];
+    }
+
+    /**
+     * Ensure the current user may read or overwrite this encrypted value.
+     *
+     * Field assignment is checked separately. This binds the UUID to the
+     * current viewing context so a caller cannot decrypt or overwrite a
+     * value that is not the current field value they are allowed to see.
+     *
+     * @throws ValidationException
+     */
+    public static function assertCanAccessValue(
+        User $user,
+        self $encryptedData,
+        string $fieldName,
+        $taskId = null,
+        $requestId = null
+    ): void {
+        [$token, $processRequest] = self::resolveViewingContext($taskId, $requestId);
+        self::assertCanViewContext($user, $token, $processRequest);
+
+        if ($processRequest) {
+            if ($encryptedData->request_id && !self::requestsAreRelated($processRequest, (int) $encryptedData->request_id)) {
+                self::denyAccess();
+            }
+
+            $data = self::viewingData($token, $processRequest);
+            if (self::dataContainsFieldUuid($data, $fieldName, $encryptedData->uuid)) {
+                self::bindRequestId($encryptedData, $processRequest);
+
+                return;
+            }
+
+            // Conceal then Reveal before the task is saved: the UUID is only
+            // on the form, so the creator may still Reveal it.
+            if (self::isCreator($encryptedData, $user)) {
+                return;
+            }
+
+            self::denyAccess();
+        }
+
+        if (self::isCreator($encryptedData, $user)) {
+            return;
+        }
+
+        self::denyAccess();
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    public static function assertCanViewContext(User $user, ?ProcessRequestToken $token, ?ProcessRequest $processRequest): void
+    {
+        if ($token && !$user->can('view', $token)) {
+            self::denyAccess();
+        }
+        if (!$token && $processRequest && !$user->can('view', $processRequest)) {
+            self::denyAccess();
+        }
+    }
+
+    /**
+     * Persist the originating request when it becomes known.
+     */
+    public static function bindRequestId(self $encryptedData, ?ProcessRequest $processRequest): void
+    {
+        if (!$processRequest || $encryptedData->request_id) {
+            return;
+        }
+
+        $encryptedData->request_id = $processRequest->id;
+        if ($encryptedData->exists) {
+            $encryptedData->save();
+        }
+    }
+
+    /**
+     * Merge request or token data with an unsaved task draft.
+     */
+    public static function viewingData(?ProcessRequestToken $token, ?ProcessRequest $processRequest): array
+    {
+        $data = [];
+
+        if ($processRequest) {
+            $data = $processRequest->data ?: [];
+        }
+
+        if ($token) {
+            try {
+                $tokenData = (new DataManager())->getData($token);
+                if (is_array($tokenData) && $tokenData !== []) {
+                    $data = array_replace($data, $tokenData);
+                }
+            } catch (Throwable $e) {
+                // Factory-created tokens in tests may not have a workflow instance.
+            }
+            $draft = $token->draft;
+            if ($draft && is_array($draft->data)) {
+                $data = array_replace($data, $draft->data);
+            }
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
+     * True when the field in the viewing data currently holds this UUID.
+     * Nested collections and record lists are searched by field name.
+     */
+    public static function dataContainsFieldUuid($data, string $fieldName, string $uuid): bool
+    {
+        if (!is_array($data) || $uuid === '') {
+            return false;
+        }
+
+        if (array_key_exists($fieldName, $data) && (string) $data[$fieldName] === $uuid) {
+            return true;
+        }
+
+        if (str_contains($fieldName, '.') && (string) Arr::get($data, $fieldName) === $uuid) {
+            return true;
+        }
+
+        foreach ($data as $value) {
+            if (is_array($value) && self::dataContainsFieldUuid($value, $fieldName, $uuid)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Same request, or a parent/child subprocess in either direction.
+     */
+    public static function requestsAreRelated(ProcessRequest $current, int $storedRequestId): bool
+    {
+        if ((int) $current->id === $storedRequestId) {
+            return true;
+        }
+
+        $stored = ProcessRequest::find($storedRequestId);
+        if (!$stored) {
+            return false;
+        }
+
+        return in_array($storedRequestId, self::ancestorRequestIds($current), true)
+            || in_array((int) $current->id, self::ancestorRequestIds($stored), true);
+    }
+
+    /**
+     * @return int[]
+     */
+    private static function ancestorRequestIds(ProcessRequest $request): array
+    {
+        $ids = [];
+        $visited = [];
+        $current = $request;
+
+        while ($current && !isset($visited[$current->id])) {
+            $visited[$current->id] = true;
+            $ids[] = (int) $current->id;
+            $parentId = $current->parent_request_id ?: Arr::get($current->data, '_parent.request_id');
+            $current = $parentId ? ProcessRequest::find($parentId) : null;
+        }
+
+        return $ids;
+    }
+
+    private static function isCreator(self $encryptedData, User $user): bool
+    {
+        return $encryptedData->created_by && (int) $encryptedData->created_by === (int) $user->id;
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private static function denyAccess(): void
+    {
+        throw ValidationException::withMessages([
+            'encrypted_field_access_denied' => __('You are not authorized to access this encrypted value.'),
+        ]);
     }
 }
