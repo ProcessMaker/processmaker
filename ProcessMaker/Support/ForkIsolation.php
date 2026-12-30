@@ -6,7 +6,7 @@ namespace ProcessMaker\Support;
 
 use FFI;
 use Illuminate\Contracts\Foundation\Application;
-use RuntimeException;
+use ProcessMaker\Exception\ForkedChildWaitException;
 use Throwable;
 
 /**
@@ -104,7 +104,7 @@ final class ForkIsolation
                 continue;
             }
 
-            throw new RuntimeException(sprintf(
+            throw new ForkedChildWaitException(sprintf(
                 'Failed waiting for forked child %d (waitpid=%s, errno=%s).',
                 $pid,
                 (string) $result,

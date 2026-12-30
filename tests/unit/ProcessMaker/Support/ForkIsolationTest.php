@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ProcessMaker\Support;
 
+use ProcessMaker\Exception\ForkedChildWaitException;
 use ProcessMaker\Support\ForkIsolation;
 use Tests\TestCase;
 
@@ -61,6 +62,25 @@ class ForkIsolationTest extends TestCase
 
         $this->assertTrue(pcntl_wifexited($status));
         $this->assertSame(7, pcntl_wexitstatus($status));
+    }
+
+    public function test_wait_for_child_throws_when_wait_fails(): void
+    {
+        if (!function_exists('pcntl_fork')) {
+            $this->markTestSkipped('pcntl is required.');
+        }
+
+        $pid = pcntl_fork();
+        $this->assertNotSame(-1, $pid);
+
+        if ($pid === 0) {
+            ForkIsolation::exitChild(0);
+        }
+
+        ForkIsolation::waitForChild($pid);
+
+        $this->expectException(ForkedChildWaitException::class);
+        ForkIsolation::waitForChild($pid);
     }
 
     private function assertChildExitStatus(int $expected): void

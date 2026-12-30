@@ -50,18 +50,36 @@ class ForkingWorker extends Worker
         }
 
         if ($pid === 0) {
-            $this->childPid = null;
-            ForkIsolation::prepareChild();
-
-            try {
-                parent::runJob($job, $connectionName, $options);
-                ForkIsolation::exitChild(0);
-            } catch (Throwable $e) {
-                // parent::runJob already reported / released / failed as needed.
-                ForkIsolation::exitChild(1);
-            }
+            $this->runJobInChild($job, $connectionName, $options);
         }
 
+        return $this->awaitForkedJob($job, $connectionName, $options, $pid);
+    }
+
+    /**
+     * Run the reserved job in the forked child, then exit without parent cleanup.
+     *
+     * @return never
+     */
+    protected function runJobInChild($job, $connectionName, WorkerOptions $options): void
+    {
+        $this->childPid = null;
+        ForkIsolation::prepareChild();
+
+        try {
+            parent::runJob($job, $connectionName, $options);
+            ForkIsolation::exitChild(0);
+        } catch (Throwable $e) {
+            // parent::runJob already reported / released / failed as needed.
+            ForkIsolation::exitChild(1);
+        }
+    }
+
+    /**
+     * Wait for the child and repair a stuck reservation if it died mid-job.
+     */
+    protected function awaitForkedJob($job, $connectionName, WorkerOptions $options, int $pid)
+    {
         $this->childPid = $pid;
 
         $status = ForkIsolation::waitForChild($pid);
@@ -69,12 +87,14 @@ class ForkingWorker extends Worker
         $this->childPid = null;
 
         if ($this->jobHandledByTimeout) {
-            return;
+            return null;
         }
 
         if (!$this->childExitedCleanly($status)) {
             $this->repairDeadChildReservation($job, $connectionName, $options, $status);
         }
+
+        return null;
     }
 
     /**
