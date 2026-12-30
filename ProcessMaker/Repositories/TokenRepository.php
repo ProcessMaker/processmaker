@@ -5,7 +5,6 @@ namespace ProcessMaker\Repositories;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Mustache_Engine;
 use ProcessMaker\Exception\UnableToResolveAbeProcessModelException;
 use ProcessMaker\Helpers\AbeRecipientSignature;
 use ProcessMaker\Jobs\CaseUpdate;
@@ -479,7 +478,7 @@ class TokenRepository implements TokenRepositoryInterface
         $dueVariable = $activity->getProperty('dueInVariable');
         if ($isDueVariable && !empty($dueVariable)) {
             $instanceData = $token->getInstance()->getDataStore()->getData();
-            $mustache = new Mustache_Engine();
+            $mustache = app(\Mustache_Engine::class);
             $mustacheDueVariable = $mustache->render($dueVariable, $instanceData);
 
             return is_numeric($mustacheDueVariable) ? $mustacheDueVariable : 72;

@@ -12,12 +12,12 @@ class MustacheOptions
     public function __construct()
     {
         $this->helpers = [
-            'base64' => [$this, 'base64'],
-            'html64' => [$this, 'html64'],
-            'key' => [$this, 'key'],
-            'json' => [$this, 'json'],
-            'serialize' => [$this, 'serialize'],
-            'xml' => [$this, 'xml'],
+            'base64' => $this->base64(...),
+            'html64' => $this->html64(...),
+            'key' => $this->key(...),
+            'json' => $this->json(...),
+            'serialize' => $this->serialize(...),
+            'xml' => $this->xml(...),
         ];
     }
 

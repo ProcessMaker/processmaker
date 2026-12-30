@@ -5,7 +5,6 @@ namespace ProcessMaker\Repositories;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Mustache_Engine;
 use ProcessMaker\AssignmentRules\PreviousTaskAssignee;
 use ProcessMaker\AssignmentRules\ProcessManagerAssigned;
 use ProcessMaker\Exception\InvalidUserAssignmentException;
@@ -514,7 +513,7 @@ class ProcessExecutionRawRepository
             $userExpression = $activity->getProperty('assignedUsers');
             $dataManager = new DataManager();
             $instanceData = $dataManager->getData($token);
-            $mustache = new Mustache_Engine();
+            $mustache = app(\Mustache_Engine::class);
             $userId = (int) $mustache->render($userExpression, $instanceData);
             if (!$this->getUserByIdRaw($userId)) {
                 throw new InvalidUserAssignmentException($userExpression, $userId);
@@ -631,7 +630,7 @@ class ProcessExecutionRawRepository
                     $userId = null;
                     break;
                 case 'user_by_id':
-                    $mustache = new Mustache_Engine();
+                    $mustache = app(\Mustache_Engine::class);
                     $userId = (int) $mustache->render($item->assignee, $instanceData);
                     break;
                 case 'script':

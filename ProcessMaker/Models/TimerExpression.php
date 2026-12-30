@@ -5,7 +5,6 @@ namespace ProcessMaker\Models;
 use DateInterval;
 use DateTime;
 use Exception;
-use Mustache_Engine;
 use ProcessMaker\Nayra\Bpmn\BaseTrait;
 use ProcessMaker\Nayra\Bpmn\Models\DatePeriod;
 use ProcessMaker\Nayra\Contracts\Bpmn\FormalExpressionInterface;
@@ -105,7 +104,7 @@ class TimerExpression implements FormalExpressionInterface
      */
     private function mustacheTimerExpression($expression, $data)
     {
-        $mustache = new Mustache_Engine();
+        $mustache = app(\Mustache_Engine::class);
 
         return $mustache->render($expression, $data);
     }

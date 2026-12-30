@@ -11,6 +11,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Mustache_Engine;
+use ProcessMaker\Bpmn\MustacheOptions;
 use ProcessMaker\Exception\ConfigurationException;
 use ProcessMaker\Exception\HttpInvalidArgumentException;
 use ProcessMaker\Exception\HttpResponseException;
@@ -41,7 +42,10 @@ trait MakeHttpRequests
     private function getMustache()
     {
         if ($this->mustache === null) {
-            $this->mustache = app(Mustache_Engine::class);
+            $this->mustache = app(Mustache_Engine::class, [
+                'helpers' => (new MustacheOptions)->helpers,
+                'pragmas' => [Mustache_Engine::PRAGMA_FILTERS],
+            ]);
         }
 
         return $this->mustache;
@@ -293,7 +297,7 @@ trait MakeHttpRequests
                 'client_secret' => $this->credentials['client_secret'],
             ];
 
-            $token = $this->response($this->call('POST', $this->credentials['url'], ['Accept' => 'application/json'], json_encode($config), 'form-data'), [], ['dataMapping' => []], new Mustache_Engine());
+            $token = $this->response($this->call('POST', $this->credentials['url'], ['Accept' => 'application/json'], json_encode($config), 'form-data'), [], ['dataMapping' => []], app(Mustache_Engine::class));
             $headers['Authorization'] = 'Bearer ' . $token['response']['access_token'];
         }
 

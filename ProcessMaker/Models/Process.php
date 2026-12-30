@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Mustache_Engine;
 use ProcessMaker\AssignmentRules\PreviousTaskAssignee;
 use ProcessMaker\AssignmentRules\ProcessManagerAssigned;
 use ProcessMaker\BpmnEngine;
@@ -763,7 +762,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
             $dataManager = new DataManager();
             $instanceData = $dataManager->getData($token);
 
-            $mustache = new Mustache_Engine();
+            $mustache = app(\Mustache_Engine::class);
             $userId = $mustache->render($userExpression, $instanceData);
 
             $user = User::find($userId);
@@ -966,7 +965,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
                             $user = null;
                             break;
                         case 'user_by_id':
-                            $mustache = new Mustache_Engine();
+                            $mustache = app(\Mustache_Engine::class);
                             $assigneeId = $mustache->render($item->assignee, $instanceData);
                             $user = $assigneeId;
                             break;

@@ -11,7 +11,6 @@ use ProcessMaker\Assets\ScriptsInProcess;
 use ProcessMaker\Assets\ScriptsInScreen;
 use ProcessMaker\Assets\DataSourcesInScreen;
 use ProcessMaker\Assets\DataSourcesInProcess;
-use ProcessMaker\Bpmn\MustacheOptions;
 use ProcessMaker\BpmnEngine;
 use ProcessMaker\Contracts\TimerExpressionInterface;
 use ProcessMaker\Facades\WorkflowManager as WorkflowManagerFacade;
@@ -205,13 +204,18 @@ class WorkflowServiceProvider extends ServiceProvider
         /**
          * Mustache Engine
          */
-        $this->app->bind(Mustache_Engine::class, function () {
-            $op = new MustacheOptions;
+        $this->app->bind(Mustache_Engine::class, function (...$arguments) {
+            // Laravel always invokes bind closures as ($container, $parameters).
+            $parameters = $arguments[1] ?? [];
+            if (! is_array($parameters)) {
+                $parameters = [];
+            }
+            $options = array_replace([
+                'strict_callables' => true,
+            ], $parameters);
+            $options['strict_callables'] = true;
 
-            return new Mustache_Engine([
-                'helpers' => $op->helpers,
-                'pragmas' => [Mustache_Engine::PRAGMA_FILTERS],
-            ]);
+            return new Mustache_Engine($options);
         });
 
         $this->app->bind('workflow.FormalExpression', function ($app) {
