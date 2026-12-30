@@ -280,4 +280,18 @@ return [
         'timeout' => (float) env('OCTANE_HEALTH_TIMEOUT', 2),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | RoadRunner
+    |--------------------------------------------------------------------------
+    |
+    | Custom worker script that forks around each request handle() so tenant
+    | class loads / bindings cannot pollute the parent worker process.
+    |
+    */
+
+    'roadrunner' => [
+        'command' => env('OCTANE_ROADRUNNER_COMMAND', 'bin/roadrunner-worker'),
+    ],
+
 ];
