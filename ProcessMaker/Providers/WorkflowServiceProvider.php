@@ -204,7 +204,12 @@ class WorkflowServiceProvider extends ServiceProvider
         /**
          * Mustache Engine
          */
-        $this->app->bind(Mustache_Engine::class, function ($app, array $parameters = []) {
+        $this->app->bind(Mustache_Engine::class, function (...$arguments) {
+            // Laravel always invokes bind closures as ($container, $parameters).
+            $parameters = $arguments[1] ?? [];
+            if (! is_array($parameters)) {
+                $parameters = [];
+            }
             $options = array_replace([
                 'strict_callables' => true,
             ], $parameters);
