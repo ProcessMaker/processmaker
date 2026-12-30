@@ -18,6 +18,8 @@ class EncryptedDataController extends Controller
             'field_name' => 'required',
             'plain_text' => 'required',
             'screen_id' => 'required|exists:screens,id',
+            'task_id' => 'nullable|integer|exists:process_request_tokens,id',
+            'request_id' => 'nullable|integer|exists:process_requests,id',
         ]);
 
         // Set variables
@@ -25,6 +27,8 @@ class EncryptedDataController extends Controller
         $fieldName = $request->input('field_name');
         $plainText = $request->input('plain_text');
         $screenId = $request->input('screen_id');
+        $taskId = $request->input('task_id');
+        $requestId = $request->input('request_id');
 
         // Get current user
         $user = Auth::user();
@@ -33,6 +37,15 @@ class EncryptedDataController extends Controller
         // Check if the user is assigned to the encrypted field
         EncryptedData::checkUserPermission($userId, $screenId, $fieldName);
 
+        [$token, $processRequest] = EncryptedData::resolveViewingContext($taskId, $requestId);
+        EncryptedData::assertCanViewContext($user, $token, $processRequest);
+
+        $existing = $uuid ? EncryptedData::where('uuid', $uuid)->first() : null;
+        EncryptedData::assertScreenMatchesContext($screenId, $token, $processRequest, $existing);
+        if ($existing) {
+            EncryptedData::assertCanAccessValue($user, $existing, $fieldName, $taskId, $requestId);
+        }
+
         // Get configured driver for encrypted data
         $driver = config('app.encrypted_data.driver');
 
@@ -40,7 +53,7 @@ class EncryptedDataController extends Controller
         $cipherText = EncryptedDataManager::driver($driver)->encryptText($plainText);
 
         // Store encrypted data
-        $encryptedData = EncryptedData::firstOrNew([
+        $encryptedData = $existing ?: EncryptedData::firstOrNew([
             'uuid' => $uuid,
         ]);
 
@@ -48,6 +61,12 @@ class EncryptedDataController extends Controller
         $encryptedData->field_name = $fieldName;
         $encryptedData->iv = base64_encode(EncryptedDataManager::driver($driver)->getIv());
         $encryptedData->data = $cipherText;
+        if (!$encryptedData->exists) {
+            $encryptedData->created_by = $userId;
+        }
+        if ($processRequest && !$encryptedData->request_id) {
+            $encryptedData->request_id = $processRequest->id;
+        }
         $encryptedData->save();
 
         return $encryptedData->uuid;
@@ -60,12 +79,16 @@ class EncryptedDataController extends Controller
             'uuid' => 'required|uuid',
             'field_name' => 'required',
             'screen_id' => 'required|exists:screens,id',
+            'task_id' => 'nullable|integer|exists:process_request_tokens,id',
+            'request_id' => 'nullable|integer|exists:process_requests,id',
         ]);
 
         // Set variables
         $uuid = $request->input('uuid');
         $fieldName = $request->input('field_name');
         $screenId = $request->input('screen_id');
+        $taskId = $request->input('task_id');
+        $requestId = $request->input('request_id');
 
         // Get current user
         $user = Auth::user();
@@ -74,8 +97,13 @@ class EncryptedDataController extends Controller
         // Check if the user is assigned to the encrypted field
         EncryptedData::checkUserPermission($userId, $screenId, $fieldName);
 
+        [$token, $processRequest] = EncryptedData::resolveViewingContext($taskId, $requestId);
+
         // Get encrypted data
         $encryptedData = EncryptedData::where('uuid', $uuid)->firstOrFail();
+
+        EncryptedData::assertScreenMatchesContext($screenId, $token, $processRequest, $encryptedData);
+        EncryptedData::assertCanAccessValue($user, $encryptedData, $fieldName, $taskId, $requestId);
 
         $cipherText = $encryptedData->data;
         $iv = base64_decode($encryptedData->iv);

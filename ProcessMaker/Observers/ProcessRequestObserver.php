@@ -5,6 +5,7 @@ namespace ProcessMaker\Observers;
 use ProcessMaker\Events\RequestAction;
 use ProcessMaker\Events\RequestError;
 use ProcessMaker\Models\CaseNumber;
+use ProcessMaker\Models\EncryptedData;
 use ProcessMaker\Models\ProcessRequest;
 use ProcessMaker\Models\ProcessRequestToken;
 use ProcessMaker\Models\ScheduledTask;
@@ -61,6 +62,8 @@ class ProcessRequestObserver
             // Remove scheduled tasks for this request
             $request->scheduledTasks()->delete();
         }
+
+        EncryptedData::bindUnboundValuesFromRequest($request);
     }
 
     public function saving(ProcessRequest $request)
