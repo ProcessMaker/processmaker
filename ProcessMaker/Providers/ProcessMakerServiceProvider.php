@@ -324,10 +324,10 @@ class ProcessMakerServiceProvider extends ServiceProvider
         Event::listen(TenantNotFoundForRequestEvent::class, function ($event) {
             if (config('app.multitenancy') === false || self::actuallyRunningInConsole()) {
                 // This is expected if multitenancy is disabled.
-                // We also need to check if we are running in a console command because
-                // sometimes we run them with APP_RUNNING_IN_CONSOLE=false which will
-                // trigger TenantNotFoundForRequestEvent and we don't want to
-                // stop execution because of that.
+                // Artisan commands such as route:cache are sometimes run with
+                // APP_RUNNING_IN_CONSOLE=false so package boot logic that skips
+                // console mode still runs. Those commands still trigger this
+                // event, and we must not abort them.
 
                 // Call the TenantResolved event with null to continue loading the app.
                 event(new TenantResolved(null));
@@ -657,16 +657,34 @@ class ProcessMakerServiceProvider extends ServiceProvider
     /**
      * Check if we are actually running in a console command.
      *
-     * Sometimes we run console commands with APP_RUNNING_IN_CONSOLE=false
-     * so I took this form the framework to see if we are actually running
-     * in a console command. We can't NOT use APP_RUNNING_IN_CONSOLE=true
-     * because some routes are only registered when app()->runningInConsole()
-     * is false.
+     * Octane sets APP_RUNNING_IN_CONSOLE=false so HTTP boot matches php-fpm,
+     * including package routes that register only when not in console. RoadRunner
+     * and Swoole still execute that HTTP worker under the CLI SAPI, so SAPI
+     * alone cannot tell Octane HTTP apart from artisan.
+     *
+     * We also run artisan commands such as route:cache with
+     * APP_RUNNING_IN_CONSOLE=false for the same route-registration reason.
+     * Those stay classified as console because they are CLI and not Octane.
+     *
      * @return bool
      */
     private static function actuallyRunningInConsole(): bool
     {
+        if (self::runningInsideOctane()) {
+            return false;
+        }
+
         return PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg';
+    }
+
+    /**
+     * Whether this process is an Octane HTTP worker.
+     */
+    private static function runningInsideOctane(): bool
+    {
+        $flag = $_SERVER['LARAVEL_OCTANE'] ?? $_ENV['LARAVEL_OCTANE'] ?? getenv('LARAVEL_OCTANE');
+
+        return (string) $flag === '1';
     }
 
     /**

@@ -26,6 +26,11 @@ use Spiral\RoadRunner\Worker as RoadRunnerWorker;
 $basePath = dirname(__DIR__);
 $_SERVER['APP_BASE_PATH'] = $_ENV['APP_BASE_PATH'] = $basePath;
 
+// RoadRunner serves HTTP through the PHP CLI SAPI. Mark the process as Octane
+// before boot so tenant resolution treats unmatched hosts as HTTP, not artisan.
+$_SERVER['LARAVEL_OCTANE'] = $_ENV['LARAVEL_OCTANE'] = '1';
+putenv('LARAVEL_OCTANE=1');
+
 $ddFix = $basePath.'/vendor/laravel/octane/fixes/fix-symfony-dd.php';
 if (is_file($ddFix)) {
     require $ddFix;
