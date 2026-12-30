@@ -24,6 +24,7 @@ class ChangeKeyEncryptedDataTest extends TestCase
         // Get current IV and plain text
         $originalIv = base64_decode($encryptedDataOriginal->iv);
         $originalPlainText = EncryptedDataManager::driver($driver)->decryptText($encryptedDataOriginal->data, $originalIv);
+        $this->assertNotEmpty($originalPlainText);
 
         // Change the .env path to avoid override
         $originalPath = App::environmentPath();
@@ -43,8 +44,10 @@ class ChangeKeyEncryptedDataTest extends TestCase
         $this->assertTrue($oldKey !== $newKey);
 
         // The original cipher text can't be decrypted with the new key
+        // AES-CBC has no integrity check, so a wrong key can occasionally return garbage
+        // bytes. Assert that the original text isn't recovered instead of expecting empty.
         $plainText = EncryptedDataManager::driver($driver)->decryptText($encryptedDataOriginal->data, $originalIv);
-        $this->assertEmpty($plainText);
+        $this->assertNotSame($originalPlainText, $plainText);
 
         // Get record previously created but with updated data
         $encryptedDataChanged = EncryptedData::find($encryptedDataOriginal->id);
@@ -55,7 +58,7 @@ class ChangeKeyEncryptedDataTest extends TestCase
 
         // The updated cipher text can't be decrypted with the old key
         $plainText = EncryptedDataManager::driver($driver)->decryptText($encryptedDataChanged->data, $updatedIv, $oldKey);
-        $this->assertEmpty($plainText);
+        $this->assertNotSame($originalPlainText, $plainText);
 
         // The original and updated plain texts should be the same
         $this->assertEquals($originalPlainText, $updatedPlainText);
