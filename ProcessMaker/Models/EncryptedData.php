@@ -309,25 +309,23 @@ class EncryptedData extends ProcessMakerModel
      */
     public static function dataContainsFieldUuid($data, string $fieldName, string $uuid): bool
     {
-        if (!is_array($data) || $uuid === '') {
-            return false;
-        }
+        $found = false;
 
-        if (array_key_exists($fieldName, $data) && (string) $data[$fieldName] === $uuid) {
-            return true;
-        }
+        if (is_array($data) && $uuid !== '') {
+            $found = (array_key_exists($fieldName, $data) && (string) $data[$fieldName] === $uuid)
+                || (str_contains($fieldName, '.') && (string) Arr::get($data, $fieldName) === $uuid);
 
-        if (str_contains($fieldName, '.') && (string) Arr::get($data, $fieldName) === $uuid) {
-            return true;
-        }
-
-        foreach ($data as $value) {
-            if (is_array($value) && self::dataContainsFieldUuid($value, $fieldName, $uuid)) {
-                return true;
+            if (!$found) {
+                foreach ($data as $value) {
+                    if (is_array($value) && self::dataContainsFieldUuid($value, $fieldName, $uuid)) {
+                        $found = true;
+                        break;
+                    }
+                }
             }
         }
 
-        return false;
+        return $found;
     }
 
     /**
