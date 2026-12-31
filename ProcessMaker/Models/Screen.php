@@ -122,8 +122,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
     /**
      * Validation rules
      *
-     * @param $existing
-     *
      * @return array
      */
     public static function rules($existing = null)
@@ -259,8 +257,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
     /**
      * Filter settings with a string
      *
-     * @param $query
-     *
      * @param $filter string
      */
     public function scopeFilter($query, $filterStr)
@@ -287,8 +283,6 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
 
     /**
      * Return the label to be used in grafana reports
-     *
-     * @return string
      */
     public function getPrometheusMetricLabel(): string
     {

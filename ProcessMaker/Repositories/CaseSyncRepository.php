@@ -12,9 +12,6 @@ class CaseSyncRepository
 {
     /**
      * Sync the cases started.
-     *
-     * @param array $requestIds
-     * @return array
      */
     public static function syncCases(array $requestIds): array
     {
@@ -102,7 +99,6 @@ class CaseSyncRepository
     /**
      * Get the participants from the instance.
      *
-     * @param ProcessRequest|\Illuminate\Database\Eloquent\Builder $instance
      * @return Collection
      */
     private static function getParticipantsFromInstance(ProcessRequest|\Illuminate\Database\Eloquent\Builder $instance)

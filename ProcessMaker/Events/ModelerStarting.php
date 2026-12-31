@@ -15,7 +15,6 @@ class ModelerStarting
 
     /**
      * Create a new event instance.
-     * @param ModelerManager $manager
      *
      * @return void
      */

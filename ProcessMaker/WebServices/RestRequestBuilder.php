@@ -22,9 +22,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
 
     private $client;
 
-    /**
-     * @param $client
-     */
     public function __construct($client)
     {
         $this->client = $client;
@@ -54,10 +51,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
 
     /**
      * @param string $url
-     * @param $endpoint
-     * @param array $config
-     * @param array $data
-     * @param array $params
      *
      * @return string
      */
@@ -137,7 +130,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
     /**
      * Unparse url array
      *
-     * @param array $parsed_url
      * @return string
      */
     private function unparseUrl(array $parsed_url)
@@ -181,7 +173,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -201,7 +192,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -221,7 +211,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
      * @param string $url
      * @param array $headers
      * @param string $body
-     * @param $bodyType
      *
      * @return array
      */
@@ -248,8 +237,6 @@ class RestRequestBuilder implements Contracts\WebServiceRequestBuilderInterface
      * Prepare the response, using the mapping configuration
      *
      * @param Response $response
-     * @param array $data
-     * @param array $config
      * @param Mustache_Engine $mustache
      *
      * @return array

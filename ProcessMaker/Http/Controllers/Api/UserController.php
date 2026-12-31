@@ -189,7 +189,6 @@ class UserController extends Controller
     /**
      * Display a listing of users and their task counts.
      *
-     * @param Request $request
      * @return Response
      *
      * @OA\Get(
@@ -435,7 +434,6 @@ class UserController extends Controller
     /**
      * Return the user's pinned nodes.
      *
-     * @param  User $user
      * @return Response
      *
      *     @OA\Get(
@@ -476,9 +474,6 @@ class UserController extends Controller
 
     /**
      * Update a user
-     *
-     * @param User $user
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -863,9 +858,6 @@ class UserController extends Controller
     /**
      * Update a user's pinned BPMN elements on Modeler
      *
-     * @param User $user
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Put(
@@ -914,9 +906,6 @@ class UserController extends Controller
 
     /**
      * Update a user's groups
-     *
-     * @param User $user
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -977,8 +966,6 @@ class UserController extends Controller
     /**
      * Delete a user
      *
-     * @param User $user
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Delete(
@@ -1019,9 +1006,6 @@ class UserController extends Controller
 
     /**
      * Upload file avatar
-     *
-     * @param User $user
-     * @param Request $request
      *
      * @throws \Exception|\Throwable
      */
@@ -1202,7 +1186,6 @@ class UserController extends Controller
     /**
      * Get filter configuration.
      *
-     * @param string $name
      * @return Response
      *
      * @OA\Get(
@@ -1236,8 +1219,6 @@ class UserController extends Controller
     /**
      * Store filter configuration.
      *
-     * @param string $name
-     * @param Request $request
      * @return Response
      *
      * @OA\Get(

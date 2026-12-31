@@ -39,7 +39,6 @@ class PmHash implements HasherContract
     }
 
     /**
-     * @param $hashedValue
      * @return array|string[]
      */
     public function info($hashedValue)
@@ -51,7 +50,6 @@ class PmHash implements HasherContract
 
     /**
      * @param string $value
-     * @param array $options
      * @return string
      */
     public function make($value, array $options = [])
@@ -66,7 +64,6 @@ class PmHash implements HasherContract
     /**
      * @param string $value
      * @param string $hashedValue
-     * @param array $options
      * @return bool
      */
     public function check($value, $hashedValue, array $options = [])
@@ -85,7 +82,6 @@ class PmHash implements HasherContract
 
     /**
      * @param string $hashedValue
-     * @param array $options
      * @return false
      */
     public function needsRehash($hashedValue, array $options = [])

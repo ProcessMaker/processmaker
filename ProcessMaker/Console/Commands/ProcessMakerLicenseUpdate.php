@@ -56,9 +56,6 @@ class ProcessMakerLicenseUpdate extends Command
 
     /**
      * Validates the license content.
-     *
-     * @param string $content
-     * @return bool
      */
     protected function isValidLicenseContent(string $content): bool
     {

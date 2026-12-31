@@ -40,8 +40,6 @@ class TenantsRunScheduler extends Command
     /**
      * Create a new command instance.
      *
-     * @param  Schedule  $schedule
-     * @param  TenantSchedulingService  $service
      * @return void
      */
     public function __construct(Schedule $schedule, TenantSchedulingService $service)

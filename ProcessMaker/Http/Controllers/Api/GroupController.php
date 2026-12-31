@@ -30,8 +30,6 @@ class GroupController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @OA\Get(
@@ -113,8 +111,6 @@ class GroupController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
-     *
      * @return GroupResource
      * @throws \Throwable
      *
@@ -156,7 +152,6 @@ class GroupController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param Group $group
      * @return GroupResource
      *
      * @OA\Get(
@@ -194,9 +189,6 @@ class GroupController extends Controller
 
     /**
      * Update a user
-     *
-     * @param Group $group
-     * @param Request $request
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Throwable
@@ -241,8 +233,6 @@ class GroupController extends Controller
 
     /**
      * Delete a user
-     *
-     * @param Group $group
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Exception
@@ -291,8 +281,6 @@ class GroupController extends Controller
 
     /**
      * Display the list of users in a group
-     *
-     * @param Request $request
      *
      * @return ApiCollection
      *
@@ -376,8 +364,6 @@ class GroupController extends Controller
 
     /**
      * Display the list of groups in a group
-     *
-     * @param Request $request
      *
      * @return ApiCollection
      *

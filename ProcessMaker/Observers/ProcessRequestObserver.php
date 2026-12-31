@@ -14,7 +14,6 @@ class ProcessRequestObserver
     /**
      * Handle the process request "deleting" event.
      *
-     * @param  ProcessRequest  $request
      * @return void
      */
     public function deleting(ProcessRequest $request)
@@ -42,7 +41,6 @@ class ProcessRequestObserver
     /**
      * Handle the process request "saved" event.
      *
-     * @param  ProcessRequest  $request
      * @return void
      */
     public function saved(ProcessRequest $request)

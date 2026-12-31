@@ -87,7 +87,6 @@ class TenantsTransition extends Command
     /**
      * Process a single .env file
      *
-     * @param string $envFilePath
      * @return void
      */
     private function processEnvFile(string $envFilePath)
@@ -158,9 +157,6 @@ class TenantsTransition extends Command
 
     /**
      * Parse .env file contents into an array
-     *
-     * @param string $contents
-     * @return array
      */
     private function parseEnvFile(string $contents): array
     {

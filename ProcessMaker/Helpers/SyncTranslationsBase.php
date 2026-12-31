@@ -33,9 +33,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Create a backup of a file before modification
-     *
-     * @param string $filepath
-     * @return bool
      */
     protected function createBackup(string $filepath): bool
     {
@@ -54,9 +51,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Clean up old backup files, keeping only the most recent MAX_BACKUPS
-     *
-     * @param string $filepath
-     * @return void
      */
     protected function cleanupOldBackups(string $filepath): void
     {
@@ -93,8 +87,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Get all language codes from resources-core
-     *
-     * @return array
      */
     protected function getLanguageCodes(): array
     {
@@ -125,9 +117,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Check if a file exists in the destination
-     *
-     * @param string $filename
-     * @return bool
      */
     protected function destinationFileExists(string $filename): bool
     {
@@ -136,9 +125,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Copy a file from resources-core to destination
-     *
-     * @param string $filename
-     * @return bool
      */
     protected function copyFileFromResourcesCore(string $filename): bool
     {
@@ -155,9 +141,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Get file content from destination
-     *
-     * @param string $filename
-     * @return string|null
      */
     protected function getDestinationContent(string $filename): ?string
     {
@@ -170,9 +153,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Get file content from resources-core
-     *
-     * @param string $filename
-     * @return string|null
      */
     protected function getResourcesCoreContent(string $filename): ?string
     {
@@ -187,10 +167,6 @@ abstract class SyncTranslationsBase
 
     /**
      * Save content to destination
-     *
-     * @param string $filename
-     * @param string $content
-     * @return bool
      */
     protected function saveToDestination(string $filename, string $content): bool
     {
@@ -199,16 +175,11 @@ abstract class SyncTranslationsBase
 
     /**
      * Process all translation files
-     *
-     * @return array
      */
     abstract public function sync(): array;
 
     /**
      * Process a single translation file
-     *
-     * @param string $languageCode
-     * @return array
      */
     abstract protected function processLanguageFile(string $languageCode): array;
 }

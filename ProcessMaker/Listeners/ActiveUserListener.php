@@ -22,7 +22,6 @@ class ActiveUserListener
     /**
      * Handle the event.
      *
-     * @param  SessionStarted  $event
      * @return void
      */
     public function handle(SessionStarted $event)

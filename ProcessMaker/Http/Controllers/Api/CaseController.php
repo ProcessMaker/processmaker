@@ -36,9 +36,6 @@ class CaseController extends Controller
     /**
      * Delete a case and its related requests.
      *
-     * @param string $case_number
-     * @return JsonResponse
-     *
      * @OA\Delete(
      *     path="/cases/{case_number}",
      *     summary="Delete a case and its related requests",
@@ -80,7 +77,6 @@ class CaseController extends Controller
     /**
      * Get specific case stages information
      * @param string $caseNumber The unique identifier of the case to retrieve stages for
-     * @return array
      */
     private function getSpecificCaseStages(string $caseNumber): array
     {
@@ -119,7 +115,6 @@ class CaseController extends Controller
      * Get default case stages with status handling
      *
      * @param string|null $status The status to set for the stages
-     * @return array
      */
     private function getDefaultCaseStages(?string $status = null): array
     {
@@ -166,7 +161,6 @@ class CaseController extends Controller
     /**
      * Get the stages summary based on the provided request.
      *
-     * @param ProcessRequest $request
      * @return array An array of stage results, each containing the stage ID, name, status,
      *               and completion date.
      */

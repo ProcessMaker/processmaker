@@ -43,8 +43,6 @@ class InboxRule extends ProcessMakerModel
 
     /**
      * Define the relationship with ProcessRequestToken model
-     *
-     * @return BelongsTo
      */
     public function task(): BelongsTo
     {
@@ -53,8 +51,6 @@ class InboxRule extends ProcessMakerModel
 
     /**
      * Define the relationship with SavedSearch model
-     *
-     * @return BelongsTo
      */
     public function savedSearch(): BelongsTo
     {

@@ -145,8 +145,6 @@ class AboutController extends Controller
 
     /**
      * Get the Nayra microservice about information from cache or send about message to receive it.
-     *
-     * @return array|null
      */
     private function getNayraMicroServiceAbout(): ?array
     {

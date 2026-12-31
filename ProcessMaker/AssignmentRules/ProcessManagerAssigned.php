@@ -22,10 +22,6 @@ class ProcessManagerAssigned implements AssignmentRuleInterface
      * It takes in count the process version of the request.
      * If the process does not have assigned a Manager, it throws an exception.
      *
-     * @param ActivityInterface $task
-     * @param TokenInterface $token
-     * @param Process $process
-     * @param ProcessRequest $request
      * @return int|null
      * @throws ThereIsNoProcessManagerAssignedException
      */

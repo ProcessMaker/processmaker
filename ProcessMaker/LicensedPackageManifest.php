@@ -112,7 +112,6 @@ class LicensedPackageManifest extends PackageManifest
      * Discovers packages ensuring there's no overlapping or concurrent executions of package:discover.
      *
      * @param int $lockDurationSeconds The duration in minutes to consider the lock file as valid.
-     * @return void
      */
     public static function discoverPackagesOnce(int $lockDurationSeconds = 60): void
     {

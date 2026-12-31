@@ -40,8 +40,6 @@ class PersistenceHandler
     /**
      * Save data
      *
-     * @param array $transaction
-     *
      * @throws Exception
      */
     public function save(array $transaction)

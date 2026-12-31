@@ -327,7 +327,6 @@ class ScriptMicroserviceService
     /**
      * Format preview response data
      *
-     * @param array $response
      * @return array{status: int, output: array}
      */
     private function formatPreviewResponse(array $response): array
@@ -343,9 +342,6 @@ class ScriptMicroserviceService
 
     /**
      * Format preview output data
-     *
-     * @param array $response
-     * @return array
      */
     private function formatPreviewOutput(array $response): array
     {

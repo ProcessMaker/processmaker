@@ -61,8 +61,6 @@ class ProcessPublished implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {
@@ -79,8 +77,6 @@ class ProcessPublished implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -91,8 +87,6 @@ class ProcessPublished implements SecurityLogEventInterface
 
     /**
      * Get the Event name with the syntax ‘[Past-test Action] [Object]’
-     *
-     * @return string
      */
     public function getEventName(): string
     {
@@ -101,8 +95,6 @@ class ProcessPublished implements SecurityLogEventInterface
 
     /**
      * Get the Process
-     *
-     * @return Process
      */
     public function getProcess(): Process
     {

@@ -30,8 +30,6 @@ class NotificationController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return ApiCollection
      *
      * @OA\Get(
@@ -128,8 +126,6 @@ class NotificationController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param Request $request
-     *
      * @return NotificationResource
      * @throws \Throwable
      *
@@ -165,8 +161,6 @@ class NotificationController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param Notification $notification
-     *
      * @return \Illuminate\Http\Response
      *
      * @internal param id $id
@@ -199,9 +193,6 @@ class NotificationController extends Controller
 
     /**
      * Update a user
-     *
-     * @param Notification $notification
-     * @param Request $request
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      * @throws \Throwable
@@ -245,8 +236,6 @@ class NotificationController extends Controller
     /**
      * Delete a notification
      *
-     * @param Notification $notification
-     *
      * @return ResponseFactory|Response
      *
      * @OA\Delete(
@@ -278,8 +267,6 @@ class NotificationController extends Controller
 
     /**
      * Update notification as read
-     *
-     * @param Request $request
      *
      * @return Response
      *
@@ -327,8 +314,6 @@ class NotificationController extends Controller
 
     /**
      * Update notifications as unread
-     *
-     * @param Request $request
      *
      * @return Response
      *
@@ -383,8 +368,6 @@ class NotificationController extends Controller
 
     /**
      * Update all notification as read.
-     *
-     * @param Request $request
      *
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      *

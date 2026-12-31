@@ -21,9 +21,6 @@ class ScriptCreated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Script $script
-     * @param array $changes
      */
     public function __construct(Script $script, array $changes)
     {
@@ -37,8 +34,6 @@ class ScriptCreated implements SecurityLogEventInterface
 
     /**
      * Get specific changes without format related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -49,8 +44,6 @@ class ScriptCreated implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {

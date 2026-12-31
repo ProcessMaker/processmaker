@@ -14,8 +14,6 @@ class AuthClientCreated implements SecurityLogEventInterface
     /**
      * Create a new event instance.
      *
-     * @param array $data
-     *
      * @return void
      */
     public function __construct(array $data)

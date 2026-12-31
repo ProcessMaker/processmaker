@@ -10,8 +10,6 @@ class UpgradeCreator extends MigrationCreator
     /**
      * Create a new upgrade migration file at the given path
      *
-     * @param $name
-     * @param $path
      * @param  null  $to
      * @param  null  $optional
      *
@@ -44,12 +42,6 @@ class UpgradeCreator extends MigrationCreator
 
     /**
      * Populate the place-holders in the upgrade migration stub.
-     *
-     * @param $name
-     * @param $stub
-     * @param $from
-     * @param $to
-     * @param  bool  $optional
      *
      * @return array|string|string[]
      */

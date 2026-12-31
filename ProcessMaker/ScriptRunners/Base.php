@@ -29,7 +29,6 @@ abstract class Base
      * Prepare the docker configuration.
      *
      * @param string $code
-     * @param array $dockerConfig
      *
      * @return array
      */
@@ -78,8 +77,6 @@ abstract class Base
      * Run a script code.
      *
      * @param string $code
-     * @param array $data
-     * @param array $config
      * @param int $timeout
      * @param User $user
      *

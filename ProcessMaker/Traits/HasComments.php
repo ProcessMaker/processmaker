@@ -20,11 +20,7 @@ trait HasComments
     /**
      * Add a comment to the model.
      *
-     * @param string $body
      * @param int|null $userId
-     * @param string|null $subject
-     * @param string $type
-     * @param string|null $caseNumber
      * @return Comment
      */
     public function addComment(string $body, ?User $user = null, ?string $subject = null, string $type = 'LOG', ?string $caseNumber = null)

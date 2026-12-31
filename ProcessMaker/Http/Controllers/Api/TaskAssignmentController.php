@@ -24,8 +24,6 @@ class TaskAssignmentController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @param Request $request
-     *
      * @return \Illuminate\Http\Response
      *
      * @OA\Get(
@@ -81,7 +79,6 @@ class TaskAssignmentController extends Controller
     /**
      * Store a newly created task assignment in storage.
      *
-     * @param Request $request
      * @return ApiResource
      * @throws \Throwable
      *
@@ -114,9 +111,6 @@ class TaskAssignmentController extends Controller
 
     /**
      * Update a task assignment
-     *
-     * @param ProcessTaskAssignment $task_assignment
-     * @param Request $request
      *
      * @return ApiResource
      * @throws \Throwable
@@ -159,7 +153,6 @@ class TaskAssignmentController extends Controller
     /**
      * Remove an assignment
      *
-     * @param ProcessTaskAssignment $task_assignment
      * @return ResponseFactory|Response
      *
      * @OA\Delete(

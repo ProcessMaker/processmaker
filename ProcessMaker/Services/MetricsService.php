@@ -22,8 +22,6 @@ class MetricsService
 {
     /**
      * The CollectorRegistry instance used by the MetricsService.
-     *
-     * @var CollectorRegistry|null
      */
     private ?CollectorRegistry $collectionRegistry = null;
 
@@ -196,8 +194,6 @@ class MetricsService
      * @param string $name The name of the counter.
      * @param string|null $help The help text of the counter.
      * @param array $labels The labels of the counter.
-     *
-     * @return void
      */
     public function counterInc(string $name, string $help = null, array $labels = []): void
     {
@@ -219,8 +215,6 @@ class MetricsService
      * @param array $labels The labels of the histogram.
      * @param array $buckets The buckets of the histogram.
      * @param float $executionTime The execution
-     *
-     * @return void
      */
     public function histogramObserve(string $name, string $help = null, array $labels = [], array $buckets = [0.1, 1, 5, 10], float $executionTime = 0): void
     {
@@ -285,8 +279,6 @@ class MetricsService
 
     /**
      * These are collected every time the /metrics route is accessed.
-     *
-     * @return void
      */
     public function collectQueueMetrics(): void
     {

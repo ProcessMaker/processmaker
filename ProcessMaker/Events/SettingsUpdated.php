@@ -21,9 +21,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Create a new event instance.
-     *
-     * @param Setting $setting
-     * @param array $changes
      */
     public function __construct(Setting $setting, array $changes, array $original)
     {
@@ -40,8 +37,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Get specific changes without format related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -52,8 +47,6 @@ class SettingsUpdated implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {

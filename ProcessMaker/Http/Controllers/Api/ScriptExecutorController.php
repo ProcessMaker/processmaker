@@ -23,8 +23,6 @@ class ScriptExecutorController extends Controller
     /**
      * Get a list of script executors.
      *
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *
@@ -75,7 +73,6 @@ class ScriptExecutorController extends Controller
     /**
      * Create a script executor
      *
-     * @param Request $request
      * @param ScriptExecutor $scriptExecutor
      *
      * @return ResponseFactory|Response
@@ -132,9 +129,6 @@ class ScriptExecutorController extends Controller
 
     /**
      * Update and rebuild the script executor
-     *
-     * @param Request $request
-     * @param ScriptExecutor $scriptExecutor
      *
      * @return ResponseFactory|Response
      *
@@ -202,9 +196,6 @@ class ScriptExecutorController extends Controller
 
     /**
      * Delete a script executor
-     *
-     * @param Request $request
-     * @param ScriptExecutor $scriptExecutor
      *
      * @return ResponseFactory|Response
      *
@@ -287,8 +278,6 @@ class ScriptExecutorController extends Controller
 
     /**
      * Cancel a script executor
-     *
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *

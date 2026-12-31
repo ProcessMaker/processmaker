@@ -11,8 +11,6 @@ class ArrayHelper
 
     /**
      * This method parse and stdClass Object to an Associative Array
-     * @param stdClass $parameter
-     * @return array
      */
     public static function stdClassToArray(stdClass $parameter): array
     {
@@ -25,9 +23,6 @@ class ArrayHelper
      * This method compares the keys of two arrays(new Values, old values) and adds (+) and (-) prefix
      * to the keys which are different between the arrays with "formatChanges" Trait function.
      * The method returns an array with different keys values, and new values only with (+) prefix.
-     * @param array $changedArray
-     * @param array $originalArray
-     * @return array
      */
     public static function getArrayDifferencesWithFormat(array $changedArray, array $originalArray): array
     {
@@ -43,9 +38,6 @@ class ArrayHelper
 
     /**
      * This method replace an old key with a new key in Array given.
-     * @param array $array
-     * @param string $oldKey
-     * @param string $newKey
      * @return array
      */
     public static function replaceKeyInArray(array $array, string $oldKey, string $newKey)
@@ -63,9 +55,7 @@ class ArrayHelper
      * that it supports the comparison of array-type elements in the content of the
      * compared arrays.
      *
-     * @param array $array1
      * @param array $arrays
-     * @return array
      */
     public static function customArrayDiffAssoc(array $array1, ...$arrays): array
     {

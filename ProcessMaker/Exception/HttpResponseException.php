@@ -18,9 +18,6 @@ class HttpResponseException extends Exception implements HttpExceptionInterface
 
     private $headers;
 
-    /**
-     * @param Response $response
-     */
     public function __construct(Response $response, $note = null)
     {
         $this->status = $response->getStatusCode();

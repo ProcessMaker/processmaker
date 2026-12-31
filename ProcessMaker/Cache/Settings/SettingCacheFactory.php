@@ -13,7 +13,6 @@ class SettingCacheFactory extends AbstractCacheFactory
     /**
      * Create the specific settings cache instance
      *
-     * @param CacheManager $cacheManager
      * @return CacheInterface
      */
     protected static function createInstance(CacheManager $cacheManager): CacheInterface
@@ -23,8 +22,6 @@ class SettingCacheFactory extends AbstractCacheFactory
 
     /**
      * Get the current settings cache instance
-     *
-     * @return CacheInterface
      */
     public static function getSettingsCache(): CacheInterface
     {

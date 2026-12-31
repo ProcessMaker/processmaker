@@ -18,9 +18,6 @@ class TwoFactorAuthNotification extends Notification
 
     /**
      * Create a new notification instance.
-     *
-     * @param User $user
-     * @param string $code
      */
     public function __construct(User $user, string $code)
     {

@@ -41,8 +41,6 @@ class ProcessFactory extends Factory
      *  Process::factory()->withTemplate('SingleTask.bpmn')->create();
      *
      * @param string $templateName The name of the template. e.g. 'SingleTask.bpmn'
-     *
-     * @return self
      */
     public function withTemplate(string $templateName): self
     {

@@ -16,8 +16,6 @@ class ScreenBuilderController extends Controller
     /**
      * Get the screen in the constructor to edit it.
      *
-     * @param Screen $screen
-     *
      * @return Factory|View
      */
     public function edit(ScreenBuilderManager $manager, Screen $screen, $processId = null)

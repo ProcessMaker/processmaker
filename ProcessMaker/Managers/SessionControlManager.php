@@ -50,8 +50,6 @@ class SessionControlManager
 
     /**
      * Checks if a user's session is a duplicate based on their IP address.
-     *
-     * @return bool
      */
     public function blockSessionByIp(): bool
     {
@@ -64,8 +62,6 @@ class SessionControlManager
 
     /**
      * Checks if the user's current session device matches the device used in the request
-     *
-     * @return bool
      */
     public function blockSessionByDevice(): bool
     {

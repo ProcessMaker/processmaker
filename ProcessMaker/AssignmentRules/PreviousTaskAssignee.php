@@ -19,10 +19,6 @@ class PreviousTaskAssignee implements AssignmentRuleInterface
      * Before a task is assigned, search the tokens table for a previously
      * assigned task and use that users id for the new assignment.
      *
-     * @param ActivityInterface $task
-     * @param TokenInterface $token
-     * @param Process $process
-     * @param ProcessRequest $request
      * @return type
      */
     public function getNextUser(ActivityInterface $task, TokenInterface $token, Process $process, ProcessRequest $request)

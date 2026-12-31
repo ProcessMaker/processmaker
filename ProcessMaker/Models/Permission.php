@@ -131,7 +131,6 @@ class Permission extends ProcessMakerModel
     /**
      * This retrieves the users who have permissions in a list of groups.
      *
-     * @param array $groups
      * @return Collection
      */
     public static function getUsersByGroup(array $groups)

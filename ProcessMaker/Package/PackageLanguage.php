@@ -18,8 +18,6 @@ class PackageLanguage
 
     /**
      * Register Path and languages of package
-     *
-     * @param $path
      */
     public function registerPath($path)
     {
@@ -74,8 +72,6 @@ class PackageLanguage
 
     /**
      * Show error with file json.
-     *
-     * @param $language
      *
      * @return bool
      */

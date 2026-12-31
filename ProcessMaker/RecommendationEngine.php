@@ -13,8 +13,6 @@ class RecommendationEngine
 {
     /**
      * Target user's recommendations
-     *
-     * @var User
      */
     protected User $user;
 
@@ -25,10 +23,6 @@ class RecommendationEngine
 
     /**
      * Returns an instance of the RecommendationEngine for the given user
-     *
-     * @param  User  $user
-     *
-     * @return static
      */
     public static function for(User $user): static
     {
@@ -37,8 +31,6 @@ class RecommendationEngine
 
     /**
      * Generate the recommendations for the given user
-     *
-     * @return void
      */
     public function generate(): void
     {
@@ -89,11 +81,6 @@ class RecommendationEngine
 
     /**
      * Create a new RecommendationUser
-     *
-     * @param  Recommendation  $recommendation
-     * @param  int  $count
-     *
-     * @return void
      */
     protected function create(Recommendation $recommendation, int $count): void
     {
@@ -108,12 +95,6 @@ class RecommendationEngine
 
     /**
      * Update or delete existing RecommendationUser records
-     *
-     * @param  HasMany|Builder  $query
-     * @param  bool  $minimumMatchesMet
-     * @param  int  $resultCount
-     *
-     * @return void
      */
     protected function modifyExisting(HasMany|Builder $query, bool $minimumMatchesMet, int $resultCount): void
     {
@@ -142,11 +123,6 @@ class RecommendationEngine
 
     /**
      * Check if the matches/result count satisfies the threshold set for the Recommendation
-     *
-     * @param  Recommendation  $recommendation
-     * @param  int  $count
-     *
-     * @return bool
      */
     protected function minimumMatchesMet(Recommendation $recommendation, int $count): bool
     {
@@ -155,8 +131,6 @@ class RecommendationEngine
 
     /**
      * Indicates if the RecommendationEngine is turned on or off globally
-     *
-     * @return bool
      */
     public static function disabled(): bool
     {

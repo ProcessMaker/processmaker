@@ -30,8 +30,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Set not found flag
-     *
-     * @param bool $abortIfInstanceNotFound
      */
     public function setAbortIfInstanceNotFound(bool $abortIfInstanceNotFound)
     {
@@ -40,8 +38,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Set load tokens flag
-     *
-     * @param bool $loadTokens
      */
     public function setLoadTokens(bool $loadTokens)
     {
@@ -50,8 +46,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Create an execution instance.
-     *
-     * @return ExecutionInstanceInterface
      */
     public function createExecutionInstance(): ExecutionInstanceInterface
     {
@@ -65,9 +59,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
      * Load an execution instance from a persistent storage.
      *
      * @param string $instanceId
-     * @param StorageInterface $storage
-     *
-     * @return ExecutionInstanceInterface|null
      */
     public function loadExecutionInstanceByUid($instanceId, StorageInterface $storage): ?ExecutionInstanceInterface
     {
@@ -125,8 +116,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Create or update an execution instance to a persistent storage.
-     *
-     * @param ExecutionInstanceInterface $instance
      */
     public function storeExecutionInstance(ExecutionInstanceInterface $instance)
     {
@@ -135,8 +124,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Persists instance data related to the event Process Instance Created
-     *
-     * @param ExecutionInstanceInterface $instance
      *
      * @return mixed
      */
@@ -199,7 +186,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
     /**
      * Persists instance when an error occurs
      *
-     * @param ExecutionInstanceInterface $instance
      * @return mixed
      */
     public function persistInstanceError(ExecutionInstanceInterface $instance)
@@ -224,7 +210,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
     /**
      * Persists instance data related to the event Process Instance Completed
      *
-     * @param ExecutionInstanceInterface $instance
      * @return mixed
      */
     public function persistInstanceUpdated(ExecutionInstanceInterface $instance)
@@ -261,7 +246,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
     /**
      * Persists instance data related to the event Process Instance Completed
      *
-     * @param ExecutionInstanceInterface $instance
      * @return mixed
      */
     public function persistInstanceCompleted(ExecutionInstanceInterface $instance)
@@ -346,8 +330,6 @@ class ExecutionInstanceRepository implements ExecutionInstanceRepositoryInterfac
 
     /**
      * Persist current collaboration.
-     *
-     * @param ProcessRequest $request
      */
     private function persistCollaboration(ProcessRequest $request)
     {

@@ -15,7 +15,6 @@ class SettingObserver
     /**
      * Handle the setting "created" event.
      *
-     * @param  Setting  $setting
      * @return void
      */
     public function saving(Setting $setting)
@@ -80,9 +79,6 @@ class SettingObserver
      *
      * Epoch is intentionally not bumped in saving() — that races with concurrent
      * byKey() loaders that can refill Redis/L1 with the pre-commit value.
-     *
-     * @param  Setting  $setting
-     * @return void
      */
     public function saved(Setting $setting): void
     {
@@ -101,9 +97,6 @@ class SettingObserver
 
     /**
      * Handle the setting "deleted" event.
-     *
-     * @param  Setting  $setting
-     * @return void
      */
     public function deleted(Setting $setting): void
     {

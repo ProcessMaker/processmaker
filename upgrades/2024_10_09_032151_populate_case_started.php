@@ -59,7 +59,6 @@ class PopulateCaseStarted extends Upgrade
      *
      * @param string $message Message to log
      * @param float $startTime Time when the processing started (in microseconds)
-     * @return void
      */
     private function logTimeElapsed(string $message, float $startTime): void
     {

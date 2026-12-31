@@ -25,8 +25,6 @@ class ScreenDeleted implements SecurityLogEventInterface
 
     /**
      * Get specific data related to the event
-     *
-     * @return array
      */
     public function getData(): array
     {
@@ -39,8 +37,6 @@ class ScreenDeleted implements SecurityLogEventInterface
 
     /**
      * Get specific changes without format related to the event
-     *
-     * @return array
      */
     public function getChanges(): array
     {
@@ -51,8 +47,6 @@ class ScreenDeleted implements SecurityLogEventInterface
 
     /**
      * Get the Event name with the syntax ‘[Past-test Action] [Object]’
-     *
-     * @return string
      */
     public function getEventName(): string
     {

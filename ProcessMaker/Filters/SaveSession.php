@@ -31,7 +31,6 @@ class SaveSession
 
     /**
      * Get filter configuration.
-     * @param string $name
      * @param User $user
      * @return type
      */
@@ -46,9 +45,7 @@ class SaveSession
 
     /**
      * Store filter configuration.
-     * @param string $name
      * @param User $user
-     * @param array $array
      * @return type
      */
     public static function setConfigFilter(String $name, Object $user, array $array)

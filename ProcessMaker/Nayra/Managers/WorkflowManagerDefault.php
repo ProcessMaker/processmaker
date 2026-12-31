@@ -62,11 +62,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Complete a task.
      *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @param array $data
-     *
      * @return void
      */
     public function completeTask(Definitions $definitions, ExecutionInstanceInterface $instance, TokenInterface $token, array $data)
@@ -80,7 +75,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Fail a task.
      *
-     * @param ExecutionInstanceInterface $instance
      * @param TokenInterface|ProcessRequestToken $token
      * @param string $error
      *
@@ -102,11 +96,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Complete a catch event
      *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @param array $data
-     *
      * @return void
      */
     public function completeCatchEvent(Definitions $definitions, ExecutionInstanceInterface $instance, TokenInterface $token, array $data)
@@ -119,12 +108,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
 
     /**
      * Trigger a boundary event
-     *
-     * @param Definitions $definitions
-     * @param ExecutionInstanceInterface $instance
-     * @param TokenInterface $token
-     * @param BoundaryEventInterface $boundaryEvent
-     * @param array $data
      *
      * @return void
      */
@@ -143,11 +126,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Trigger an start event and return the instance.
      *
-     * @param Definitions $definitions
-     * @param StartEventInterface $event
-     * @param array $data
-     * @param callable $beforeStart
-     *
      * @return ProcessRequest
      */
     public function triggerStartEvent(Definitions $definitions, StartEventInterface $event, array $data, callable $beforeStart = null)
@@ -161,10 +139,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
 
     /**
      * Start a process instance.
-     *
-     * @param Definitions $definitions
-     * @param ProcessInterface $process
-     * @param array $data
      *
      * @return ProcessRequest
      */
@@ -257,9 +231,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
 
     /**
      * Run a script task.
-     *
-     * @param ScriptTaskInterface $scriptTask
-     * @param Token $token
      */
     public function runScripTask(ScriptTaskInterface $scriptTask, Token $token)
     {
@@ -278,9 +249,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
 
     /**
      * Run a service task.
-     *
-     * @param ServiceTaskInterface $serviceTask
-     * @param Token $token
      */
     public function runServiceTask(ServiceTaskInterface $serviceTask, Token $token)
     {
@@ -312,7 +280,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Throw a signal event.
      *
-     * @param EventDefinitionInterface $sourceEventDefinition
      * @param Token $token
      */
     public function throwSignalEventDefinition(EventDefinitionInterface $sourceEventDefinition, TokenInterface $token)
@@ -385,8 +352,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
      * Throw a signal event by id (signalRef).
      *
      * @param string $signalRef
-     * @param array $data
-     * @param array $exclude
      */
     public function throwSignalEvent($signalRef, array $data = [], array $exclude = [])
     {
@@ -398,7 +363,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
      *
      * @param int $process
      * @param string $signalRef
-     * @param array $data
      */
     public function throwSignalEventProcess($processId, $signalRef, array $data)
     {
@@ -412,9 +376,7 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Throw a signal event by signalRef into a specific request.
      *
-     * @param ProcessRequest $request
      * @param string $signalRef
-     * @param array $data
      */
     public function throwSignalEventRequest(ProcessRequest $request, $signalRef, array $data)
     {
@@ -450,10 +412,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Validate data
      *
-     * @param array $data
-     * @param Definitions $Definitions
-     * @param EntityInterface $element
-     *
      * @return void
      */
     public function validateData(array $data, Definitions $Definitions, EntityInterface $element)
@@ -468,9 +426,7 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
     /**
      * Run a process and returns its data
      *
-     * @param Definitions $definitions
      * @param string $startId
-     * @param array $data
      *
      * @return array
      */
@@ -528,8 +484,6 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
      * Run the service task implementation
      *
      * @param string $implementation
-     * @param array $data
-     * @param array $config
      * @param string $tokenId
      * @return mixed
      */

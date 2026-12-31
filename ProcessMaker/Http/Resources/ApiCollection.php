@@ -109,8 +109,6 @@ class ApiCollection extends ResourceCollection
     /**
      * Convert a Collection to a LengthAwarePaginator
      *
-     * @param  \Illuminate\Support\Collection  $collection
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Pagination\LengthAwarePaginator
      */
     public function collectionToPaginator(Collection $collection, Request $request)

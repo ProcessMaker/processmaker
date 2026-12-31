@@ -24,10 +24,7 @@ class StorageController extends Controller
      * Historical request/draft URLs under /storage/{mediaId}/... are served when the
      * caller is authenticated and allowed by MediaPolicy::view.
      *
-     * @param  Request  $request
      * @param  string  $path  The path to the file in storage/app/public
-     *
-     * @return BinaryFileResponse
      *
      * @throws NotFoundHttpException
      * @throws AccessDeniedHttpException

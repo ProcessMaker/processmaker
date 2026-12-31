@@ -39,8 +39,6 @@ class ScreenController extends Controller
     /**
      * Get a list of Screens.
      *
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Get(
@@ -181,8 +179,6 @@ class ScreenController extends Controller
     /**
      * Get a single Screen.
      *
-     * @param Screen $screen
-     *
      * @return ResponseFactory|Response
      *
      * @OA\Get(
@@ -218,8 +214,6 @@ class ScreenController extends Controller
 
     /**
      * Create a new Screen.
-     *
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -264,9 +258,6 @@ class ScreenController extends Controller
 
     /**
      * Update a Screen.
-     *
-     * @param Screen $screen
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -359,9 +350,6 @@ class ScreenController extends Controller
     /**
      * Update a draft Screen.
      *
-     * @param Screen $screen
-     * @param Request $request
-     *
      * @return ResponseFactory|Response
      *
      *     @OA\Put(
@@ -406,9 +394,6 @@ class ScreenController extends Controller
 
     /**
      * duplicate a Screen.
-     *
-     * @param Screen $screen
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *
@@ -469,8 +454,6 @@ class ScreenController extends Controller
     /**
      * Delete a Screen.
      *
-     * @param Screen $screen
-     *
      * @return ResponseFactory|Response
      *     @OA\Delete(
      *     path="/screens/{screens_id}",
@@ -512,8 +495,6 @@ class ScreenController extends Controller
     /**
      * Export the specified screen.
      *
-     * @param $screen
-     *
      * @return Response
      *
      * @OA\Post(
@@ -550,8 +531,6 @@ class ScreenController extends Controller
 
     /**
      * Import the specified screen.
-     *
-     * @param Request $request
      *
      * @return array
      *
@@ -621,8 +600,6 @@ class ScreenController extends Controller
 
     /**
      * Get preview a screen
-     *
-     * @param Request $request
      *
      * @return ResponseFactory|Response
      *

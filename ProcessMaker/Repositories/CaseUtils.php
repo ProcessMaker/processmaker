@@ -40,8 +40,6 @@ class CaseUtils
 
     /**
      * Get the case number split into keywords.
-     * @param int $caseNumber
-     * @return string
      */
     public static function getCaseNumberByKeywords(int $caseNumber): string
     {
@@ -57,7 +55,6 @@ class CaseUtils
     /**
      * Get the keywords for a case number and additional data.
      * @param array $data
-     * @return string
      */
     public static function getKeywords(array $dataKeywords): string
     {
@@ -71,7 +68,6 @@ class CaseUtils
     /**
      * Store processes.
      *
-     * @param Collection $processes
      * @param array|null $processData
      *     An optional array of additional process data. Each element in the array should have the following structure:
      *     [
@@ -79,7 +75,6 @@ class CaseUtils
      *         'name' => string  // The name of the process
      *     ]
      * @param string|null $processName
-     * @return Collection
      */
     public static function storeProcesses(Collection $processes, ?array $processData = []): Collection
     {
@@ -94,7 +89,6 @@ class CaseUtils
     /**
      * Store requests.
      *
-     * @param Collection $requests
      * @param array|null $requestData
      *     An optional array of additional request data. Each element in the array should have the following structure:
      *     [
@@ -102,7 +96,6 @@ class CaseUtils
      *         'name' => string,                // The name of the request
      *         'parent_request_id' => int|null  // The ID of the parent request, or null if there is no parent
      *     ]
-     * @return Collection
      */
     public static function storeRequests(Collection $requests, ?array $requestData = []): Collection
     {
@@ -116,10 +109,6 @@ class CaseUtils
 
     /**
      * Store request tokens.
-     *
-     * @param Collection $requestTokens
-     * @param int|null $tokenId
-     * @return Collection
      */
     public static function storeRequestTokens(Collection $requestTokens, ?int $tokenId = null): Collection
     {
@@ -133,7 +122,6 @@ class CaseUtils
     /**
      * Store tasks.
      *
-     * @param Collection $tasks
      * @param array|null $taskData
      *     An optional array of additional task data. Each element in the array should have the following structure:
      *     [
@@ -143,7 +131,6 @@ class CaseUtils
      *         'process_id' => int  // The unique identifier of the process
      *         'element_type' => string  // The type of the element
      *     ]
-     * @return Collection
      */
     public static function storeTasks(Collection $tasks, ?array $taskData = []): Collection
     {
@@ -162,10 +149,6 @@ class CaseUtils
 
     /**
      * Store participants.
-     *
-     * @param Collection $participants
-     * @param int|null $participantId
-     * @return Collection
      */
     public static function storeParticipants(Collection $participants, ?int $participantId = null): Collection
     {

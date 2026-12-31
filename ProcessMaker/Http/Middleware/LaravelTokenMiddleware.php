@@ -35,8 +35,6 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
     /**
      * Create a new session middleware.
      *
-     * @param  SessionManager  $manager
-     * @param  callable|null  $cacheFactoryResolver
      * @return void
      */
     public function __construct(SessionManager $manager, ?callable $cacheFactoryResolver, EncrypterContract $encrypter)
@@ -50,7 +48,6 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
      * Handle an incoming request.
      *
      * @param  Request  $request
-     * @param  Closure  $next
      * @return mixed
      */
     public function handle($request, Closure $next)
@@ -102,7 +99,6 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
     /**
      * Start the session for the given request.
      *
-     * @param  Request  $request
      * @param  Session  $session
      * @return Session
      */
@@ -117,7 +113,6 @@ class LaravelTokenMiddleware extends \Illuminate\Cookie\Middleware\EncryptCookie
     /**
      * Get the session implementation from the manager.
      *
-     * @param  Request  $request
      * @return Session
      */
     public function loadSessionId(Request $request)

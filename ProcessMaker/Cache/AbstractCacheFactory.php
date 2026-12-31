@@ -15,8 +15,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
 
     /**
      * Set a test instance for the factory
-     *
-     * @param CacheInterface|null $instance
      */
     public static function setTestInstance(?CacheInterface $instance): void
     {
@@ -26,8 +24,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
     /**
      * Create a new cache instance with metrics monitoring
      *
-     * @param CacheManager $cacheManager
-     * @param CacheMetricsInterface $metrics
      * @return CacheInterface
      */
     public static function create(CacheManager $cacheManager, CacheMetricsInterface $metrics): CacheInterface
@@ -49,8 +45,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
 
     /**
      * Get the current cache instance
-     *
-     * @return CacheInterface
      */
     protected static function getInstance(): CacheInterface
     {
@@ -59,9 +53,6 @@ abstract class AbstractCacheFactory implements CacheFactoryInterface
 
     /**
      * Create the specific cache instance
-     *
-     * @param CacheManager $cacheManager
-     * @return CacheInterface
      */
     abstract protected static function createInstance(CacheManager $cacheManager): CacheInterface;
 }

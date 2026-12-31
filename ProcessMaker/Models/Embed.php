@@ -59,7 +59,6 @@ class Embed extends ProcessMakerModel
     /**
      * Save the embed related to the Process
      *
-     * @param  Process $process
      * @param array $properties
      * @param string $key
      *

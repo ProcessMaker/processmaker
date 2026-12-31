@@ -37,9 +37,6 @@ class UserTokenResource extends ApiResource
 
     /**
      * Format the token model into the expected array structure.
-     *
-     * @param  Token  $token
-     * @return array
      */
     protected function formatTokenModel(Token $token): array
     {

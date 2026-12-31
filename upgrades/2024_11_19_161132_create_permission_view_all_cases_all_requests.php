@@ -45,8 +45,6 @@ class CreatePermissionViewAllCasesAllRequests extends Upgrade
 
     /**
      * Create new permissions
-     *
-     * @return void
      */
     private function createPermissions(): void
     {

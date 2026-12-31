@@ -13,8 +13,6 @@ class UpgradeMigrator extends Migrator
     /**
      * Reset the given migrations.
      *
-     * @param  array  $migrations
-     * @param  array  $paths
      * @param  bool  $pretend
      *
      * @return array
@@ -129,9 +127,7 @@ class UpgradeMigrator extends Migrator
     /**
      * Rollback the given upgrade migrations.
      *
-     * @param  array  $migrations
      * @param  array|string  $paths
-     * @param  array  $options
      *
      * @return array
      *
@@ -171,9 +167,6 @@ class UpgradeMigrator extends Migrator
     }
 
     /**
-     * @param $migration
-     * @param $name
-     *
      * @return bool
      */
     protected function runPreflightChecks($migration, $name)
