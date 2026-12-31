@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::create('permissions', function (Blueprint $table) {
+        Schema::create('permissions', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->enum('type', ['ROUTE', 'RESOURCE']);
@@ -33,7 +33,7 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        Schema::create('permission_assignments', function (Blueprint $table) {
+        Schema::create('permission_assignments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('permission_id');
             $table->morphs('assignable');
@@ -42,7 +42,7 @@ return new class extends Migration {
             $table->foreign('permission_id')->references('id')->on('permissions')->onDelete('cascade');
         });
 
-        Schema::create('process_permissions', function (Blueprint $table) {
+        Schema::create('process_permissions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('process_id');
             $table->unsignedInteger('permission_id');

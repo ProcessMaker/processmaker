@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('process_templates', function (Blueprint $table) {
+        Schema::table('process_templates', function (Blueprint $table): void {
             $table->string('editing_process_uuid')->after('process_id')->nullable()->unique();
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('process_templates', function (Blueprint $table) {
+        Schema::table('process_templates', function (Blueprint $table): void {
             $table->dropColumn('editing_process_uuid');
         });
     }

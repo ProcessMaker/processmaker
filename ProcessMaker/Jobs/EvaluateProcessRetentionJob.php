@@ -151,7 +151,7 @@ class EvaluateProcessRetentionJob implements ShouldQueue
 
         CaseNumber::whereIn('process_request_id', $processRequestSubquery)
             ->where($this->buildRetentionQuery($retentionUpdatedAt, $oldCasesCutoff, $newCasesCutoff))
-            ->chunkById(100, function ($cases) use (&$processRequestIdsToDelete, &$totalDeleted, &$chunkCount) {
+            ->chunkById(100, function ($cases) use (&$processRequestIdsToDelete, &$totalDeleted, &$chunkCount): void {
                 $chunkStartTime = microtime(true);
 
                 $caseIds = $cases->pluck('id')->all();
@@ -249,14 +249,14 @@ class EvaluateProcessRetentionJob implements ShouldQueue
      */
     private function buildRetentionQuery(Carbon $retentionUpdatedAt, Carbon $oldCasesCutoff, Carbon $newCasesCutoff): \Closure
     {
-        return function ($query) use ($retentionUpdatedAt, $oldCasesCutoff, $newCasesCutoff) {
+        return function ($query) use ($retentionUpdatedAt, $oldCasesCutoff, $newCasesCutoff): void {
             // Cases created before retention_updated_at: delete if created before (retention_updated_at - retention_period)
-            $query->where(function ($q) use ($retentionUpdatedAt, $oldCasesCutoff) {
+            $query->where(function ($q) use ($retentionUpdatedAt, $oldCasesCutoff): void {
                 $q->where('created_at', '<', $retentionUpdatedAt)
                     ->where('created_at', '<', $oldCasesCutoff);
             })
             // Cases created after retention_updated_at: delete if created before (now - retention_period)
-            ->orWhere(function ($q) use ($retentionUpdatedAt, $newCasesCutoff) {
+            ->orWhere(function ($q) use ($retentionUpdatedAt, $newCasesCutoff): void {
                 $q->where('created_at', '>=', $retentionUpdatedAt)
                     ->where('created_at', '<', $newCasesCutoff);
             });

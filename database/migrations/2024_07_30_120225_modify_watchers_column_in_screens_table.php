@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->mediumText('watchers')->nullable()->change();
         });
 
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->mediumText('watchers')->nullable()->change();
         });
     }

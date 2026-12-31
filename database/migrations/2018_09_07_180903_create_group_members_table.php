@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('group_members', function (Blueprint $table) {
+        Schema::create('group_members', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('group_id');
             $table->morphs('member');

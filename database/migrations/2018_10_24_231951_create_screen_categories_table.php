@@ -12,14 +12,14 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('screen_categories', function (Blueprint $table) {
+        Schema::create('screen_categories', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->timestamps();
         });
 
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->foreign('screen_category_id')->references('id')->on('screen_categories')->onDelete('cascade');
         });
     }
@@ -31,7 +31,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->dropForeign(['screen_category_id']);
         });
 

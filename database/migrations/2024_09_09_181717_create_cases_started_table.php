@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('cases_started', function (Blueprint $table) {
+        Schema::create('cases_started', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('case_number')->unique();
             $table->unsignedInteger('user_id')->nullable();

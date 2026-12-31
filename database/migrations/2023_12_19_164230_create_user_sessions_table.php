@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('user_sessions', function (Blueprint $table) {
+        Schema::create('user_sessions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
             $table->string('user_agent');

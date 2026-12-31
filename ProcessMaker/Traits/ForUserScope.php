@@ -58,7 +58,7 @@ trait ForUserScope
         // For the anonymous user this condition is not needed as it is a "placeholder" system account
         if ($user->username !== '_pm4_anon_user') {
             $mainTable = $query->getQuery()->from;
-            $filteredQuery->orWhereExists(function ($query) use ($user, $mainTable) {
+            $filteredQuery->orWhereExists(function ($query) use ($user, $mainTable): void {
                 $query->selectRaw('1')
                     ->from('process_request_tokens')
                     ->where('user_id', $user->id)
@@ -76,7 +76,7 @@ trait ForUserScope
 
     public function scopeUserParticipated($query, $user)
     {
-        return $query->whereIn('id', function ($query) use ($user) {
+        return $query->whereIn('id', function ($query) use ($user): void {
             $query->select('process_request_id')
                 ->from((new ProcessRequestToken)->getTable())
                 ->where('user_id', $user->id);

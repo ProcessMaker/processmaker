@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             $table->boolean('is_default_template')->default(false)->after('is_public');
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             $table->dropColumn('is_default_template');
         });
     }

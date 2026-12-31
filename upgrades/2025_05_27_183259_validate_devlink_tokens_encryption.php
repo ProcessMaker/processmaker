@@ -39,7 +39,7 @@ class ValidateDevlinkTokensEncryption extends Upgrade
 
         // If the column is not nullable, make the change
         if (!$isNullable || $columnInfo->Type === 'varchar(255)') {
-            Schema::table('dev_links', function ($table) {
+            Schema::table('dev_links', function ($table): void {
                 $table->text('client_secret')->nullable()->change();
             });
         }
@@ -90,7 +90,7 @@ class ValidateDevlinkTokensEncryption extends Upgrade
         }
 
         // Change the column type back to String
-        Schema::table('dev_links', function ($table) {
+        Schema::table('dev_links', function ($table): void {
             $table->string('client_secret')->change()->nullable();
         });
     }

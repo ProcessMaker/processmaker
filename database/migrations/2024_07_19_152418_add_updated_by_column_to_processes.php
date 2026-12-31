@@ -13,7 +13,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             if (!Schema::hasColumn('processes', 'updated_by')) {
                 $table->unsignedInteger('updated_by')->nullable()->after('updated_at');
 
@@ -24,7 +24,7 @@ return new class extends Migration {
             }
         });
 
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             if (!Schema::hasColumn('process_versions', 'updated_by')) {
                 $table->unsignedInteger('updated_by')->nullable()->after('updated_at');
 
@@ -54,12 +54,12 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropForeign(['updated_by']);
             $table->dropColumn('updated_by');
         });
 
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropForeign(['updated_by']);
             $table->dropColumn('updated_by');
         });

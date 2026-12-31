@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->bigInteger('created_at_ms')->nullable();
             $table->bigInteger('completed_at_ms')->nullable();
         });
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->dropColumn('created_at_ms');
             $table->dropColumn('completed_at_ms');
         });

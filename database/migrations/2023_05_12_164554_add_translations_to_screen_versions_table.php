@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->json('translations')->nullable()->after('watchers');
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->dropColumn('translations');
         });
     }

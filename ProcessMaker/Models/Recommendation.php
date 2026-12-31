@@ -28,11 +28,11 @@ class Recommendation extends ProcessMakerModel
     protected static function boot(): void
     {
         // Default to an empty array for available actions
-        static::saving(static function ($recommendation) {
+        static::saving(static function ($recommendation): void {
             $recommendation->actions = $recommendation->actions ?? [];
         });
 
-        static::deleting(function (Recommendation $recommendation) {
+        static::deleting(function (Recommendation $recommendation): void {
             $recommendation->recommendationUsers()->delete();
         });
 

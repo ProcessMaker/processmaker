@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('bundles', function (Blueprint $table) {
+        Schema::create('bundles', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->foreignId('dev_link_id')->nullable()->index();

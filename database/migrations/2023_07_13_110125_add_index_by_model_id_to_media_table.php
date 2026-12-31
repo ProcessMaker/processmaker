@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('media', function (Blueprint $table) {
+        Schema::table('media', function (Blueprint $table): void {
             // Create index by model_id
             $table->index('model_id');
         });
@@ -25,7 +25,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('media', function (Blueprint $table) {
+        Schema::table('media', function (Blueprint $table): void {
             // Drop index by model_id
             $table->dropIndex('media_model_id_index');
         });

@@ -42,7 +42,7 @@ class TenantsCreate extends Command
      */
     public function handle()
     {
-        $infoCallback = function ($type, $message) {
+        $infoCallback = function ($type, $message): void {
             if ($type === 'out') {
                 $this->info($message);
             } else {

@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('bundle_settings', function (Blueprint $table) {
+        Schema::create('bundle_settings', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('bundle_id');
             $table->string('setting');

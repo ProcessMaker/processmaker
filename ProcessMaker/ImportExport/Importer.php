@@ -46,7 +46,7 @@ class Importer
         }
 
         $this->logger->log('Starting Transaction');
-        DB::transaction(function () use ($existingAssetInDatabase, $importingFromTemplate) {
+        DB::transaction(function () use ($existingAssetInDatabase, $importingFromTemplate): void {
             // First, we save the model so we have IDs set for all assets
             Schema::disableForeignKeyConstraints();
             $this->saveAssets();
@@ -124,7 +124,7 @@ class Importer
 
     public static function cleanOldFiles()
     {
-        collect(Storage::listContents('import', true))->each(function ($file) {
+        collect(Storage::listContents('import', true))->each(function ($file): void {
             if ($file['type'] == 'file' && $file['timestamp'] < now()->subDays(15)->getTimestamp()) {
                 Storage::disk('public')->delete($file['path']);
             }

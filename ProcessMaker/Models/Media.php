@@ -141,14 +141,14 @@ class Media extends MediaLibraryModel
     public static function boot()
     {
         parent::boot();
-        self::creating(function ($media) {
+        self::creating(function ($media): void {
             $user = pmUser();
             if (!$media->hasCustomProperty('createdBy')) {
                 $media->setCustomProperty('createdBy', $user ? $user->id : null);
             }
             $media->setCustomProperty('updatedBy', $user ? $user->id : null);
         });
-        self::saving(function ($media) {
+        self::saving(function ($media): void {
             if ($media->model instanceof ProcessRequest) {
                 if (empty($media->getCustomProperty('data_name'))) {
                     throw ValidationException::withMessages(['data_name' => 'data_name is required']);

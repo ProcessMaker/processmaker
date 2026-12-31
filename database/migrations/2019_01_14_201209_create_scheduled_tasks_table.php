@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('scheduled_tasks', function (Blueprint $table) {
+        Schema::create('scheduled_tasks', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('process_id')->nullable(); // could be a system-generated comment
             $table->unsignedInteger('process_request_id')->nullable(); // could be a system-generated comment

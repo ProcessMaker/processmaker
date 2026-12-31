@@ -73,7 +73,7 @@ class AddTaskPaginationIndexesTest extends TestCase
     {
         $queries = [];
 
-        DB::listen(function (QueryExecuted $query) use (&$queries) {
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
             $queries[] = $query->sql;
         });
 

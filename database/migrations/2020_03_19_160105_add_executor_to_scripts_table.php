@@ -12,11 +12,11 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->unsignedInteger('script_executor_id')->nullable();
         });
 
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->unsignedInteger('script_executor_id')->nullable();
         });
     }
@@ -28,11 +28,11 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->dropColumn('script_executor_id');
         });
 
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->dropColumn('script_executor_id');
         });
     }

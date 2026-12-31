@@ -150,12 +150,12 @@ class ProcessController extends Controller
 
         $merge = collect([]);
 
-        $users->map(function ($item) use ($merge) {
+        $users->map(function ($item) use ($merge): void {
             $item->type = 'user';
             $merge->push($item);
         });
 
-        $groups->map(function ($item) use ($merge) {
+        $groups->map(function ($item) use ($merge): void {
             $item->type = 'group';
             $merge->push($item);
         });
@@ -276,7 +276,7 @@ class ProcessController extends Controller
         if (!$fileContents) {
             return abort(404);
         } else {
-            return response()->streamDownload(function () use ($fileContents) {
+            return response()->streamDownload(function () use ($fileContents): void {
                 echo $fileContents;
             }, $fileName, [
                 'Content-type' => 'application/json',

@@ -191,7 +191,7 @@ class TaskController extends Controller
                 ]);
             }
 
-            dispatch(function () use ($task) {
+            dispatch(function () use ($task): void {
                 UserResourceView::setViewed(Auth::user(), $task);
             })->afterResponse();
             $currentUser = Auth::user()->only([

@@ -78,7 +78,7 @@ class PopulateCasesParticipatedTest extends TestCase
         ])->run();
 
         // This upgrade creates a table so we need to restore the database whenever this is run.
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->restoreDatabaseSnapshot('non-transactional-test');
         });
     }

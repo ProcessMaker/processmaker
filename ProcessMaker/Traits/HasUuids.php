@@ -14,7 +14,7 @@ trait HasUuids
     public static function bootHasUuids(): void
     {
         // TODO: Remove call in collections package src/Observers/RecordObserver.php
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             if (get_class($model) !== 'ProcessMaker\\Plugins\\Collections\\Models\\Record' && !isset($model->uuid)) {
                 $model->uuid = self::generateUuid();
             }

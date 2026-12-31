@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('scheduled_tasks', function (Blueprint $table) {
+        Schema::table('scheduled_tasks', function (Blueprint $table): void {
             $table->string('claimed_by', 36)->nullable()->after('configuration');
             $table->dateTime('claimed_at')->nullable()->after('claimed_by');
             
@@ -29,7 +29,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('scheduled_tasks', function (Blueprint $table) {
+        Schema::table('scheduled_tasks', function (Blueprint $table): void {
             $table->dropIndex(['claimed_by', 'claimed_at']);
             $table->dropColumn(['claimed_by', 'claimed_at']);
         });

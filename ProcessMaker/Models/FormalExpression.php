@@ -65,7 +65,7 @@ class FormalExpression implements FormalExpressionInterface
     {
         $this->feelExpression->register(
             'getActiveTaskAt',
-            function () {
+            function (): void {
             },
             function ($arguments, $element_id, $request_id) {
                 $task = ProcessRequestToken::where('element_id', $element_id)
@@ -79,9 +79,9 @@ class FormalExpression implements FormalExpressionInterface
         // Escalate a task to the assigned user's manager
         $this->feelExpression->register(
             'escalateTask',
-            function () {
+            function (): void {
             },
-            function ($arguments, $task_id) {
+            function ($arguments, $task_id): void {
                 $task = ProcessRequestToken::find($task_id);
                 $task->reassignTo('#manager')->save();
             }
@@ -89,9 +89,9 @@ class FormalExpression implements FormalExpressionInterface
         // Escalate a task to the assigned user's delegation user
         $this->feelExpression->register(
             'delegateTask',
-            function () {
+            function (): void {
             },
-            function ($arguments, $task_id) {
+            function ($arguments, $task_id): void {
                 $task = ProcessRequestToken::find($task_id);
                 if ($task->user) {
                     $delegationUserId = $task->user->delegation_user_id;
@@ -101,7 +101,7 @@ class FormalExpression implements FormalExpressionInterface
         );
         $this->feelExpression->register(
             'reassignTasks',
-            function () {
+            function (): void {
             },
             function ($arguments, $user_id, $target_user_id) {
                 $activeTasks = ProcessRequestToken::where('user_id', $user_id)
@@ -117,7 +117,7 @@ class FormalExpression implements FormalExpressionInterface
         );
         $this->feelExpression->register(
             'get',
-            function () {
+            function (): void {
             },
             function ($arguments, $o, $a) {
                 return ((array) $o)[$a];
@@ -126,7 +126,7 @@ class FormalExpression implements FormalExpressionInterface
         // date($format, $timestamp)
         $this->feelExpression->register(
             'date',
-            function () {
+            function (): void {
             },
             function ($arguments, $a, $b = null, $timezone = null) {
                 if (empty($timezone)) {
@@ -142,7 +142,7 @@ class FormalExpression implements FormalExpressionInterface
         // empty($name)
         $this->feelExpression->register(
             'empty',
-            function () {
+            function (): void {
             },
             function ($data, $name) {
                 return empty($data[$name]);
@@ -151,7 +151,7 @@ class FormalExpression implements FormalExpressionInterface
         // env($name)
         $this->feelExpression->register(
             'env',
-            function () {
+            function (): void {
             },
             function ($__data, $name) {
                 $env = EnvironmentVariable::where('name', $name)->first();
@@ -165,7 +165,7 @@ class FormalExpression implements FormalExpressionInterface
         // process($id)
         $this->feelExpression->register(
             'process',
-            function () {
+            function (): void {
             },
             function ($__data, $id) {
                 return Process::find($id);
@@ -174,7 +174,7 @@ class FormalExpression implements FormalExpressionInterface
         // request($id)
         $this->feelExpression->register(
             'request',
-            function () {
+            function (): void {
             },
             function ($__data, $id) {
                 return ProcessRequest::find($id);
@@ -183,7 +183,7 @@ class FormalExpression implements FormalExpressionInterface
         // user($id)
         $this->feelExpression->register(
             'user',
-            function () {
+            function (): void {
             },
             function ($__data, $id) {
                 return User::find($id);
@@ -192,7 +192,7 @@ class FormalExpression implements FormalExpressionInterface
         // lowercase($str)
         $this->feelExpression->register(
             'lowercase',
-            function () {
+            function (): void {
             },
             function ($__data, $str) {
                 return strtolower($str);
@@ -201,7 +201,7 @@ class FormalExpression implements FormalExpressionInterface
         // uppercase($str)
         $this->feelExpression->register(
             'uppercase',
-            function () {
+            function (): void {
             },
             function ($__data, $str) {
                 return strtoupper($str);
@@ -210,7 +210,7 @@ class FormalExpression implements FormalExpressionInterface
         // count($array)
         $this->feelExpression->register(
             'count',
-            function () {
+            function (): void {
             },
             function ($__data, $array) {
                 return count($array);
@@ -219,7 +219,7 @@ class FormalExpression implements FormalExpressionInterface
         //group_manager($user_id, $assigned_groups)
         $this->feelExpression->register(
             'group_manager',
-            function () {
+            function (): void {
             },
             function ($__data, $user_id, $assigned_groups) {
                 if (!$user_id) {
@@ -266,7 +266,7 @@ class FormalExpression implements FormalExpressionInterface
         // similar to laravel's Arr:get: arrayget($myarray, 'field1.subfield2', false)
         $this->feelExpression->register(
             'arrayget',
-            function () {
+            function (): void {
             },
             function ($arguments, $array, $key, $default) {
                 return Arr::get($array, $key, $default);
@@ -277,7 +277,7 @@ class FormalExpression implements FormalExpressionInterface
         foreach (static::$pmFunctions as $name => $callable) {
             $this->feelExpression->register(
                 $name,
-                function () {
+                function (): void {
                 },
                 $callable
             );

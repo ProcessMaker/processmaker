@@ -19,7 +19,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new Process;
-        Schema::connection($model->getConnectionName())->table('processes', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('processes', function (Blueprint $table): void {
             // A comment change is required
             // https://github.com/doctrine/dbal/issues/2566#issuecomment-480217999
             $table->mediumText('bpmn')->comment('up to 16M')->change();
@@ -34,7 +34,7 @@ return new class extends Migration {
     public function down()
     {
         $model = new Process;
-        Schema::connection($model->getConnectionName())->table('processes', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('processes', function (Blueprint $table): void {
             $table->text('bpmn')->comment('')->change();
         });
     }

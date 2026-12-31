@@ -1124,7 +1124,7 @@ class ProcessController extends Controller
             ->where('category.status', 'ACTIVE')
             ->whereNull('warnings');
 
-        $query = $query->where(function ($q) use ($where) {
+        $query = $query->where(function ($q) use ($where): void {
             foreach ($where as $condition) {
                 // Extract the condition
                 [$column, $operator, $value, $boolean] = $condition;
@@ -1478,7 +1478,7 @@ class ProcessController extends Controller
         $bpmn = $process->bpmn;
         $filename = 'bpmnProcess.bpmn';
 
-        return response()->streamDownload(function () use ($bpmn) {
+        return response()->streamDownload(function () use ($bpmn): void {
             echo $bpmn;
         }, $filename);
     }
@@ -2026,7 +2026,7 @@ class ProcessController extends Controller
 
     public function getMediaImages(Request $request, Process $process)
     {
-        $media = Process::with(['media' => function ($query) {
+        $media = Process::with(['media' => function ($query): void {
             $query->orderBy('order_column', 'asc');
         }])
         ->where('id', $process->id)

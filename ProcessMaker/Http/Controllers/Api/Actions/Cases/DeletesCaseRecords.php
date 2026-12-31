@@ -206,12 +206,12 @@ trait DeletesCaseRecords
         }
 
         if ($requestIds !== [] || $tokenIds !== []) {
-            $query->orWhere(function ($query) use ($requestIds, $tokenIds) {
+            $query->orWhere(function ($query) use ($requestIds, $tokenIds): void {
                 $query->where('commentable_type', ProcessRequest::class)
                     ->whereIn('commentable_id', $requestIds);
 
                 if ($tokenIds !== []) {
-                    $query->orWhere(function ($nestedQuery) use ($tokenIds) {
+                    $query->orWhere(function ($nestedQuery) use ($tokenIds): void {
                         $nestedQuery->where('commentable_type', ProcessRequestToken::class)
                             ->whereIn('commentable_id', $tokenIds);
                     });

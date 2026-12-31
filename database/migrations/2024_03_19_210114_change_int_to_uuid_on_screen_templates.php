@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             //In Laravel 11, you must explicitly specify if a value is nullable.
             $table->uuid('editing_screen_uuid')->nullable()->change();
         });
@@ -21,7 +21,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('screen_templates', function (Blueprint $table) {
+        Schema::table('screen_templates', function (Blueprint $table): void {
             $table->unsignedInteger('editing_screen_uuid')->change();
         });
     }

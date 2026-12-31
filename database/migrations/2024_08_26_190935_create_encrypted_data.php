@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('encrypted_data', function (Blueprint $table) {
+        Schema::create('encrypted_data', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique()->nullable();
             $table->string('field_name');

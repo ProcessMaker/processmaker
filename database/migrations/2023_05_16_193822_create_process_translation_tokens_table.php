@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_translation_tokens', function (Blueprint $table) {
+        Schema::create('process_translation_tokens', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('process_id');
             $table->string('language');

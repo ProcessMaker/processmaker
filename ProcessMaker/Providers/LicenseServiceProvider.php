@@ -20,7 +20,7 @@ class LicenseServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        $this->app['events']->listen(CommandFinished::class, function ($event) {
+        $this->app['events']->listen(CommandFinished::class, function ($event): void {
             if ($event->command == 'clear-compiled' || $event->command == 'optimize:clear') {
                 Artisan::call('package:discover');
             }

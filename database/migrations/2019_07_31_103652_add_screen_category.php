@@ -12,12 +12,12 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('screens', function (Blueprint $table) {
+        Schema::table('screens', function (Blueprint $table): void {
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });
 
-        Schema::table('screen_versions', function (Blueprint $table) {
+        Schema::table('screen_versions', function (Blueprint $table): void {
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->string('category', '100')->after('status')->nullable()->default(null);
         });

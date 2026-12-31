@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('groups', function (Blueprint $table) {
+        Schema::table('groups', function (Blueprint $table): void {
             $table->unsignedInteger('manager_id')
             ->nullable();
             $table->foreign('manager_id', 'groups_manager_id_foreign')
@@ -28,7 +28,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('groups', function (Blueprint $table) {
+        Schema::table('groups', function (Blueprint $table): void {
             $table->dropForeign('groups_manager_id_foreign');
             $table->dropColumn('manager_id');
         });

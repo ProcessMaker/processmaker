@@ -40,10 +40,10 @@ class SessionControlBlock
 
     private function getUser(Request $request): ?User
     {
-        return User::with(['sessions' => function ($query) {
+        return User::with(['sessions' => function ($query): void {
             $query->where('is_active', true);
         }])
-            ->whereHas('sessions', function (Builder $query) {
+            ->whereHas('sessions', function (Builder $query): void {
                 $query->where('is_active', true);
             })->where('username', $request->input('username'))
             ->first();

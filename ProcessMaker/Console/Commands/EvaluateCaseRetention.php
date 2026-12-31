@@ -52,19 +52,19 @@ class EvaluateCaseRetention extends Command
 
         // Exclude processes in system categories
         if ($systemCategoryIds->isNotEmpty()) {
-            $query->where(function ($q) use ($systemCategoryIds) {
-                $q->where(function ($subQuery) use ($systemCategoryIds) {
+            $query->where(function ($q) use ($systemCategoryIds): void {
+                $q->where(function ($subQuery) use ($systemCategoryIds): void {
                     $subQuery->whereNotIn('process_category_id', $systemCategoryIds)
                         ->orWhereNull('process_category_id');
                 });
             })
-            ->whereDoesntHave('categories', function ($q) use ($systemCategoryIds) {
+            ->whereDoesntHave('categories', function ($q) use ($systemCategoryIds): void {
                 // Exclude processes with any category assignment to system categories
                 $q->whereIn('process_categories.id', $systemCategoryIds);
             });
         }
 
-        $query->chunkById(100, function ($processes) use (&$jobCount, $tierAllowedPeriods) {
+        $query->chunkById(100, function ($processes) use (&$jobCount, $tierAllowedPeriods): void {
             foreach ($processes as $process) {
                 dispatch(new EvaluateProcessRetentionJob($process->id, $tierAllowedPeriods));
                 $jobCount++;

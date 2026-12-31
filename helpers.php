@@ -360,7 +360,7 @@ if (!function_exists('validateURL')) {
      */
     function validateURL(): Closure
     {
-        return function ($attribute, $value, $fail) {
+        return function ($attribute, $value, $fail): void {
             if (!empty($value)) {
                 $pattern = '/^(https:\/\/|http:\/\/)(\*\.)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?$/';
                 if (!preg_match($pattern, $value)) {

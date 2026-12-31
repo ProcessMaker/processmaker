@@ -166,7 +166,7 @@ class CaseControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonCount($casesB->count(), 'data');
 
-        $casesA->each(function ($case) {
+        $casesA->each(function ($case): void {
             $case->update(['case_status' => CaseStatusConstants::CANCELED]);
         });
 
@@ -174,7 +174,7 @@ class CaseControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonCount($totalCases, 'data');
 
-        $casesA->each(function ($case) use ($response) {
+        $casesA->each(function ($case) use ($response): void {
             $response->assertJsonFragment([
                 'case_number' => $case->case_number,
                 'case_status' => CaseStatusConstants::CANCELED,

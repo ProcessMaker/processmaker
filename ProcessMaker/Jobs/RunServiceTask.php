@@ -165,7 +165,7 @@ class RunServiceTask extends BpmnAction implements ShouldQueue
 
     private function updateData($response)
     {
-        $this->withUpdatedContext(function ($engine, $instance, $element, $processModel, $token) use ($response) {
+        $this->withUpdatedContext(function ($engine, $instance, $element, $processModel, $token) use ($response): void {
             // Exit if the task was completed or closed
             if (!$token || !$element) {
                 return;

@@ -33,7 +33,7 @@ class TransitionExecutorsTest extends TestCase
 
     public function testTimeoutMustBeGreaterThanSixty(): void
     {
-        $this->mock(ScriptMicroserviceService::class, function ($mock) {
+        $this->mock(ScriptMicroserviceService::class, function ($mock): void {
             $mock->shouldNotReceive('updateCustomExecutor');
         });
 
@@ -44,7 +44,7 @@ class TransitionExecutorsTest extends TestCase
 
     public function testWarnsWhenNoExecutorsFound(): void
     {
-        $this->mock(ScriptMicroserviceService::class, function ($mock) {
+        $this->mock(ScriptMicroserviceService::class, function ($mock): void {
             $mock->shouldNotReceive('updateCustomExecutor');
         });
 
@@ -85,7 +85,7 @@ class TransitionExecutorsTest extends TestCase
             'type' => ScriptExecutorType::Custom,
         ]);
 
-        $this->mock(ScriptMicroserviceService::class, function ($mock) {
+        $this->mock(ScriptMicroserviceService::class, function ($mock): void {
             $mock->shouldNotReceive('updateCustomExecutor');
         });
 
@@ -104,7 +104,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($executor) {
+            function ($service) use ($executor): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
@@ -137,7 +137,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($executor) {
+            function ($service) use ($executor): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
@@ -169,7 +169,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($included, $excluded) {
+            function ($service) use ($included, $excluded): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(function (ScriptExecutor $passed) use ($included, $excluded) {
@@ -200,7 +200,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($executor) {
+            function ($service) use ($executor): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
@@ -227,11 +227,11 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($executor) {
+            function ($service) use ($executor): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
-                    ->andReturnUsing(function () {
+                    ->andReturnUsing(function (): void {
                         $response = new Response(
                             new \GuzzleHttp\Psr7\Response(500, [], 'SDK build failed hard')
                         );
@@ -258,7 +258,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($executor) {
+            function ($service) use ($executor): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->once()
                     ->withArgs(fn (ScriptExecutor $passed) => $passed->uuid === $executor->uuid)
@@ -289,7 +289,7 @@ class TransitionExecutorsTest extends TestCase
         ]);
 
         $this->registerCommandWithMocks(
-            function ($service) use ($first, $second) {
+            function ($service) use ($first, $second): void {
                 $service->shouldReceive('updateCustomExecutor')
                     ->twice()
                     ->andReturnUsing(function (ScriptExecutor $executor) use ($first, $second) {

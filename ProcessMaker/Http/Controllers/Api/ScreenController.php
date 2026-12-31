@@ -92,10 +92,10 @@ class ScreenController extends Controller
         }
 
         $query->leftJoin('screen_categories as category', 'screens.screen_category_id', '=', 'category.id')
-            ->when($request->has('exclude'), function ($query) use ($exclusions) {
+            ->when($request->has('exclude'), function ($query) use ($exclusions): void {
                 $query->exclude($exclusions);
             })
-            ->when(!$request->has('exclude'), function ($query) {
+            ->when(!$request->has('exclude'), function ($query): void {
                 // Return all screen columns by default
                 $query->select('screens.*');
             });
@@ -126,13 +126,13 @@ class ScreenController extends Controller
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
             if (!$isSelectList) {
-                $query->where(function ($query) use ($filter) {
+                $query->where(function ($query) use ($filter): void {
                     $query->where('title', 'like', $filter)
                         ->orWhere('description', 'like', $filter)
-                        ->orWhereIn('screens.id', function ($qry) use ($filter) {
+                        ->orWhereIn('screens.id', function ($qry) use ($filter): void {
                             $qry->select('assignable_id')
                                 ->from('category_assignments')
-                                ->leftJoin('screen_categories', function ($join) {
+                                ->leftJoin('screen_categories', function ($join): void {
                                     $join->on('screen_categories.id', '=', 'category_assignments.category_id');
                                     $join->where('category_assignments.category_type', '=', ScreenCategory::class);
                                     $join->where('category_assignments.assignable_type', '=', Screen::class);
@@ -141,7 +141,7 @@ class ScreenController extends Controller
                         });
                 });
             } else {
-                $query->where(function ($query) use ($filter) {
+                $query->where(function ($query) use ($filter): void {
                     $query->where('title', 'like', $filter);
                 });
             }

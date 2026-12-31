@@ -12,7 +12,7 @@ class MigrationHelper
     {
         foreach ($tables as $table) {
             if (!Schema::hasColumn($table, 'uuid')) {
-                Schema::table($table, function (Blueprint $table) {
+                Schema::table($table, function (Blueprint $table): void {
                     $table->uuid('uuid')->after('id')->unique()->nullable();
                 });
             }
@@ -23,7 +23,7 @@ class MigrationHelper
     {
         foreach ($tables as $table) {
             if (Schema::hasColumn($table, 'uuid')) {
-                Schema::table($table, function (Blueprint $table) {
+                Schema::table($table, function (Blueprint $table): void {
                     $table->dropColumn('uuid');
                 });
             }
@@ -36,7 +36,7 @@ class MigrationHelper
             \DB::table($table)
              ->select('id')
              ->where('uuid', '=', null)
-             ->orderBy('id')->chunkById(1000, function ($rows) use ($table) {
+             ->orderBy('id')->chunkById(1000, function ($rows) use ($table): void {
                  $count = count($rows);
                  foreach ($rows as $row) {
                      $uuid = (string) Str::orderedUuid();

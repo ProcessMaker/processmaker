@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_task_assignments', function (Blueprint $table) {
+        Schema::create('process_task_assignments', function (Blueprint $table): void {
             // columns
             $table->increments('id');
             $table->unsignedInteger('process_id');

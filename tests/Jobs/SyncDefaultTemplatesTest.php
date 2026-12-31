@@ -227,7 +227,7 @@ class SyncDefaultTemplatesTest extends TestCase
             'default' => [],
         ]));
 
-        Http::fake(function () {
+        Http::fake(function (): void {
             throw new ConnectionException('Operation timed out after 10001 milliseconds');
         });
 
@@ -256,7 +256,7 @@ class SyncDefaultTemplatesTest extends TestCase
                     ],
                 ],
             ]),
-            'https://fake.test/repo/main/flaky.json' => function () {
+            'https://fake.test/repo/main/flaky.json' => function (): void {
                 throw new ConnectionException('Operation timed out after 10001 milliseconds');
             },
         ]);

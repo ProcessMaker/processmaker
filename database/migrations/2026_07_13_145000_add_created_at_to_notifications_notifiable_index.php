@@ -21,7 +21,7 @@ return new class extends Migration {
         // Replace the previous 3-column index with an extended one that includes
         // created_at DESC. Same index name is reused intentionally.
         if (Schema::hasIndex(self::TABLE, self::INDEX_NAME)) {
-            Schema::table(self::TABLE, function (Blueprint $table) {
+            Schema::table(self::TABLE, function (Blueprint $table): void {
                 $table->dropIndex(self::INDEX_NAME);
             });
         }
@@ -40,7 +40,7 @@ return new class extends Migration {
     public function down(): void
     {
         if (Schema::hasIndex(self::TABLE, self::INDEX_NAME)) {
-            Schema::table(self::TABLE, function (Blueprint $table) {
+            Schema::table(self::TABLE, function (Blueprint $table): void {
                 $table->dropIndex(self::INDEX_NAME);
             });
         }

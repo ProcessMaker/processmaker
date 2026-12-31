@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->unsignedSmallInteger('retry_attempts')->after('code')->default(0);
             $table->unsignedSmallInteger('retry_wait_time')->after('code')->default(5);
         });
@@ -25,7 +25,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->dropColumn('retry_attempts');
             $table->dropColumn('retry_wait_time');
         });

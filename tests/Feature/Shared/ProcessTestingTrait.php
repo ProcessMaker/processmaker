@@ -132,7 +132,7 @@ trait ProcessTestingTrait
      */
     private function logExecutionEvents()
     {
-        app('events')->listen('*', function ($e) {
+        app('events')->listen('*', function ($e): void {
             preg_replace('/\W/', '', $e) != $e ?: error_log($e);
         });
     }

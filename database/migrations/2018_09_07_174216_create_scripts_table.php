@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('scripts', function (Blueprint $table) {
+        Schema::create('scripts', function (Blueprint $table): void {
             // NOTE: Remember to update ScriptVersions when updating this table
             $table->increments('id');
             $table->string('key')->unique()->nullable();

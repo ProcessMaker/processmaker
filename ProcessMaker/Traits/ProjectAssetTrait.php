@@ -161,13 +161,13 @@ trait ProjectAssetTrait
 
         // Fetch projects where the user is a member (User::class) or belongs to a group (Group::class)
         $memberProjects = DB::table('project_members')
-            ->where(function ($query) use ($userId) {
+            ->where(function ($query) use ($userId): void {
                 $query->where('member_id', $userId)
                     ->where('member_type', User::class);
             })
-            ->orWhere(function ($query) use ($userId) {
+            ->orWhere(function ($query) use ($userId): void {
                 $query->where('member_type', Group::class)
-                    ->whereIn('member_id', function ($subQuery) use ($userId) {
+                    ->whereIn('member_id', function ($subQuery) use ($userId): void {
                         $subQuery->select('group_id')
                             ->from('group_members')
                             ->where('member_id', $userId);

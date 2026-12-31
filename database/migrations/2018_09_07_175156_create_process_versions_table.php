@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_versions', function (Blueprint $table) {
+        Schema::create('process_versions', function (Blueprint $table): void {
             // NOTE: Remember to update ProcessVersions when updating this table
             // Columns
             $table->increments('id');

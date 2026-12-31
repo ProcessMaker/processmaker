@@ -12,7 +12,7 @@ return new class extends Migration {
 
         foreach ($tables_to_modify as $table_name) {
             if (Schema::hasTable($table_name)) {
-                Schema::table($table_name, function (Blueprint $table) {
+                Schema::table($table_name, function (Blueprint $table): void {
                     $table->boolean('is_template')->default(false);
                 });
             }
@@ -25,7 +25,7 @@ return new class extends Migration {
         $tables_to_modify = ['processes', 'screens', 'scripts', 'data_sources', 'collections', 'saved_searches'];
 
         foreach ($tables_to_modify as $table_name) {
-            Schema::table($table_name, function (Blueprint $table) {
+            Schema::table($table_name, function (Blueprint $table): void {
                 $table->dropColumn('is_template');
             });
         }

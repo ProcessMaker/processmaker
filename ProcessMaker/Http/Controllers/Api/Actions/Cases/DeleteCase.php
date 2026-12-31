@@ -24,7 +24,7 @@ class DeleteCase
         $caseTitle = $this->getCaseTitle($caseNumber);
         $tokenIds = $this->getRequestTokenIds($requestIds);
 
-        DB::transaction(function () use ($caseNumber, $requestIds, $tokenIds) {
+        DB::transaction(function () use ($caseNumber, $requestIds, $tokenIds): void {
             $this->deleteInboxRuleLogs($tokenIds);
             $this->deleteInboxRules($tokenIds);
             $this->deleteProcessRequestLocks($requestIds, $tokenIds);

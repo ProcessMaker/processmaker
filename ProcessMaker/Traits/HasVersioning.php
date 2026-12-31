@@ -20,7 +20,7 @@ trait HasVersioning
      */
     public static function bootHasVersioning()
     {
-        static::addGlobalScope('published', function (Builder $builder) {
+        static::addGlobalScope('published', function (Builder $builder): void {
             $builder->published();
         });
 
@@ -33,10 +33,10 @@ trait HasVersioning
      */
     public function scopePublished($query)
     {
-        $query->whereHas('versions', function ($query) {
+        $query->whereHas('versions', function ($query): void {
             // Avoid migration errors when 'draft' column does not exist.
             $hasDraftColumn = CachedSchema::hasColumn($query->getModel()->getTable(), 'draft');
-            $query->when($hasDraftColumn, function ($query) {
+            $query->when($hasDraftColumn, function ($query): void {
                 $query->where('draft', false);
             });
         });
@@ -166,7 +166,7 @@ trait HasVersioning
         $this->versions()->draft()
             ->when(
                 $this->hasAlternative() && $alternative,
-                function ($query) use ($alternative) {
+                function ($query) use ($alternative): void {
                     $query->where('alternative', $alternative);
                 }
             )->delete();
@@ -200,7 +200,7 @@ trait HasVersioning
         return $this->versions()
             ->when(
                 $this->hasAlternative(),
-                function ($query) use ($alternative) {
+                function ($query) use ($alternative): void {
                     $query->where('alternative', $alternative);
                 }
             )
@@ -246,7 +246,7 @@ trait HasVersioning
         return $this->versions()
             ->when(
                 $this->hasAlternative(),
-                function ($query) use ($alternative) {
+                function ($query) use ($alternative): void {
                     $query->where('alternative', $alternative);
                 }
             )
@@ -268,7 +268,7 @@ trait HasVersioning
         return $this->versions()
             ->when(
                 $this->hasAlternative(),
-                function ($query) use ($alternative) {
+                function ($query) use ($alternative): void {
                     $query->where('alternative', $alternative);
                 }
             )

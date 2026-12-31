@@ -319,7 +319,7 @@ class PermissionsTest extends TestCase
 
     public function testCategoryPermission()
     {
-        $context = function ($type, $class) {
+        $context = function ($type, $class): void {
             $attrs = ['name' => 'Test Category', 'status' => 'ACTIVE'];
             $url = route("api.{$type}_categories.store");
             $response = $this->apiCall('POST', $url, $attrs);

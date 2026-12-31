@@ -14,7 +14,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('settings_menus', function (Blueprint $table) {
+        Schema::create('settings_menus', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('menu_group')->nullable()->default('Undefined');
             $table->integer('menu_group_order')->default(0);

@@ -61,7 +61,7 @@ class BpmnSubscriber
             return;
         }
 
-        register_shutdown_function(function () use ($path, $element, $token) {
+        register_shutdown_function(function () use ($path, $element, $token): void {
             $this->errorHandler($path, $token);
         });
     }
@@ -314,7 +314,7 @@ class BpmnSubscriber
     public function onTerminateEndEvent($event)
     {
         $instances = collect($event->getOwnerProcess()->getInstances()->toArray());
-        $instances->each(function ($instance) {
+        $instances->each(function ($instance): void {
             TerminateRequestEndEvent::dispatch($instance);
         });
     }

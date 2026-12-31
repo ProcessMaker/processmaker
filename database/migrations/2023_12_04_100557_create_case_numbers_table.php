@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('case_numbers', function (Blueprint $table) {
+        Schema::create('case_numbers', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('process_request_id')->nullable();
             $table->timestamps();

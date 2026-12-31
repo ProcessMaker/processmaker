@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_categories', function (Blueprint $table) {
+        Schema::create('process_categories', function (Blueprint $table): void {
             // columns
             $table->increments('id');
             $table->string('name');

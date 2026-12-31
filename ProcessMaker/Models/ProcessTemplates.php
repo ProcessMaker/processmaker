@@ -22,11 +22,11 @@ class ProcessTemplates extends Template
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->updated_by = Auth::id();
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             $model->updated_by = Auth::id();
         });
     }
@@ -75,15 +75,15 @@ class ProcessTemplates extends Template
      */
     public function scopeWithFilters(Builder $query, $filter): void
     {
-        $query->where(function ($query) use ($filter) {
+        $query->where(function ($query) use ($filter): void {
             $query->where('process_templates.name', 'like', '%' . $filter . '%')
                 ->orWhere('process_templates.description', 'like', '%' . $filter . '%')
                 ->orWhere('user.firstname', 'like', '%' . $filter . '%')
                 ->orWhere('user.lastname', 'like', '%' . $filter . '%')
-                ->orWhereIn('process_templates.id', function ($qry) use ($filter) {
+                ->orWhereIn('process_templates.id', function ($qry) use ($filter): void {
                     $qry->select('assignable_id')
                         ->from('category_assignments')
-                        ->leftJoin('process_categories', function ($join) {
+                        ->leftJoin('process_categories', function ($join): void {
                             $join->on('process_categories.id', '=', 'category_assignments.category_id');
                             $join->where('category_assignments.category_type', '=', ProcessCategory::class);
                             $join->where('category_assignments.assignable_type', '=', ProcessTemplates::class);

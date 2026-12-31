@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('embed', function (Blueprint $table) {
+        Schema::create('embed', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->morphs('model');

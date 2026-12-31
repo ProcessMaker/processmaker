@@ -148,7 +148,7 @@ class TransitionExecutors extends Command
     {
         $query = ScriptExecutor::query()
             ->where("is_system", 0)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query
                     ->whereNotIn("title", [
                         "PHP Executor",
@@ -167,7 +167,7 @@ class TransitionExecutors extends Command
             })
             ->whereNotIn("language", ["php-nayra", "lua", "javascript-ssr", "sql"])
             ->whereNotNull("config")
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query
                     ->where("type", ScriptExecutorType::Custom)
                     ->orWhereNull("type");

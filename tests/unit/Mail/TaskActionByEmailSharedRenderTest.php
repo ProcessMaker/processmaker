@@ -34,7 +34,7 @@ class TaskActionByEmailSharedRenderTest extends TestCase
         $dispatched = [];
         $provider->shouldReceive('sendAsync')
             ->twice()
-            ->andReturnUsing(function (array $emailConfig, int $delaySeconds = 0) use (&$dispatched) {
+            ->andReturnUsing(function (array $emailConfig, int $delaySeconds = 0) use (&$dispatched): void {
                 $dispatched[] = [
                     'to' => $emailConfig['email'] ?? null,
                     'body' => $emailConfig['body'] ?? '',

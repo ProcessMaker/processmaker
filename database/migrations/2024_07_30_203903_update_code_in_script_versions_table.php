@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->longText('code')->nullable()->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->text('code')->nullable()->change();
         });
     }

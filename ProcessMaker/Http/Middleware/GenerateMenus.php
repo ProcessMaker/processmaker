@@ -21,38 +21,38 @@ class GenerateMenus
      */
     public function handle(Request $request, Closure $next)
     {
-        Menu::make('topnav', function ($menu) {
+        Menu::make('topnav', function ($menu): void {
             // The home will display the dynamic ui view
             // @todo home will replace the request and task
             if (hasPackage('package-dynamic-ui')) {
-                $menu->group(['prefix' => 'home'], function ($request_items) {
+                $menu->group(['prefix' => 'home'], function ($request_items): void {
                     $request_items->add(
                         __('Home'),
                         ['route' => 'home', 'id' => 'home']
                     )->active('home/*|inbox|inbox/*');
                 });
             }
-            $menu->group(['prefix' => 'processes'], function ($request_items) {
+            $menu->group(['prefix' => 'processes'], function ($request_items): void {
                 $request_items->add(
                     __('Processes'),
                     ['route' => 'process.browser.index', 'id' => 'process-browser']
                 )->active('process-browser/*');
             });
-            $menu->group(['prefix' => 'cases'], function ($request_items) {
+            $menu->group(['prefix' => 'cases'], function ($request_items): void {
                 $request_items->add(
                     __('Cases'),
                     ['route' => 'cases-main.index', 'id' => 'cases']
                 )->active('cases/*');
             });
             //@TODO change the index to the correct blade
-            $menu->group(['prefix' => 'tasks'], function ($request_items) {
+            $menu->group(['prefix' => 'tasks'], function ($request_items): void {
                 $request_items->add(
                     __('Tasks'),
                     ['route' => 'tasks.index', 'id' => 'tasks']
                 )->active('tasks/*');
             });
             if (Gate::allows('view-designer')) {
-                $menu->group(['prefix' => 'designer'], function ($request_items) {
+                $menu->group(['prefix' => 'designer'], function ($request_items): void {
                     $request_items->add(
                         __('Designer'),
                         ['route' => 'designer.index', 'id' => 'designer']
@@ -60,7 +60,7 @@ class GenerateMenus
                 });
             }
             if (\Auth::check() && \Auth::user()->canAny('view-users|view-groups|view-auth_clients|view-settings')) {
-                $menu->group(['prefix' => 'admin'], function ($admin_items) {
+                $menu->group(['prefix' => 'admin'], function ($admin_items): void {
                     $admin_items->add(
                         __('Admin'),
                         ['route' => 'admin.index', 'id' => 'admin']
@@ -70,7 +70,7 @@ class GenerateMenus
         });
 
         // Build the menus
-        Menu::make('sidebar_admin', function ($menu) {
+        Menu::make('sidebar_admin', function ($menu): void {
             $submenu = $menu->add(__('admin'));
 
             if (!\Auth::check()) {
@@ -145,7 +145,7 @@ class GenerateMenus
                 ]);
             }
         });
-        Menu::make('sidebar_task', function ($menu) {
+        Menu::make('sidebar_task', function ($menu): void {
             $submenu = $menu->add(__('Tasks'));
             $submenu->add(__('To Do'), [
                 'route' => 'tasks.index',
@@ -163,10 +163,10 @@ class GenerateMenus
                 'id' => 'homeid',
             ]);
         });
-        Menu::make('sidebar_processes_catalogue', function ($menu) {
+        Menu::make('sidebar_processes_catalogue', function ($menu): void {
             $submenu = $menu->add(__('Processes'));
         });
-        Menu::make('sidebar_request', function ($menu) {
+        Menu::make('sidebar_request', function ($menu): void {
             $submenu = $menu->add(__('Requests'));
             $submenu->add(__('My Requests'), [
                 'route' => ['requests_by_type', ''],
@@ -188,7 +188,7 @@ class GenerateMenus
             }
         });
 
-        Menu::make('sidebar_cases', function ($menu) {
+        Menu::make('sidebar_cases', function ($menu): void {
             $submenu = $menu->add(__('Cases'));
             $submenu->add(__('My Cases'), [
                 'route' => ['cases-main.index', ''],
@@ -216,7 +216,7 @@ class GenerateMenus
             }
         });
 
-        Menu::make('sidebar_processes', function ($menu) {
+        Menu::make('sidebar_processes', function ($menu): void {
             $submenu = $menu->add(__('Designer'));
             if ($this->userHasPermission('view-processes')) {
                 $submenu->add(__('Processes'), [
@@ -262,10 +262,10 @@ class GenerateMenus
             }
         });
 
-        Menu::make('sidebar_designer', function ($menu) {
+        Menu::make('sidebar_designer', function ($menu): void {
         });
 
-        Menu::make('sidebar_about', function ($menu) {
+        Menu::make('sidebar_about', function ($menu): void {
             $submenu = $menu->add(__('About'));
             $submenu->add(__('Edit Profile'), [
                 'route' => 'profile.edit',
@@ -291,7 +291,7 @@ class GenerateMenus
             ]);
         });
 
-        Menu::make('sidebar_notifications', function ($menu) {
+        Menu::make('sidebar_notifications', function ($menu): void {
             $submenu = $menu->add(__('Notifications'));
             $submenu->add(__('Unread Notifications'), [
                 'route' => ['notifications.index', 'status' => 'unread'],
@@ -305,7 +305,7 @@ class GenerateMenus
             ]);
         });
 
-        Menu::make('dropdown_nav', function ($menu) {
+        Menu::make('dropdown_nav', function ($menu): void {
             $task_items = [
                 [
                     'label' => __('Profile'),

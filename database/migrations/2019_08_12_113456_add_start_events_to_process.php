@@ -13,10 +13,10 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->json('start_events');
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->json('start_events');
         });
         foreach (Process::all() as $process) {
@@ -32,10 +32,10 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropColumn('start_events');
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropColumn('start_events');
         });
     }

@@ -73,7 +73,7 @@ class FileController extends Controller
 
         if (!empty($filter)) {
             $filter = '%' . $filter . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->Where('file_name', 'like', $filter)
                     ->orWhere('mime_type', 'like', $filter);
             });

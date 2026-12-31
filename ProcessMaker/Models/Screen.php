@@ -111,7 +111,7 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
     {
         parent::boot();
 
-        $clearCacheCallback = function () {
+        $clearCacheCallback = function (): void {
             self::clearAndRebuildUserProjectAssetsCache();
         };
 
@@ -251,7 +251,7 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -266,14 +266,14 @@ class Screen extends ProcessMakerModel implements ScreenInterface, PrometheusMet
     public function scopeFilter($query, $filterStr)
     {
         $filter = '%' . mb_strtolower($filterStr) . '%';
-        $query->where(function ($query) use ($filter, $filterStr) {
+        $query->where(function ($query) use ($filter, $filterStr): void {
             $query->where('screens.title', 'like', $filter)
                  ->orWhere('screens.description', 'like', $filter)
                  ->orWhere('screens.status', '=', $filterStr)
-                 ->orWhereIn('screens.id', function ($qry) use ($filter) {
+                 ->orWhereIn('screens.id', function ($qry) use ($filter): void {
                      $qry->select('assignable_id')
                          ->from('category_assignments')
-                         ->leftJoin('screen_categories', function ($join) {
+                         ->leftJoin('screen_categories', function ($join): void {
                              $join->on('screen_categories.id', '=', 'category_assignments.category_id');
                              $join->where('category_assignments.category_type', '=', ScreenCategory::class);
                              $join->where('category_assignments.assignable_type', '=', self::class);

@@ -40,7 +40,7 @@ class DevLink extends ProcessMakerModel
     {
         parent::boot();
 
-        static::deleting(function ($devLink) {
+        static::deleting(function ($devLink): void {
             foreach ($devLink->bundles as $bundle) {
                 $bundle->delete();
             }

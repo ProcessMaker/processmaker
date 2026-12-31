@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('recommendations', function (Blueprint $table) {
+        Schema::create('recommendations', function (Blueprint $table): void {
             $table->id();
             $table->uuid()->index();
             $table->enum('status', ['active', 'inactive'])->default('active')->index();

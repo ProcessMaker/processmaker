@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('cases_started', function (Blueprint $table) {
+        Schema::table('cases_started', function (Blueprint $table): void {
             // Those columns will store the last stage information related to stage_id, stage_name
             $table->integer('last_stage_id')->nullable();
             $table->string('last_stage_name')->nullable();
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('cases_started', function (Blueprint $table) {
+        Schema::table('cases_started', function (Blueprint $table): void {
             $table->dropColumn('last_stage_id');
             $table->dropColumn('last_stage_name');
             $table->dropColumn('progress');

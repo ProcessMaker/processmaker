@@ -12,11 +12,11 @@ use Illuminate\Foundation\Inspiring;
   | simple approach to interacting with each command's IO methods.
   |
  */
-Artisan::command('inspire', function () {
+Artisan::command('inspire', function (): void {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('notifications:resend {username}', function ($username) {
+Artisan::command('notifications:resend {username}', function ($username): void {
     $user = ProcessMaker\Models\User::where('username', $username)->firstOrFail();
     $tokens = ProcessMaker\Models\ProcessRequestToken
         ::where('status', 'ACTIVE')
@@ -29,7 +29,7 @@ Artisan::command('notifications:resend {username}', function ($username) {
     }
 })->purpose('Resend to user the notifications of his/her active tasks');
 
-Artisan::command('check {path}', function ($path) {
+Artisan::command('check {path}', function ($path): void {
     $dom = new DOMDocument;
     $dom->load($path);
     $query = new DOMXPath($dom);
@@ -41,7 +41,7 @@ Artisan::command('check {path}', function ($path) {
     }
 })->purpose('Display an inspiring quote');
 
-Artisan::command('metrics:clear {--stagger : Random delay before clear (scheduler only)}', function () {
+Artisan::command('metrics:clear {--stagger : Random delay before clear (scheduler only)}', function (): void {
     if ($this->option('stagger')) {
         $intervalSeconds = max(0, (int) config('metrics.clear_interval', 1440) * 60);
         $staggerMax = max(0, (int) config('metrics.clear_stagger_max_seconds', 60));

@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->unsignedSmallInteger('timeout')->after('code')->default(60);
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->dropColumn('timeout');
         });
     }

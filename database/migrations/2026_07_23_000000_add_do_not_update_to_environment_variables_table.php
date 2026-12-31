@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('environment_variables', function (Blueprint $table) {
+        Schema::table('environment_variables', function (Blueprint $table): void {
             $table->boolean('do_not_update')->default(false)->after('asset_type');
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('environment_variables', function (Blueprint $table) {
+        Schema::table('environment_variables', function (Blueprint $table): void {
             $table->dropColumn('do_not_update');
         });
     }

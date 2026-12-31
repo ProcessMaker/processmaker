@@ -15,7 +15,7 @@ class RecommendationsController extends Controller
     {
         $user = $request->user();
         $results = RecommendationUser::where('user_id', $user->id)
-            ->where(function ($query) {
+            ->where(function ($query): void {
                 $query->whereNull('dismissed_until')
                     ->orWhereRaw('dismissed_until < NOW()');
             })

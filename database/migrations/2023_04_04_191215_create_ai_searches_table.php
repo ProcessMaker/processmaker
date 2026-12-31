@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('ai_searches', function (Blueprint $table) {
+        Schema::create('ai_searches', function (Blueprint $table): void {
             $table->id();
             $table->string('type');
             $table->text('search');

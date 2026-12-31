@@ -11,19 +11,19 @@ return new class extends Migration {
     public function up(): void
     {
         if (!Schema::hasColumn('processes', 'asset_type')) {
-            Schema::table('processes', function (Blueprint $table) {
+            Schema::table('processes', function (Blueprint $table): void {
                 $table->string('asset_type')->nullable();
             });
         }
 
         if (!Schema::hasColumn('scripts', 'asset_type')) {
-            Schema::table('scripts', function (Blueprint $table) {
+            Schema::table('scripts', function (Blueprint $table): void {
                 $table->string('asset_type')->nullable();
             });
         }
 
         if (!Schema::hasColumn('screens', 'asset_type')) {
-            Schema::table('screens', function (Blueprint $table) {
+            Schema::table('screens', function (Blueprint $table): void {
                 $table->string('asset_type')->nullable();
             });
         }

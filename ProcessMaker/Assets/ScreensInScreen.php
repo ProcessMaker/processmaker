@@ -40,7 +40,7 @@ class ScreensInScreen
 
         $config = $screen->versionFor($this->processRequest)->config;
         if (is_array($config)) {
-            $this->findInArray($config, function ($item) use (&$screens, $manager, $recursive) {
+            $this->findInArray($config, function ($item) use (&$screens, $manager, $recursive): void {
                 if (is_array($item) && isset($item['component']) && $item['component'] === 'FormNestedScreen' && !empty($item['config']['screen'])) {
                     $screens[] = [Screen::class, $item['config']['screen']];
                     if ($recursive) {
@@ -73,7 +73,7 @@ class ScreensInScreen
     {
         $config = $screen->config;
         if (is_array($config)) {
-            $this->findInArray($config, function ($item, $key) use ($references, &$config, $exportManager) {
+            $this->findInArray($config, function ($item, $key) use ($references, &$config, $exportManager): void {
                 if (is_array($item) && isset($item['component']) && $item['component'] === 'FormNestedScreen' && !empty($item['config']['screen'])) {
                     $oldRef = $item['config']['screen'];
                     if ((array_key_exists($oldRef, $references[Screen::class]))) {

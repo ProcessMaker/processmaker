@@ -28,7 +28,7 @@ class InboxRulesController extends Controller
         $query = InboxRule::query()->where('user_id', $request->user()->id);
 
         if (!empty($filter)) {
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where('name', 'like', '%' . $filter . '%');
             });
         }

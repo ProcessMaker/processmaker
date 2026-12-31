@@ -15,7 +15,7 @@ class PopulateProcessRequestsCollaborationUuid extends Upgrade
     {
         $batchSize = 5;
         ProcessCollaboration::whereNull('uuid')
-            ->chunkById($batchSize, function ($collaborations) {
+            ->chunkById($batchSize, function ($collaborations): void {
                 foreach ($collaborations as $collaboration) {
                     $collaboration->uuid = ProcessCollaboration::generateUuid();
                     $collaboration->save();
@@ -23,7 +23,7 @@ class PopulateProcessRequestsCollaborationUuid extends Upgrade
             });
 
         ProcessRequest::select(['id', 'process_collaboration_id', 'collaboration_uuid'])->whereNull('collaboration_uuid')
-            ->chunkById($batchSize, function ($requests) {
+            ->chunkById($batchSize, function ($requests): void {
                 foreach ($requests as $request) {
                     if ($request->process_collaboration_id) {
                         $request->collaboration_uuid = $request->collaboration->uuid;

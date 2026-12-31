@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('task_drafts', function (Blueprint $table) {
+        Schema::create('task_drafts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('task_id');
             $table->json('data');

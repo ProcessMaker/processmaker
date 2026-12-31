@@ -268,7 +268,7 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -284,7 +284,7 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
     {
         $filter = '%' . mb_strtolower($filter) . '%';
 
-        $query->where(function ($query) use ($filter) {
+        $query->where(function ($query) use ($filter): void {
             $query->where(DB::raw('LOWER(`key`)'), 'like', $filter)
                 ->orWhere(DB::raw('LOWER(`name`)'), 'like', $filter)
                 ->orWhere(DB::raw('LOWER(`helper`)'), 'like', $filter)
@@ -305,7 +305,7 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
     {
         $filter = '%' . mb_strtolower($filter) . '%';
 
-        $query->where(function ($query) use ($filter) {
+        $query->where(function ($query) use ($filter): void {
             $query->where(DB::raw('LOWER(`group`)'), 'like', $filter);
         });
 
@@ -464,7 +464,7 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
     {
         self::where('group', $settingsGroup)->whereNull('group_id')->chunk(
             50,
-            function ($settings) use ($id) {
+            function ($settings) use ($id): void {
                 foreach ($settings as $setting) {
                     if ($id !== null) {
                         $setting->group_id = $id;
@@ -482,7 +482,7 @@ class Setting extends ProcessMakerModel implements HasMedia, PrometheusMetricInt
      */
     public static function updateAllSettingsGroupId()
     {
-        self::whereNull('group_id')->chunk(100, function ($settings) {
+        self::whereNull('group_id')->chunk(100, function ($settings): void {
             $defaultId = SettingsMenus::EMAIL_MENU_GROUP;
             foreach ($settings as $setting) {
                 // Define the value of 'menu_group' based on 'group'

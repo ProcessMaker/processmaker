@@ -18,7 +18,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('category_assignments', function (Blueprint $table) {
+        Schema::create('category_assignments', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->morphs('assignable');
             $table->morphs('category');

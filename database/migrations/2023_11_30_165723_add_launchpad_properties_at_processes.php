@@ -10,10 +10,10 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->json('launchpad_properties')->nullable();
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->json('launchpad_properties')->nullable();
         });
     }
@@ -23,10 +23,10 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropColumn(['launchpad_properties']);
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropColumn(['launchpad_properties']);
         });
     }

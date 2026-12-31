@@ -15,7 +15,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new SecurityLog;
-        Schema::connection($model->getConnectionName())->create('security_logs', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->create('security_logs', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('event', 40)->index();
             $table->string('ip', 40)->index()->nullable();

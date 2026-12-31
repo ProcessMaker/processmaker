@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_request_tokens', function (Blueprint $table) {
+        Schema::create('process_request_tokens', function (Blueprint $table): void {
             // Columns
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable();

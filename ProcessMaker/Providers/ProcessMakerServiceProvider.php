@@ -131,7 +131,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
     {
         if (config('app.server_timing.enabled')) {
             // Listen to query events and accumulate query execution time
-            DB::listen(function ($query) {
+            DB::listen(function ($query): void {
                 self::$queryTime += $query->time;
             });
         }
@@ -276,7 +276,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
     {
         // Listen to the events for our core screen
         // types and add our javascript
-        Event::listen(ScreenBuilderStarting::class, function ($event) {
+        Event::listen(ScreenBuilderStarting::class, function ($event): void {
             // Add any extensions to form builder
             // and renderer from packages
             $event->manager->addPackageScripts($event->type);
@@ -295,7 +295,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
         });
 
         // Log Notifications
-        Event::listen(NotificationSent::class, function ($event) {
+        Event::listen(NotificationSent::class, function ($event): void {
             $id = $event->notifiable->id;
             $notifiable = get_class($event->notifiable);
             $notification = get_class($event->notification);
@@ -304,24 +304,24 @@ class ProcessMakerServiceProvider extends ServiceProvider
         });
 
         // Log Broadcasts (messages sent to laravel-echo-server and redis)
-        Event::listen(BroadcastNotificationCreated::class, function ($event) {
+        Event::listen(BroadcastNotificationCreated::class, function ($event): void {
             $channels = implode(', ', $event->broadcastOn());
 
             Log::debug('Broadcasting Notification ' . $event->broadcastType() . 'on channel(s) ' . $channels);
         });
 
         // Fire job when task is assigned to a user
-        Event::listen(ActivityAssigned::class, function ($event) {
+        Event::listen(ActivityAssigned::class, function ($event): void {
             $task_id = $event->getProcessRequestToken()->id;
             // Dispatch the SmartInbox job with the processRequestToken as parameter
             SmartInbox::dispatch($task_id);
         });
 
-        Event::listen(MadeTenantCurrentEvent::class, function ($event) {
+        Event::listen(MadeTenantCurrentEvent::class, function ($event): void {
             event(new TenantResolved($event->tenant));
         });
 
-        Event::listen(TenantNotFoundForRequestEvent::class, function ($event) {
+        Event::listen(TenantNotFoundForRequestEvent::class, function ($event): void {
             if (config('app.multitenancy') === false || self::actuallyRunningInConsole()) {
                 // This is expected if multitenancy is disabled.
                 // We also need to check if we are running in a console command because
@@ -346,7 +346,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
             }
         });
 
-        Event::listen(function (CommandStarting $event) {
+        Event::listen(function (CommandStarting $event): void {
             if ($event->command === 'l5-swagger:generate') {
                 // Set the analyser to use the legacy DocBlockAnnotationFactory. This must
                 // be set here because this config value is not serializable and cannot be cached.
@@ -615,7 +615,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
      */
     private function registerSettingsCacheJobListeners(): void
     {
-        Queue::before(function () {
+        Queue::before(function (): void {
             SettingMemoryCache::beginRequest();
         });
     }
@@ -681,7 +681,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
 
         // Safety check to prevent config:cache from being run for tenant instances.
         if (config('app.multitenancy') && app('currentTenant')) {
-            Artisan::command('config:cache', function () {
+            Artisan::command('config:cache', function (): void {
                 throw new \Exception('Cannot cache config for tenant instance. Must be run from landlord instance.');
             });
         }

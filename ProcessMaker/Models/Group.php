@@ -126,7 +126,7 @@ class Group extends ProcessMakerModel
 
         $users = $users->merge($this->users);
 
-        $this->groupMembers->where('member_type', self::class)->each(function ($member) use (&$users, $parent) {
+        $this->groupMembers->where('member_type', self::class)->each(function ($member) use (&$users, $parent): void {
             if ($member->member->id != $parent->id) {
                 $users = $users->merge($member->member->getRecursiveUsersAttribute($parent));
             }

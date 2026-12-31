@@ -14,13 +14,13 @@ return new class extends Migration {
     public function up()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->json('signal_events')->nullable();
         });
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->json('signal_events')->nullable();
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->json('signal_events')->nullable();
         });
     }
@@ -33,13 +33,13 @@ return new class extends Migration {
     public function down()
     {
         $model = new ProcessRequest();
-        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->table('process_requests', function (Blueprint $table): void {
             $table->dropColumn(['signal_events']);
         });
-        Schema::table('processes', function (Blueprint $table) {
+        Schema::table('processes', function (Blueprint $table): void {
             $table->dropColumn(['signal_events']);
         });
-        Schema::table('process_versions', function (Blueprint $table) {
+        Schema::table('process_versions', function (Blueprint $table): void {
             $table->dropColumn(['signal_events']);
         });
     }

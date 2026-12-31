@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->index('status');
             $table->index('element_type');
             $table->index(['status', 'is_self_service']);
@@ -26,7 +26,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->dropIndex(['status']);
             $table->dropIndex(['element_type']);
             $table->dropIndex(['status', 'is_self_service']);

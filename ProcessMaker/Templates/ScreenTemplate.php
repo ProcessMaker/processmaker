@@ -90,15 +90,15 @@ class ScreenTemplate implements TemplateInterface
             ->leftJoin('screen_categories as category', 'screen_templates.screen_category_id', '=', 'category.id')
             ->leftJoin('users as user', 'screen_templates.user_id', '=', 'user.id')
             ->orderBy(...$orderBy)
-            ->where(function ($query) use ($filter) {
+            ->where(function ($query) use ($filter): void {
                 $query->where('screen_templates.name', 'like', '%' . $filter . '%')
                     ->orWhere('screen_templates.description', 'like', '%' . $filter . '%')
                     ->orWhere('user.firstname', 'like', '%' . $filter . '%')
                     ->orWhere('user.lastname', 'like', '%' . $filter . '%')
-                    ->orWhereIn('screen_templates.id', function ($qry) use ($filter) {
+                    ->orWhereIn('screen_templates.id', function ($qry) use ($filter): void {
                         $qry->select('assignable_id')
                             ->from('category_assignments')
-                            ->leftJoin('screen_categories', function ($join) {
+                            ->leftJoin('screen_categories', function ($join): void {
                                 $join->on('screen_categories.id', '=', 'category_assignments.category_id');
                                 $join->where('category_assignments.category_type', '=', ScreenCategory::class);
                                 $join->where('category_assignments.assignable_type', '=', ScreenTemplates::class);

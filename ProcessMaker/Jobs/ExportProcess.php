@@ -178,7 +178,7 @@ class ExportProcess implements ShouldQueue
 
         if (count($screenIds)) {
             $screens = Screen::whereIn('id', $screenIds)->get();
-            $screens->each(function ($screen) {
+            $screens->each(function ($screen): void {
                 $this->packageScreen($screen);
             });
         }
@@ -209,7 +209,7 @@ class ExportProcess implements ShouldQueue
         if (count($scriptIds)) {
             $scripts = Script::whereIn('id', $scriptIds)->get();
 
-            $scripts->each(function ($script) {
+            $scripts->each(function ($script): void {
                 $scriptArray = $script->toArray();
                 $scriptArray['categories'] = $script->categories->toArray();
                 $this->package['scripts'][] = $scriptArray;
@@ -240,7 +240,7 @@ class ExportProcess implements ShouldQueue
         if (count($dataSourceIds)) {
             $dataSources = $dataSourceClass::whereIn('id', $dataSourceIds)->get();
 
-            $dataSources->each(function ($dataSource) {
+            $dataSources->each(function ($dataSource): void {
                 $dataSourceArray = $dataSource->toArray();
                 $dataSourceArray['categories'] = $dataSource->categories->toArray();
                 $this->package['data_sources'][] = $dataSourceArray;

@@ -256,12 +256,12 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $user = Auth::user();
             $model->updated_by = $user?->id;
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             $user = Auth::user();
             $model->updated_by = $user?->id;
             self::clearAndRebuildUserProjectAssetsCache();
@@ -514,7 +514,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function scopeProcessCategory($query, int $id)
     {
-        return $query->whereHas('categories', function ($query) use ($id) {
+        return $query->whereHas('categories', function ($query) use ($id): void {
             $query->where('process_categories.id', $id);
         });
     }
@@ -526,7 +526,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     public function scopeCategoryStatus($query, $status)
     {
         if (!empty($status)) {
-            return $query->whereHas('categories', function ($query) use ($status) {
+            return $query->whereHas('categories', function ($query) use ($status): void {
                 $query->where('process_categories.status', $status);
             });
         }
@@ -1146,14 +1146,14 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
         // Add the users from the groups
         GroupMember::select('member_id')
             ->where('member_type', User::class)
-            ->when($isArray, function ($query) use ($groupOrGroups) {
+            ->when($isArray, function ($query) use ($groupOrGroups): void {
                 $query->whereIn('group_id', $groupOrGroups);
-            }, function ($query) use ($groupOrGroups) {
+            }, function ($query) use ($groupOrGroups): void {
                 $query->where('group_id', $groupOrGroups);
             })
             ->leftjoin('users', 'users.id', '=', 'group_members.member_id')
             ->whereNotIn('users.status', self::NOT_ASSIGNABLE_USER_STATUS)
-            ->chunk(1000, function ($members) use (&$users) {
+            ->chunk(1000, function ($members) use (&$users): void {
                 $userIds = $members->pluck('member_id')->toArray();
                 $users = array_unique(array_merge($users, $userIds));
             });
@@ -1161,14 +1161,14 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
         // Add the users from the subgroups
         GroupMember::select('member_id')
             ->where('member_type', Group::class)
-            ->when($isArray, function ($query) use ($groupOrGroups) {
+            ->when($isArray, function ($query) use ($groupOrGroups): void {
                 $query->whereIn('group_id', $groupOrGroups);
-            }, function ($query) use ($groupOrGroups) {
+            }, function ($query) use ($groupOrGroups): void {
                 $query->where('group_id', $groupOrGroups);
             })
             ->leftjoin('groups', 'groups.id', '=', 'group_members.member_id')
             ->where('groups.status', 'ACTIVE')
-            ->chunk(1000, function ($members) use (&$users) {
+            ->chunk(1000, function ($members) use (&$users): void {
                 $groupIds = $members->pluck('member_id')->toArray();
                 $users = $this->getConsolidatedUsers($groupIds, $users);
             });
@@ -1783,7 +1783,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -1800,7 +1800,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
         $user = User::where('username', $value)->get()->first();
 
         if ($user) {
-            return function ($query) use ($user, $expression) {
+            return function ($query) use ($user, $expression): void {
                 $query->where('processes.user_id', $expression->operator, $user->id);
             };
         } else {
@@ -1817,7 +1817,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasName($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $processes = self::where('name', $expression->operator, $value)->get();
             $query->whereIn('processes.id', $processes->pluck('id'));
         };
@@ -1832,7 +1832,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasProcess($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $processes = self::where('name', $expression->operator, $value)->get();
             $query->whereIn('processes.id', $processes->pluck('id'));
         };
@@ -1847,7 +1847,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasStatus($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $processes = self::where('status', $expression->operator, $value)->get();
             $query->whereIn('processes.id', $processes->pluck('id'));
         };
@@ -1862,7 +1862,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasId($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $processes = self::where('id', $expression->operator, $value)->get();
             $query->whereIn('processes.id', $processes->pluck('id'));
         };
@@ -1877,8 +1877,8 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
      */
     public function valueAliasCategory($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
-            $categoryAssignment = DB::table('category_assignments')->leftJoin('process_categories', function ($join) {
+        return function ($query) use ($value, $expression): void {
+            $categoryAssignment = DB::table('category_assignments')->leftJoin('process_categories', function ($join): void {
                 $join->on('process_categories.id', '=', 'category_assignments.category_id');
                 $join->where('category_assignments.category_type', '=', ProcessCategory::class);
                 $join->where('category_assignments.assignable_type', '=', self::class);
@@ -1898,18 +1898,18 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
     public function scopeFilter($query, $filterStr)
     {
         $filter = '%' . mb_strtolower($filterStr) . '%';
-        $query->where(function ($query) use ($filter, $filterStr) {
+        $query->where(function ($query) use ($filter, $filterStr): void {
             $query->where('processes.name', 'like', $filter)
                  ->orWhere('processes.description', 'like', $filter)
                  ->orWhere('processes.status', '=', $filterStr)
-                 ->orWhereHas('user', function ($query) use ($filter) {
+                 ->orWhereHas('user', function ($query) use ($filter): void {
                      $query->where('firstname', 'like', $filter)
                          ->orWhere('lastname', 'like', $filter);
                  })
-                 ->orWhereIn('processes.id', function ($qry) use ($filter) {
+                 ->orWhereIn('processes.id', function ($qry) use ($filter): void {
                      $qry->select('assignable_id')
                          ->from('category_assignments')
-                         ->leftJoin('process_categories', function ($join) {
+                         ->leftJoin('process_categories', function ($join): void {
                              $join->on('process_categories.id', '=', 'category_assignments.category_id');
                              $join->where('category_assignments.category_type', '=', ProcessCategory::class);
                              $join->where('category_assignments.assignable_type', '=', self::class);
@@ -2211,7 +2211,7 @@ class Process extends ProcessMakerModel implements HasMedia, ProcessModelInterfa
         return $query->orderByDesc(
             ProcessRequest::select('id')
                 // User has participated
-                ->whereHas('tokens', function ($q) {
+                ->whereHas('tokens', function ($q): void {
                     $q->where('user_id', Auth::user()->id);
                 })
                 ->whereColumn('process_id', 'processes.id')

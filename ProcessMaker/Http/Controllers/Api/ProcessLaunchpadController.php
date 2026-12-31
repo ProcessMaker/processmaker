@@ -65,7 +65,7 @@ class ProcessLaunchpadController extends Controller
             $process->stagesSummary = $process->getStagesSummary($process->stages);
         }
 
-        $process = $processes->map(function ($process) {
+        $process = $processes->map(function ($process): void {
             $process->counts = $process->getCounts();
         });
 
@@ -90,11 +90,11 @@ class ProcessLaunchpadController extends Controller
         // Get the images related
         // Get the embed related
         $processes = Process::with('launchpad')
-            ->with(['media' => function ($query) {
+            ->with(['media' => function ($query): void {
                 $query->where('collection_name', '!=', Media::COLLECTION_SLIDESHOW)
                     ->orderBy('order_column', 'asc');
             }])
-            ->with(['embed' => function ($query) {
+            ->with(['embed' => function ($query): void {
                 $query->orderBy('order_column', 'asc');
             }])
             ->where('id', $process->id)
@@ -209,9 +209,9 @@ class ProcessLaunchpadController extends Controller
         $processes = Process::select('processes.*')
             ->notArchived()
             ->distinct()
-            ->whereHas('requests', function ($query) use ($userId) {
+            ->whereHas('requests', function ($query) use ($userId): void {
                 $query->where('user_id', $userId)
-                    ->orWhereHas('tokens', function ($query) use ($userId) {
+                    ->orWhereHas('tokens', function ($query) use ($userId): void {
                         $query->where('user_id', $userId);
                     });
             })

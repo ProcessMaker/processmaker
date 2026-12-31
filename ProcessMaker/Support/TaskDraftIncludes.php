@@ -115,7 +115,7 @@ final class TaskDraftIncludes
     {
         $nested = self::rootDraftNestedRelations($includes);
 
-        return function ($q) use ($nested) {
+        return function ($q) use ($nested): void {
             $q->select(self::EAGER_COLUMNS);
             if ($nested !== []) {
                 $q->with($nested);

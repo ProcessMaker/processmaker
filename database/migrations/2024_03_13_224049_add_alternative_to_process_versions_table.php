@@ -14,13 +14,13 @@ return new class extends Migration {
     {
         Schema::table(
             'process_versions',
-            function (Blueprint $table) {
+            function (Blueprint $table): void {
                 $table->enum('alternative', ['A', 'B'])->default('A');
             }
         );
         Schema::table(
             'processes',
-            function (Blueprint $table) {
+            function (Blueprint $table): void {
                 $table->enum('alternative', ['A', 'B'])->default('A');
             }
         );
@@ -35,13 +35,13 @@ return new class extends Migration {
     {
         Schema::table(
             'process_versions',
-            function (Blueprint $table) {
+            function (Blueprint $table): void {
                 $table->dropColumn('alternative');
             }
         );
         Schema::table(
             'processes',
-            function (Blueprint $table) {
+            function (Blueprint $table): void {
                 $table->dropColumn('alternative');
             }
         );

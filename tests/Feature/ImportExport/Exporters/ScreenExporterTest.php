@@ -183,7 +183,7 @@ class ScreenExporterTest extends TestCase
         $script = Script::factory()->create(['title' => 'script']);
         $this->associateScriptWatcher($screen, $script);
 
-        $this->runExportAndImport($screen, ScreenExporter::class, function () use ($script) {
+        $this->runExportAndImport($screen, ScreenExporter::class, function () use ($script): void {
             Screen::query()->forceDelete();
             Script::query()->forceDelete();
             $this->assertEquals(0, Screen::get()->count());

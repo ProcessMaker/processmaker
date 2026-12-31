@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('script_executors', function (Blueprint $table) {
+        Schema::table('script_executors', function (Blueprint $table): void {
             $table->boolean('is_system')->after('config')->default(false);
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('script_executors', function (Blueprint $table) {
+        Schema::table('script_executors', function (Blueprint $table): void {
             $table->dropColumn('is_system');
         });
     }

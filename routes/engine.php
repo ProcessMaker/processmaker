@@ -6,7 +6,7 @@ use ProcessMaker\Http\Controllers\Api\ProcessRequestController;
 use ProcessMaker\Http\Controllers\Api\TaskController;
 
 // Engine
-Route::prefix('api/1.0')->name('api.')->group(function () {
+Route::prefix('api/1.0')->name('api.')->group(function (): void {
     // List of Processes that the user can start
     Route::get('start_processes', [ProcessController::class, 'startProcesses'])
         ->middleware('etag')

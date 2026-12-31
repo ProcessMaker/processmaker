@@ -40,7 +40,7 @@ class SanitizeUsernames extends Upgrade
     public function up()
     {
         DB::table('users')->select(['id','username'])->orderBy('id')->chunk(250,
-            static function ($users) {
+            static function ($users): void {
                 dispatch(new SanitizeUsernamesJob($users))->onQueue('high');
             }
         );

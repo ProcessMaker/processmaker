@@ -14,7 +14,7 @@ return new class extends Migration {
     public function up()
     {
         $model = new Comment();
-        Schema::connection($model->getConnectionName())->create('comments', function (Blueprint $table) {
+        Schema::connection($model->getConnectionName())->create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id')->nullable(); // could be a system-generated comment
             $table->morphs('commentable');

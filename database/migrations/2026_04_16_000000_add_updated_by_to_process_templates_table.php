@@ -9,7 +9,7 @@ return new class extends Migration {
     public function up()
     {
         if (!Schema::hasColumn('process_templates', 'updated_by')) {
-            Schema::table('process_templates', function (Blueprint $table) {
+            Schema::table('process_templates', function (Blueprint $table): void {
                 $table->unsignedInteger('updated_by')->nullable()->after('user_id');
             });
         }
@@ -22,7 +22,7 @@ return new class extends Migration {
 
     public function down()
     {
-        Schema::table('process_templates', function (Blueprint $table) {
+        Schema::table('process_templates', function (Blueprint $table): void {
             $table->dropColumn('updated_by');
         });
     }

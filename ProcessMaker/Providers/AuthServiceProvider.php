@@ -112,7 +112,7 @@ class AuthServiceProvider extends ServiceProvider
 
     public function register()
     {
-        Event::listen(TenantResolved::class, function ($tenant) {
+        Event::listen(TenantResolved::class, function ($tenant): void {
             $this->defineGates();
         });
     }

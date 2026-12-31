@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_notification_settings', function (Blueprint $table) {
+        Schema::create('process_notification_settings', function (Blueprint $table): void {
             $table->unsignedInteger('process_id');
             $table->string('element_id')->nullable();
             $table->string('notifiable_type');

@@ -213,7 +213,7 @@ class ProcessesTest extends TestCase
         $response = $this->webCall('GET', '/processes');
         $response->assertViewIs('processes.index');
 
-        $checkNextAuth = function ($perm, $nextRoute) {
+        $checkNextAuth = function ($perm, $nextRoute): void {
             $this->user->permissions()->detach(Permission::byName($perm));
             $this->user->refresh();
             $this->user->invalidatePermissionCache();

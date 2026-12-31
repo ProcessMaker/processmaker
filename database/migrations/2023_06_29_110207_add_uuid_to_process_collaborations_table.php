@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('process_collaborations', function (Blueprint $table) {
+        Schema::table('process_collaborations', function (Blueprint $table): void {
             // add uuid column
             $table->uuid('uuid')->nullable()->after('id');
             $table->index('uuid', 'idx_uuid');
@@ -26,7 +26,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('process_collaborations', function (Blueprint $table) {
+        Schema::table('process_collaborations', function (Blueprint $table): void {
             // drop collaboration_uuid column
             $table->dropColumn('uuid');
         });

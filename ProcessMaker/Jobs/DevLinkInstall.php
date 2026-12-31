@@ -68,7 +68,7 @@ class DevLinkInstall implements ShouldQueue
         $lock = Cache::lock(ImportV2::CACHE_LOCK_KEY, ImportV2::RELEASE_LOCK_AFTER);
 
         if ($lock->get()) {
-            DB::transaction(function () use ($devLink, $logger) {
+            DB::transaction(function () use ($devLink, $logger): void {
                 switch($this->type) {
                     case self::TYPE_INSTALL_BUNDLE:
                         $devLink->logger = $logger;

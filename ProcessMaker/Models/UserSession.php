@@ -41,7 +41,7 @@ class UserSession extends ProcessMakerModel
             ->whereNull('expired_date')
             ->orderBy('user_id', 'asc')
             ->orderBy('created_at', 'desc')
-            ->chunk(100, function ($sessions) use (&$usersActiveIP) {
+            ->chunk(100, function ($sessions) use (&$usersActiveIP): void {
                 foreach ($sessions as $session) {
                     if (!array_key_exists($session->user_id, $usersActiveIP)) {
                         $usersActiveIP[$session->user_id] = $session->user_id;
@@ -63,7 +63,7 @@ class UserSession extends ProcessMakerModel
             ->whereNull('expired_date')
             ->orderBy('user_id', 'asc')
             ->orderBy('created_at', 'desc')
-            ->chunk(100, function ($sessions) use (&$usersActiveDevice) {
+            ->chunk(100, function ($sessions) use (&$usersActiveDevice): void {
                 foreach ($sessions as $session) {
                     if (!array_key_exists($session->user_id, $usersActiveDevice)) {
                         $usersActiveDevice[$session->user_id] = $session->user_id;

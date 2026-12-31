@@ -83,7 +83,7 @@ abstract class BaseFilter
             return;
         }
 
-        $query->where(function ($query) use ($filterDefinitions) {
+        $query->where(function ($query) use ($filterDefinitions): void {
             foreach ($filterDefinitions as $filter) {
                 (new static($filter))->addToQuery($query);
             }
@@ -125,7 +125,7 @@ abstract class BaseFilter
         }
 
         if (!empty($this->or)) {
-            $query->orWhere(function ($orQuery) {
+            $query->orWhere(function ($orQuery): void {
                 foreach ($this->or as $or) {
                     (new static($or))->addToQuery($orQuery);
                 }
@@ -136,7 +136,7 @@ abstract class BaseFilter
     private function filterByStageId(Builder $query): void
     {
         if ($query->getModel() instanceof ProcessRequestToken) {
-            $query->whereIn('process_request_id', function ($query) {
+            $query->whereIn('process_request_id', function ($query): void {
                 $query->select('id')
                     ->from('process_requests')
                     ->whereIn('last_stage_id', (array) $this->value());
@@ -374,7 +374,7 @@ abstract class BaseFilter
     private function filterByProcessId(Builder $query): void
     {
         if ($query->getModel() instanceof ProcessRequestToken) {
-            $query->whereIn('process_request_id', function ($query) {
+            $query->whereIn('process_request_id', function ($query): void {
                 $query->select('id')
                       ->from('process_requests')
                       ->whereIn('process_id', (array) $this->value());
@@ -387,7 +387,7 @@ abstract class BaseFilter
     private function filterByProcessName(Builder $query): void
     {
         if ($query->getModel() instanceof ProcessRequestToken) {
-            $query->whereIn('process_request_id', function ($query) {
+            $query->whereIn('process_request_id', function ($query): void {
                 $query->select('id')->from('process_requests');
                 $this->applyQueryBuilderMethod($query);
             });
@@ -399,14 +399,14 @@ abstract class BaseFilter
     private function filterByRelationship(Builder $query): void
     {
         $relationshipName = $this->relationshipSubjectTypeParts()[0];
-        $query->whereHas($relationshipName, function ($rel) {
+        $query->whereHas($relationshipName, function ($rel): void {
             $this->applyQueryBuilderMethod($rel);
         });
     }
 
     private function filterByRequestData(Builder $query): void
     {
-        $query->whereHas('processRequest', function ($rel) {
+        $query->whereHas('processRequest', function ($rel): void {
             $this->applyQueryBuilderMethod($rel);
         });
     }

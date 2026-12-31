@@ -89,7 +89,7 @@ class NotificationController extends Controller
         } elseif (!empty($filter)) {
             $filter = addslashes($filter);
             $subsearch = '%' . $filter . '%';
-            $query->where(function ($query) use ($subsearch, $filter) {
+            $query->where(function ($query) use ($subsearch, $filter): void {
                 $query->Where('data->name', 'like', $subsearch)
                     ->orWhere('data->userName', 'like', $subsearch)
                     ->orWhere('data->processName', 'like', $subsearch);

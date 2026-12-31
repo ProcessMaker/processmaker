@@ -46,7 +46,7 @@ class UserSession
         if ($configDevice === '2') {
             $user->sessions()
                 ->where('is_active', true)
-                ->where(function (Builder $query) use ($agentDevice, $agentDeviceType, $agentPlatform, $ip) {
+                ->where(function (Builder $query) use ($agentDevice, $agentDeviceType, $agentPlatform, $ip): void {
                     $query->where('device_name', '!=', $agentDevice)
                         ->orWhere('device_type', '!=', $agentDeviceType)
                         ->orWhere('device_platform', '!=', $agentPlatform)

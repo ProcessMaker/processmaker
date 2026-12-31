@@ -77,7 +77,7 @@ class ProcessVersion extends ProcessMakerModel implements ProcessModelInterface
 
     protected static function boot()
     {
-        static::saved(static function (self $processVersion) {
+        static::saved(static function (self $processVersion): void {
             $processVersion->saveProcessableVersions();
         });
 

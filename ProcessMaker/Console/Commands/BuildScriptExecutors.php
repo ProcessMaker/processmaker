@@ -216,14 +216,14 @@ class BuildScriptExecutors extends Command
         if ($this->userId) {
             $this->runProc(
                 $command,
-                function () {
+                function (): void {
                     // Command starting
                 },
-                function ($output) {
+                function ($output): void {
                     // Command output callback
                     $this->sendEvent($output, 'running');
                 },
-                function ($exitCode) {
+                function ($exitCode): void {
                     // Command finished callback
                     $this->sendEvent($exitCode, 'done');
                 }

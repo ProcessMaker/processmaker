@@ -17,7 +17,7 @@ trait HandlesValueAliasStatus
 
         $value = mb_strtolower($value);
 
-        return function ($query) use ($value, $statusMap, $expression) {
+        return function ($query) use ($value, $statusMap, $expression): void {
             if (array_key_exists($value, $statusMap)) {
                 $value = $statusMap[$value];
             }

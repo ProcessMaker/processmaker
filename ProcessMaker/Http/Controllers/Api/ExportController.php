@@ -65,7 +65,7 @@ class ExportController extends Controller
         $filename = strtolower(str_replace(' ', '_', $payload['name'])) . '.json';
 
         return response()->streamDownload(
-            function () use ($payload) {
+            function () use ($payload): void {
                 echo json_encode($payload);
             },
             $filename,

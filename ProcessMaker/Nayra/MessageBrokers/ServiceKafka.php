@@ -91,7 +91,7 @@ class ServiceKafka
             $consumer = $consumer->withSasl($this->getSaslConfig());
         }
 
-        $consumer = $consumer->withHandler(function (KafkaConsumerMessage $message) {
+        $consumer = $consumer->withHandler(function (KafkaConsumerMessage $message): void {
             // Get transactions
             $transactions = $message->getBody();
 

@@ -492,7 +492,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
             }
         } else {
             $filter = '%' . mb_strtolower($filter) . '%';
-            $query->where(function ($query) use ($filter) {
+            $query->where(function ($query) use ($filter): void {
                 $query->where(DB::raw('LOWER(name)'), 'like', $filter)
                     ->orWhere(DB::raw('LOWER(data)'), 'like', $filter)
                     ->orWhere(DB::raw('id'), 'like', $filter)
@@ -535,7 +535,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      */
     public function scopeCompleted($query)
     {
-        $query->where(function ($query) {
+        $query->where(function ($query): void {
             $query->where('status', '=', 'COMPLETED');
         });
     }
@@ -698,7 +698,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      */
     public function valueAliasFullText($value, $expression)
     {
-        return function ($query) use ($value) {
+        return function ($query) use ($value): void {
             $this->scopeFilter($query, $value);
         };
     }
@@ -712,7 +712,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      */
     public function valueAliasRequest($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
             $processes = Process::where('name', $expression->operator, $value)->get();
             $query->whereIn('process_id', $processes->pluck('id'));
         };
@@ -736,7 +736,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
 
         $value = mb_strtolower($value);
 
-        return function ($query) use ($value, $statusMap, $expression) {
+        return function ($query) use ($value, $statusMap, $expression): void {
             if (array_key_exists($value, $statusMap)) {
                 $value = $statusMap[$value];
             }
@@ -756,7 +756,7 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
         $user = User::where('username', $value)->get()->first();
 
         if ($user) {
-            return function ($query) use ($user, $expression) {
+            return function ($query) use ($user, $expression): void {
                 $query->where('user_id', $expression->operator, $user->id);
             };
         } else {
@@ -776,8 +776,8 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
         $user = User::where('username', $value)->get()->first();
 
         if ($user) {
-            return function ($query) use ($user, $expression) {
-                $query->whereIn('id', function ($subquery) use ($user, $expression) {
+            return function ($query) use ($user, $expression): void {
+                $query->whereIn('id', function ($subquery) use ($user, $expression): void {
                     $subquery->select('process_request_id')->from('process_request_tokens')
                         ->where('user_id', $expression->operator, $user->id)
                         ->whereIn('element_type', ['task', 'userTask', 'startEvent']);
@@ -795,10 +795,10 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      */
     public function valueAliasParticipantByFullName($value, $expression)
     {
-        return function ($query) use ($value, $expression) {
-            $query->whereIn('id', function ($subquery) use ($value, $expression) {
+        return function ($query) use ($value, $expression): void {
+            $query->whereIn('id', function ($subquery) use ($value, $expression): void {
                 $subquery->select('process_request_id')->from('process_request_tokens')
-                    ->whereIn('user_id', function ($subquery) use ($value, $expression) {
+                    ->whereIn('user_id', function ($subquery) use ($value, $expression): void {
                         $subquery->select('id')
                             ->from('users')
                             ->whereRaw("CONCAT(firstname, ' ', lastname) " . $expression->operator . ' ?', [$value]);
@@ -818,8 +818,8 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
      */
     public function valueAliasAlternative(string $value, Expression | stdClass $expression): callable
     {
-        return function ($query) use ($expression, $value) {
-            $query->whereHas('processVersion', function ($query) use ($expression, $value) {
+        return function ($query) use ($expression, $value): void {
+            $query->whereHas('processVersion', function ($query) use ($expression, $value): void {
                 $query->where('alternative', $expression->operator, $value);
             });
         };
@@ -1269,9 +1269,9 @@ class ProcessRequest extends ProcessMakerModel implements ExecutionInstanceInter
             ->select('id')
             ->where('status', 'ACTIVE')
             // where if collaborationId is not null
-            ->where(function ($query) use ($processRequest) {
+            ->where(function ($query) use ($processRequest): void {
                 if ($processRequest->process_collaboration_id) {
-                    $query->whereIn('process_request_id', function ($query) use ($processRequest) {
+                    $query->whereIn('process_request_id', function ($query) use ($processRequest): void {
                         $query->select('id')->from('process_requests')->where('process_collaboration_id', $processRequest->process_collaboration_id);
                     });
                 } else {

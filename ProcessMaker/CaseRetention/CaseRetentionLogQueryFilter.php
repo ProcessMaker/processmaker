@@ -23,7 +23,7 @@ final class CaseRetentionLogQueryFilter
         $like = '%' . $term . '%';
         $driver = $query->getConnection()->getDriverName();
 
-        $query->where(function ($q) use ($like, $driver) {
+        $query->where(function ($q) use ($like, $driver): void {
             $q->where('id', 'like', $like)
                 ->orWhere('process_id', 'like', $like)
                 ->orWhere('deleted_count', 'like', $like)

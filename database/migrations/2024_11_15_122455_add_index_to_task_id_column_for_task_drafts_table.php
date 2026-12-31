@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::table('task_drafts', function (Blueprint $table) {
+        Schema::table('task_drafts', function (Blueprint $table): void {
             $table->index('task_id', 'taskId');
         });
     }
 
     public function down(): void
     {
-        Schema::table('task_drafts', function (Blueprint $table) {
+        Schema::table('task_drafts', function (Blueprint $table): void {
             $table->dropIndex('taskId');
         });
     }

@@ -385,7 +385,7 @@ abstract class BpmnAction implements ShouldQueue
         $query = ProcessRequestLock::whereNotDue()
             ->orderBy('id', 'asc')
             ->limit(1);
-        $query->where(function ($query) use ($ids) {
+        $query->where(function ($query) use ($ids): void {
             foreach ($ids as $id) {
                 $query->orWhereJsonContains('request_ids', $id);
             }

@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             // Add a 'stage_id' column to store the identifier of the current stage
             // This will allow tracking which stage the token is in within the process.
             $table->integer('stage_id')->nullable();
@@ -28,7 +28,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('process_request_tokens', function (Blueprint $table) {
+        Schema::table('process_request_tokens', function (Blueprint $table): void {
             $table->dropColumn('stage_id');
             $table->dropColumn('stage_name');
             $table->dropColumn('progress');

@@ -12,18 +12,18 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('script_categories', function (Blueprint $table) {
+        Schema::create('script_categories', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->enum('status', ['ACTIVE', 'INACTIVE'])->default('ACTIVE');
             $table->timestamps();
         });
 
-        Schema::table('scripts', function (Blueprint $table) {
+        Schema::table('scripts', function (Blueprint $table): void {
             $table->unsignedInteger('script_category_id')->nullable();
         });
 
-        Schema::table('script_versions', function (Blueprint $table) {
+        Schema::table('script_versions', function (Blueprint $table): void {
             $table->unsignedInteger('script_category_id')->nullable();
         });
     }

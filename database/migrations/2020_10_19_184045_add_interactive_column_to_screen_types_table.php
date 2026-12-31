@@ -13,7 +13,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('screen_types', function (Blueprint $table) {
+        Schema::table('screen_types', function (Blueprint $table): void {
             $table->boolean('is_interactive')->default(false);
         });
 
@@ -36,7 +36,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('screen_types', function (Blueprint $table) {
+        Schema::table('screen_types', function (Blueprint $table): void {
             $table->dropColumn('is_interactive');
         });
     }

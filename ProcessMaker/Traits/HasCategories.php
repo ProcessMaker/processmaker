@@ -33,7 +33,7 @@ trait HasCategories
         if ($value) {
             $value = explode(',', $value);
             $this->attributes[$singleColumn] = $value[0];
-            self::saved(function ($model) use ($value) {
+            self::saved(function ($model) use ($value): void {
                 if ($model->getKey() === $this->getKey()) {
                     $this->categories()->sync($value);
                 }

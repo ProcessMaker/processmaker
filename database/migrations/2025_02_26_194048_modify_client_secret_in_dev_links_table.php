@@ -10,7 +10,7 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::table('dev_links', function (Blueprint $table) {
+        Schema::table('dev_links', function (Blueprint $table): void {
             $table->text('client_secret')->nullable()->change();
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('dev_links', function (Blueprint $table) {
+        Schema::table('dev_links', function (Blueprint $table): void {
             $table->string('client_secret')->nullable()->change();
         });
     }

@@ -16,7 +16,7 @@ return new class extends Migration {
     {
         $model = new ProcessRequest();
         Schema::connection($model->getConnectionName())
-        ->create('request_user_permissions', function (Blueprint $table) {
+        ->create('request_user_permissions', function (Blueprint $table): void {
             $table->unsignedInteger('request_id');
             $table->unsignedInteger('user_id');
             $table->boolean('can_view');

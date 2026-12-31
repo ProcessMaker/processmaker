@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('ai_searches', function (Blueprint $table) {
+        Schema::table('ai_searches', function (Blueprint $table): void {
             $table->unsignedInteger('user_id');
         });
     }
@@ -24,7 +24,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('ai_searches', function (Blueprint $table) {
+        Schema::table('ai_searches', function (Blueprint $table): void {
             $table->dropColumn('user_id');
         });
     }

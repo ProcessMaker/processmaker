@@ -12,11 +12,11 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('user_process_bookmarks', function (Blueprint $table) {
+        Schema::table('user_process_bookmarks', function (Blueprint $table): void {
             // Create index
             $table->index(['process_id', 'user_id']);
         });
-        Schema::table('process_launchpad', function (Blueprint $table) {
+        Schema::table('process_launchpad', function (Blueprint $table): void {
             // Create index
             $table->index('process_id');
         });
@@ -29,11 +29,11 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('user_process_bookmarks', function (Blueprint $table) {
+        Schema::table('user_process_bookmarks', function (Blueprint $table): void {
             // Drop index
             $table->dropIndex(['process_id', 'user_id']);
         });
-        Schema::table('process_launchpad', function (Blueprint $table) {
+        Schema::table('process_launchpad', function (Blueprint $table): void {
             // Drop index
             $table->dropIndex(['process_id']);
         });

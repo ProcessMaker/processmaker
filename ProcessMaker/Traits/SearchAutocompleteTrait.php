@@ -57,7 +57,7 @@ trait SearchAutocompleteTrait
             $results = Process::nonSystem()->limit(50)->get();
         } else {
             $results = Process::nonSystem()->pmql('name = "' . $query . '"', function ($expression) {
-                return function ($query) use ($expression) {
+                return function ($query) use ($expression): void {
                     $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                 };
             })->get();
@@ -78,7 +78,7 @@ trait SearchAutocompleteTrait
                 $results = $results->merge(User::limit(49)->where('id', '!=', Auth::user()->id)->get());
             } else {
                 $results = $results->merge(User::pmql('username = "' . $query . '" OR firstname = "' . $query . '"  OR lastname = "' . $query . '"', function ($expression) {
-                    return function ($query) use ($expression) {
+                    return function ($query) use ($expression): void {
                         $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                     };
                 })->where('id', '!=', Auth::user()->id)->limit(49)->get());
@@ -100,7 +100,7 @@ trait SearchAutocompleteTrait
                 $results = $results->merge(User::limit(49)->where('id', '!=', Auth::user()->id)->get());
             } else {
                 $results = $results->merge(User::pmql('username = "' . $query . '" OR firstname = "' . $query . '"  OR lastname = "' . $query . '"', function ($expression) {
-                    return function ($query) use ($expression) {
+                    return function ($query) use ($expression): void {
                         $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                     };
                 })->where('id', '!=', Auth::user()->id)->limit(49)->get());
@@ -136,7 +136,7 @@ trait SearchAutocompleteTrait
             $results = ProcessRequestToken::limit(50);
         } else {
             $results = ProcessRequestToken::pmql('element_name = "' . $query . '"', function ($expression) {
-                return function ($query) use ($expression) {
+                return function ($query) use ($expression): void {
                     $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                 };
             });
@@ -165,7 +165,7 @@ trait SearchAutocompleteTrait
             $results = ProcessRequest::limit(50)->get();
         } else {
             $results = ProcessRequest::pmql('name = "' . $query . '"', function ($expression) {
-                return function ($query) use ($expression) {
+                return function ($query) use ($expression): void {
                     $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                 };
             })->get();
@@ -206,7 +206,7 @@ trait SearchAutocompleteTrait
 
     private function searchProjectsNoQuery($project, $user, $ids)
     {
-        return $project->where(function ($query) use ($user, $ids) {
+        return $project->where(function ($query) use ($user, $ids): void {
             if (!is_null($ids)) {
                 $query->owner($user->id)->orWhereIn('id', $ids);
             }
@@ -216,7 +216,7 @@ trait SearchAutocompleteTrait
     private function searchProjectsWithQuery($project, $query, $user, $ids)
     {
         return $project->pmql('title = "' . $query . '"', function ($expression) use ($user, $ids) {
-            return function ($query) use ($expression, $user, $ids) {
+            return function ($query) use ($expression, $user, $ids): void {
                 if (!is_null($ids)) {
                     $query->owner($user->id)
                         ->orWhereIn('id', $ids)
@@ -231,11 +231,11 @@ trait SearchAutocompleteTrait
     private function searchProjectMembers($query)
     {
         return (object) [
-            'users' => User::whereHas('projectMembers', function ($query) {
+            'users' => User::whereHas('projectMembers', function ($query): void {
                 $query->where('member_type', User::class);
             })->get(),
 
-            'groups' => Group::whereHas('projectMembers', function ($query) {
+            'groups' => Group::whereHas('projectMembers', function ($query): void {
                 $query->where('member_type', Group::class);
             })->get(),
         ];
@@ -249,7 +249,7 @@ trait SearchAutocompleteTrait
             $results = $projectCategory->limit(50)->get();
         } else {
             $results = $projectCategory->pmql('name = "' . $query . '"', function ($expression) {
-                return function ($query) use ($expression) {
+                return function ($query) use ($expression): void {
                     $query->where($expression->field->field(), 'LIKE', '%' . $expression->value->value() . '%');
                 };
             })->get();

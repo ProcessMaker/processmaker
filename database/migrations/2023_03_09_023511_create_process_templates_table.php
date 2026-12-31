@@ -12,7 +12,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create('process_templates', function (Blueprint $table) {
+        Schema::create('process_templates', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique()->nullable();
             $table->string('key')->nullable();

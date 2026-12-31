@@ -242,7 +242,7 @@ class ProcessExporter extends ExporterBase
             $signals[] = [$dependent->uuid, $signal->id];
 
             if ($dependent->mode === 'discard') {
-                $this->manifest->afterExport(function () use ($signal) {
+                $this->manifest->afterExport(function () use ($signal): void {
                     Signal::removeFromProcess($signal->id, $this->model);
                 });
             }
@@ -490,7 +490,7 @@ class ProcessExporter extends ExporterBase
      */
     public function exportEmbed(): void
     {
-        $this->model->embed->each(function ($embed) {
+        $this->model->embed->each(function ($embed): void {
             $this->addDependent(DependentType::EMBED, $embed, EmbedExporter::class);
         });
     }
@@ -511,7 +511,7 @@ class ProcessExporter extends ExporterBase
      */
     public function exportMedia(): void
     {
-        $this->model->media->where('collection_name', '!=', Media::COLLECTION_SLIDESHOW)->each(function ($media) {
+        $this->model->media->where('collection_name', '!=', Media::COLLECTION_SLIDESHOW)->each(function ($media): void {
             $this->addDependent(DependentType::MEDIA, $media, MediaExporter::class);
         });
     }

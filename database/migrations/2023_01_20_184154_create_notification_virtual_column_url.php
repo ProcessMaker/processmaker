@@ -12,12 +12,12 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->string('url')->nullable()->index();
         });
 
         DB::table('notifications')->whereNull('read_at')
-            ->lazyById()->each(function ($notification) {
+            ->lazyById()->each(function ($notification): void {
                 $data = json_decode($notification->data, true);
                 $url = $data['url'] ?? null;
                 if ($url) {
@@ -35,7 +35,7 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::table('notifications', function (Blueprint $table) {
+        Schema::table('notifications', function (Blueprint $table): void {
             $table->dropColumn('url');
         });
     }
