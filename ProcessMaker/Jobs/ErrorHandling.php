@@ -324,7 +324,7 @@ class ErrorHandling
             }
             $fields = array_filter(
                 Arr::only($frame, ['file', 'line', 'class', 'function', 'type']),
-                fn ($field) => is_string($field) || is_int($field)
+                fn ($field): bool => is_string($field) || is_int($field)
             );
             if ($fields !== []) {
                 $frames[] = self::scriptErrorDiagnostics($fields, $depth + 1);

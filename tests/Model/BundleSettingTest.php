@@ -31,7 +31,7 @@ class BundleSettingTest extends TestCase
             );
             $this->assertTrue(
                 $setting->export()->contains(
-                    fn ($payload) => ($payload['root'] ?? null) === $user->uuid,
+                    fn ($payload): bool => ($payload['root'] ?? null) === $user->uuid,
                 ),
                 "Failed to export the {$description} configuration.",
             );

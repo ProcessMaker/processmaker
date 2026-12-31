@@ -99,7 +99,7 @@ class AbeRecipientSignature
             ];
         }
 
-        usort($normalized, static fn ($a, $b) => $a['id'] <=> $b['id']);
+        usort($normalized, static fn ($a, $b): int => $a['id'] <=> $b['id']);
 
         return $normalized;
     }

@@ -29,7 +29,7 @@ class EnvironmentVariableExporter extends ExporterBase
         parent::__construct($model, $manifest, $options, $ignoreExplicitDiscard);
 
         // PHP does not allow closures as property defaults.
-        $this->discard = fn ($envVar) => (bool) ($envVar->do_not_update ?? false);
+        $this->discard = fn ($envVar): bool => (bool) ($envVar->do_not_update ?? false);
     }
 
     public function export() : void

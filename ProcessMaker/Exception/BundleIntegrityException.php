@@ -15,7 +15,7 @@ class BundleIntegrityException extends RuntimeException
     public function __construct(Bundle $bundle, Collection $invalidAssets)
     {
         $this->invalidAssets = $invalidAssets
-            ->map(fn (BundleAsset $asset) => $asset->integrityDetails())
+            ->map(fn (BundleAsset $asset): array => $asset->integrityDetails())
             ->values()
             ->all();
 

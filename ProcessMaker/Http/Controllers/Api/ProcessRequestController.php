@@ -888,7 +888,7 @@ class ProcessRequestController extends Controller
 
                 return $screen;
             })
-            ->reject(fn ($item) => $item === null)
+            ->reject(fn ($item): bool => $item === null)
             ->values();
 
         $response->setCollection($collection);

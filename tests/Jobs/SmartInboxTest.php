@@ -18,7 +18,7 @@ class SmartInboxTest extends TestCase
 
         MatchingTasks::shouldReceive('matchingInboxRules')
             ->once()
-            ->with(\Mockery::on(fn ($arg) => $arg instanceof ProcessRequestToken && $arg->id === $task->id))
+            ->with(\Mockery::on(fn ($arg): bool => $arg instanceof ProcessRequestToken && $arg->id === $task->id))
             ->andReturn([$inboxRule]);
 
         ApplyAction::shouldReceive('applyActionOnTask')

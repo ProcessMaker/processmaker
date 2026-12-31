@@ -243,7 +243,7 @@ class WorkflowManagerDefault implements WorkflowManagerInterface
         }
 
         $activeTokens = collect($instance->getTokens())
-            ->filter(fn ($currentToken) => !in_array(
+            ->filter(fn ($currentToken): bool => !in_array(
                 $currentToken->getStatus(),
                 BpmnEngine::INACTIVE_TOKEN_STATUSES,
                 true

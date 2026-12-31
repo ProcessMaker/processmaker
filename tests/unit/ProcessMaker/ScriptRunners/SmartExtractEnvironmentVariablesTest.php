@@ -35,7 +35,7 @@ class SmartExtractEnvironmentVariablesTest extends TestCase
 
         $apiHosts = array_values(array_filter(
             $variables,
-            fn (string $variable) => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
+            fn (string $variable): bool => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
         ));
 
         $this->assertSame([
@@ -80,7 +80,7 @@ class SmartExtractEnvironmentVariablesTest extends TestCase
             SmartExtractConfiguration::API_HOST . '=https://legacy.example.com',
         ], array_values(array_filter(
             $localVariables,
-            fn (string $variable) => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
+            fn (string $variable): bool => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
         )));
 
         $script = Script::factory()->create(['language' => 'php']);
@@ -118,7 +118,7 @@ class SmartExtractEnvironmentVariablesTest extends TestCase
 
         $this->assertSame([], array_values(array_filter(
             $localVariables,
-            fn (string $variable) => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
+            fn (string $variable): bool => str_starts_with($variable, SmartExtractConfiguration::API_HOST . '=')
         )));
 
         $script = Script::factory()->create(['language' => 'php']);

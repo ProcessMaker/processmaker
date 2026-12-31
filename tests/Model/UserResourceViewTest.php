@@ -36,9 +36,9 @@ class UserResourceViewTest extends TestCase
         $results = collect($response->json()['data']);
         $this->assertEquals(
             (string) $now,
-            $results->first(fn ($i) => $i['id'] === $processRequest->id)['user_viewed_at']
+            $results->first(fn ($i): bool => $i['id'] === $processRequest->id)['user_viewed_at']
         );
-        $this->assertNull($results->first(fn ($i) => $i['id'] === $processRequestNotViewed->id)['user_viewed_at']);
+        $this->assertNull($results->first(fn ($i): bool => $i['id'] === $processRequestNotViewed->id)['user_viewed_at']);
     }
 
     public function testAddsUserViewedAtToTasks()
@@ -50,7 +50,7 @@ class UserResourceViewTest extends TestCase
         $response = $this->apiCall('GET', '/tasks');
 
         $results = collect($response->json()['data']);
-        $this->assertEquals((string) $now, $results->first(fn ($i) => $i['id'] === $task->id)['user_viewed_at']);
-        $this->assertNull($results->first(fn ($i) => $i['id'] === $taskNotViewed->id)['user_viewed_at']);
+        $this->assertEquals((string) $now, $results->first(fn ($i): bool => $i['id'] === $task->id)['user_viewed_at']);
+        $this->assertNull($results->first(fn ($i): bool => $i['id'] === $taskNotViewed->id)['user_viewed_at']);
     }
 }

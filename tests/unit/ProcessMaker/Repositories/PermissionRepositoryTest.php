@@ -241,7 +241,7 @@ class PermissionRepositoryTest extends TestCase
         $permissions = $this->repository->getUserPermissions($this->user->id);
 
         // Assert that permission appears only once
-        $this->assertCount(1, array_filter($permissions, fn ($p) => $p === 'permission-1'));
+        $this->assertCount(1, array_filter($permissions, fn ($p): bool => $p === 'permission-1'));
     }
 
     /**

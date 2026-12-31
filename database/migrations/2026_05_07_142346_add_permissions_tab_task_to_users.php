@@ -69,7 +69,7 @@ return new class extends Migration {
                 return;
             }
 
-            $records = $users->map(fn ($user) => [
+            $records = $users->map(fn ($user): array => [
                 'permission_id' => $permissionId,
                 'assignable_id' => $user->id,
                 'assignable_type' => User::class,

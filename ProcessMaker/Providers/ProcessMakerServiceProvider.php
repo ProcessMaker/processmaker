@@ -228,7 +228,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
         // Miscellaneous vendor customization
         static::configureVendors();
 
-        $this->app->singleton(PackageManifest::class, fn () => new LicensedPackageManifest(
+        $this->app->singleton(PackageManifest::class, fn (): LicensedPackageManifest => new LicensedPackageManifest(
             new Filesystem, $this->app->basePath(), $this->app->getCachedPackagesPath()
         ));
 
@@ -438,19 +438,19 @@ class ProcessMakerServiceProvider extends ServiceProvider
             $factoryFinder = [
                 [
                     '/ProcessMaker\\\\Plugins\\\\(.*?)\\\\Models\\\\(.*)/',
-                    fn ($package, $baseName) => 'Database\\Factories\\ProcessMaker\\Plugins\\' . $package . '\\' . $baseName . 'Factory',
+                    fn ($package, $baseName): string => 'Database\\Factories\\ProcessMaker\\Plugins\\' . $package . '\\' . $baseName . 'Factory',
                 ],
                 [
                     '/ProcessMaker\\\\Packages\\\\Connectors\\\\(.*?)\\\\Models\\\\(.*)/',
-                    fn ($package, $baseName) => 'Database\\Factories\\ProcessMaker\\Plugins\\' . $package . '\\' . $baseName . 'Factory',
+                    fn ($package, $baseName): string => 'Database\\Factories\\ProcessMaker\\Plugins\\' . $package . '\\' . $baseName . 'Factory',
                 ],
                 [
                     '/ProcessMaker\\\\Package\\\\(.*?)\\\\Models\\\\(.*)/',
-                    fn ($package, $baseName) => 'Database\\Factories\\ProcessMaker\\Package\\' . $package . '\\' . $baseName . 'Factory',
+                    fn ($package, $baseName): string => 'Database\\Factories\\ProcessMaker\\Package\\' . $package . '\\' . $baseName . 'Factory',
                 ],
                 [
                     '/ProcessMaker\\\\Models\\\\(.*)/',
-                    fn ($baseName) => 'Database\\Factories\\ProcessMaker\\Models\\' . $baseName . 'Factory',
+                    fn ($baseName): string => 'Database\\Factories\\ProcessMaker\\Models\\' . $baseName . 'Factory',
                 ],
             ];
 
@@ -480,7 +480,7 @@ class ProcessMakerServiceProvider extends ServiceProvider
                 ],
                 [
                     '/Database\\\\Factories\\\\ProcessMaker\\\\Package\\\\(.*?)\\\\(.*)Factory/',
-                    fn ($package, $baseName) => 'ProcessMaker\\Package\\' . $package . '\\Models\\' . $baseName,
+                    fn ($package, $baseName): string => 'ProcessMaker\\Package\\' . $package . '\\Models\\' . $baseName,
                 ],
                 [
                     '/Database\\\\Factories\\\\(.*)Factory/',

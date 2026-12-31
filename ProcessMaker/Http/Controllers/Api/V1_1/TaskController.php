@@ -197,7 +197,7 @@ class TaskController extends Controller
 
         $parts = array_values(array_filter(
             array_map('trim', explode(',', $include)),
-            static fn (string $part) => $part !== '' && $part !== 'data'
+            static fn (string $part): bool => $part !== '' && $part !== 'data'
         ));
 
         if ($parts === []) {

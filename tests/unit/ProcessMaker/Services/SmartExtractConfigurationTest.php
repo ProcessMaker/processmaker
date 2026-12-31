@@ -25,7 +25,7 @@ class SmartExtractConfigurationTest extends TestCase
         $this->assertTrue($configuration->hitlEnabled());
 
         $queries = collect(DB::getQueryLog())
-            ->filter(fn (array $query) => str_contains($query['query'], 'environment_variables'));
+            ->filter(fn (array $query): bool => str_contains($query['query'], 'environment_variables'));
 
         $this->assertCount(1, $queries);
     }

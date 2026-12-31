@@ -67,7 +67,7 @@ class DevLinkController extends Controller
         $normalizedUrl = $this->normalizeUrl($request->input('url'));
         $existingDevLink = DevLink::query()
             ->get(['id', 'name', 'url'])
-            ->first(fn (DevLink $devLink) => $this->normalizeUrl($devLink->url) === $normalizedUrl);
+            ->first(fn (DevLink $devLink): bool => $this->normalizeUrl($devLink->url) === $normalizedUrl);
         if ($existingDevLink) {
             throw ValidationException::withMessages([
                 'url' => __(

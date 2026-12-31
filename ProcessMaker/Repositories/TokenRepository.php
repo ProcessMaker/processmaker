@@ -311,13 +311,13 @@ class TokenRepository implements TokenRepositoryInterface
 
         $assignedUserIds = array_map('intval', array_filter(
             $token->self_service_groups['users'] ?? [],
-            fn ($id) => is_numeric($id) && (int) $id > 0
+            fn ($id): bool => is_numeric($id) && (int) $id > 0
         ));
         $groupIds = array_values(array_unique(array_map(
             'intval',
             array_filter(
                 $token->self_service_groups['groups'] ?? [],
-                fn ($id) => $id !== '' && $id !== null && is_numeric($id)
+                fn ($id): bool => $id !== '' && $id !== null && is_numeric($id)
             )
         )));
 

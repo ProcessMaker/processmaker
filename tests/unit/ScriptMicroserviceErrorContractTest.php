@@ -275,7 +275,7 @@ class ScriptMicroserviceErrorContractTest extends TestCase
             $names[] = strtoupper(preg_replace('/([a-z])([A-Z])/', '$1-$2', $name));
         }
 
-        return array_combine($names, array_map(fn ($name) => [$name], $names));
+        return array_combine($names, array_map(fn ($name): array => [$name], $names));
     }
 
     #[DataProvider('credentialNames')]

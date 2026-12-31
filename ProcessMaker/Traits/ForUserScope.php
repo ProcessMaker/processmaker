@@ -27,7 +27,7 @@ trait ForUserScope
 
         $stringGroupIds = $user->groups()
             ->pluck('groups.id')
-            ->map(fn ($id) => (string) $id);
+            ->map(fn ($id): string => (string) $id);
 
         $userHasSelfServiceTasksGroups = ProcessRequestToken::where('is_self_service', true)
             ->whereRaw(
@@ -96,7 +96,7 @@ trait ForUserScope
 
         $stringGroupIds = $user->groups()
             ->pluck('groups.id')
-            ->map(fn ($id) => (string) $id);
+            ->map(fn ($id): string => (string) $id);
 
         if ($stringGroupIds->isNotEmpty()) {
             $query->orWhereIn('id', function ($query) use ($stringGroupIds) {
@@ -125,7 +125,7 @@ trait ForUserScope
 
         $stringGroupIds = $user->groups()
             ->pluck('groups.id')
-            ->map(fn ($id) => (string) $id);
+            ->map(fn ($id): string => (string) $id);
 
         if ($stringGroupIds->isNotEmpty()) {
             $processables = DB::table('processables')->select('process_id')->where([

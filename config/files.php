@@ -8,7 +8,7 @@ $parseCommaSeparatedExtensions = static function (string $envKey, array $default
     }
 
     return array_values(array_filter(array_map(
-        static fn (string $extension) => strtolower(trim($extension)),
+        static fn (string $extension): string => strtolower(trim($extension)),
         explode(',', $value)
     )));
 };

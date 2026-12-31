@@ -87,7 +87,7 @@ trait TaskControllerIndexMethods
 
         $additionalIncludes = array_values(array_filter(
             $includes,
-            fn (string $token) => $token !== 'data' && !TaskDraftIncludes::isDraftToken($token)
+            fn (string $token): bool => $token !== 'data' && !TaskDraftIncludes::isDraftToken($token)
         ));
 
         if ($additionalIncludes !== []) {
@@ -108,7 +108,7 @@ trait TaskControllerIndexMethods
         $handledIncludes = ['data', 'processRequest', 'process', 'user', 'draft', 'processRequest.process'];
         $additionalIncludes = array_values(array_filter(
             $includes,
-            fn (string $token) => !in_array($token, $handledIncludes, true)
+            fn (string $token): bool => !in_array($token, $handledIncludes, true)
                 && !TaskDraftIncludes::isDraftToken($token)
         ));
 
@@ -545,7 +545,7 @@ trait TaskControllerIndexMethods
                 );
                 $hasValidOrdering = true;
             } elseif (in_array($normalizedColumn, array_map(
-                fn ($name) => 'process_requests.' . $name,
+                fn ($name): string => 'process_requests.' . $name,
                 $processRequestColumns
             ), true)) {
                 $columnName = substr($normalizedColumn, strlen('process_requests.'));

@@ -130,7 +130,7 @@ class ModelerController extends Controller
 
         $modelerPackageScripts = array_values(array_filter(
             $manager->getScriptWithParams(),
-            fn ($params) => !str_contains($params['src'], 'initialLoad')
+            fn ($params): bool => !str_contains($params['src'], 'initialLoad')
         ));
 
         return [

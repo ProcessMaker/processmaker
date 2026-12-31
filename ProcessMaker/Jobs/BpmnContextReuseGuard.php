@@ -29,8 +29,8 @@ class BpmnContextReuseGuard
         }
 
         $loadedTokenIds = collect($loadedInstance->getTokens())
-            ->filter(fn ($token) => !in_array($token->getStatus(), BpmnEngine::INACTIVE_TOKEN_STATUSES, true))
-            ->map(fn ($token) => (string) $token->getId())
+            ->filter(fn ($token): bool => !in_array($token->getStatus(), BpmnEngine::INACTIVE_TOKEN_STATUSES, true))
+            ->map(fn ($token): string => (string) $token->getId())
             ->values()
             ->all();
 
@@ -56,7 +56,7 @@ class BpmnContextReuseGuard
         }
 
         $tokens = collect($instance->getTokens())
-            ->filter(fn ($token) => !in_array($token->getStatus(), BpmnEngine::INACTIVE_TOKEN_STATUSES, true))
+            ->filter(fn ($token): bool => !in_array($token->getStatus(), BpmnEngine::INACTIVE_TOKEN_STATUSES, true))
             ->values();
 
         return $tokens->count() === 1 && !$tokens->first()->isMultiInstance();

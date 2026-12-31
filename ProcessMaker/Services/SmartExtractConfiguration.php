@@ -96,7 +96,7 @@ class SmartExtractConfiguration
                 self::HITL_ENABLED,
             ])
             ->get()
-            ->mapWithKeys(fn (EnvironmentVariable $variable) => [
+            ->mapWithKeys(fn (EnvironmentVariable $variable): array => [
                 $variable->name => $variable->value,
             ])
             ->all();

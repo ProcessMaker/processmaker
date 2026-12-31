@@ -74,7 +74,7 @@ class Importer
 
     private function saveAssets(): void
     {
-        $count = count(Arr::where($this->manifest->all(), fn ($exporter) => $exporter->mode !== 'discard'));
+        $count = count(Arr::where($this->manifest->all(), fn ($exporter): bool => $exporter->mode !== 'discard'));
         $this->logger->log("Importing {$count} assets");
         foreach ($this->manifest->all() as $uuid => $exporter) {
             $this->logger->setStatus('saving', $uuid);

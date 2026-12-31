@@ -20,7 +20,7 @@ class SignalHelper
         $globalSignalProcess = SignalManager::getGlobalSignalProcess();
 
         return SignalManager::getAllSignals(true, [$globalSignalProcess])
-            ->mapWithKeys(fn ($s) => [$s['id'] => $s['name']]);
+            ->mapWithKeys(fn ($s): array => [$s['id'] => $s['name']]);
     }
 
     public function getGlobalSignalIds()

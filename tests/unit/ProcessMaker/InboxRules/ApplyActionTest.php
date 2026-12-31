@@ -113,7 +113,7 @@ class ApplyActionTest extends TestCase
         $activeTask = \Mockery::mock($activeTask)
             ->shouldReceive('reassign')
             ->once()
-            ->with($userToReassign->id, \Mockery::on(fn ($arg) => $arg->id === $user->id))
+            ->with($userToReassign->id, \Mockery::on(fn ($arg): bool => $arg->id === $user->id))
             ->getMock();
 
         ApplyAction::applyActionOnTask($activeTask, $inboxRule);
